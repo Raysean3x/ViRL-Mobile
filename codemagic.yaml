@@ -31,6 +31,7 @@ workflows:
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           mkdir Payload
           cp -R "$APP" Payload/
+          rm -rf Payload/*.app/Watch
           zip -qry ViRL-Mobile.ipa Payload
     artifacts:
       - ViRL-Mobile.ipa

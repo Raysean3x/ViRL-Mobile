@@ -52,6 +52,7 @@ jobs:
           echo "App: $APP"
           mkdir Payload
           cp -R "$APP" Payload/
+          rm -rf Payload/*.app/Watch
           zip -qry ViRL-Mobile.ipa Payload
           ls -la ViRL-Mobile.ipa
       - uses: actions/upload-artifact@v6
