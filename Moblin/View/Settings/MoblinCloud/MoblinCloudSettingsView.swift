@@ -45,7 +45,7 @@ struct MoblinCloudSettingsView: View {
                         .scaledToFit()
                         .frame(height: 60)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Moblin Cloud")
+                        Text("ViRL Cloud")
                             .font(.headline)
                         Text("Let viewers interact with your stream from your own page.")
                             .font(.subheadline)
@@ -160,7 +160,7 @@ struct MoblinCloudSettingsView: View {
                     }
                 }
             } footer: {
-                Text("Moblin Cloud API server.")
+                Text("ViRL Cloud API server.")
             }
             Section {
                 Link(destination: URL(string: "https://moblin.app/docs/#guides/moblin-cloud")!) {
@@ -168,7 +168,7 @@ struct MoblinCloudSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Moblin Cloud")
+        .navigationTitle("ViRL Cloud")
         .onAppear {
             model.moblinCloudLoadPlaces()
         }

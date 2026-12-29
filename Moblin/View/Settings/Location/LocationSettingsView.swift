@@ -42,7 +42,7 @@ struct LocationSettingsView: View {
             }
             if location.enabled, locationManager.isDenied {
                 Section {
-                    Text("⚠️ Allow Moblin to access your location in iOS Settings to use location.")
+                    Text("⚠️ Allow ViRL Mobile to access your location in iOS Settings to use location.")
                 }
             }
             Section {

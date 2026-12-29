@@ -57,7 +57,7 @@ extension Model {
         if database.moblink.relay.enabled {
             functions.append(LiveActionFunction(
                 image: "app.connected.to.app.below.fill",
-                text: String(localized: "Moblink relay")
+                text: String(localized: "Phone link relay")
             ))
         }
         if database.catPrinters.backgroundPrinting {

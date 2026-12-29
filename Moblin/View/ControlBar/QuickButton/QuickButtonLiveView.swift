@@ -109,30 +109,6 @@ private struct ShortcutView: View {
             } label: {
                 Label("Go live notification", systemImage: "dot.radiowaves.left.and.right")
             }
-            NavigationLink {
-                MoblinCloudSettingsView(
-                    model: model,
-                    database: database,
-                    moblinCloud: database.moblinCloud
-                )
-            } label: {
-                Label("Moblin Cloud", systemImage: "cloud")
-            }
-        }
-    }
-}
-
-private struct MoblinCloudView: View {
-    let model: Model
-    @ObservedObject var moblinCloud: SettingsMoblinCloud
-
-    var body: some View {
-        if moblinCloud.enabled {
-            Section {
-                QuickButtonLivePlaceView(model: model, places: model.moblinCloudPlaces)
-            } header: {
-                Text("Moblin Cloud")
-            }
         }
     }
 }
@@ -187,13 +163,11 @@ struct QuickButtonLiveView: View {
                 if isGoLiveNotificationConfigured() {
                     GoLiveNotificationView(model: model, stream: stream)
                 }
-                MoblinCloudView(model: model, moblinCloud: database.moblinCloud)
                 ShortcutView(model: model, database: database, stream: stream)
             }
         }
         .navigationTitle("Stream")
         .onAppear {
-            model.moblinCloudLoadPlaces()
             loadTwitchStreamInfo(model: model, stream: stream, loggedIn: stream.twitchLoggedIn) {
                 twitchTitle = $0
                 twitchCategory = $1

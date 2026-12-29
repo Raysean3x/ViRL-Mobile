@@ -156,7 +156,7 @@ private struct RemoteSceneView: View {
             }
         } footer: {
             Text("""
-            Widgets in selected scene will be shown on the Moblin device the remote control \
+            Widgets in selected scene will be shown on the ViRL Mobile device the remote control \
             assistant is connected to.
             """)
         }
@@ -182,7 +182,7 @@ private struct GraphicsView: View {
                         model.setGraphicsImplementation()
                     }
                     if database.graphicsImplementation == .metalPetal {
-                        Text("⚠️ MetalPetal does not work when Moblin is in background.")
+                        Text("⚠️ MetalPetal does not work when ViRL Mobile is in background.")
                     }
                 } footer: {
                     Text("""

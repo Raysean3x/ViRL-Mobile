@@ -265,12 +265,12 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     builder.add(display, [], displayImage, searchKeywords("Screen", "User interface", "Layout") + ["ui"]) {
         DisplaySettingsView(database: database)
     }
-    builder.add(String(localized: "Quick buttons"),
+    builder.add(String(localized: "Buttons"),
                 [display],
                 displayImage,
                 searchKeywords("Buttons", "Shortcuts", "Control bar"))
     {
-        QuickButtonsSettingsView(model: model, showAll: true)
+        VirlButtonsEditView(model: model, virl: database.virl)
     }
     builder.add(String(localized: "Stream button"),
                 [display],
@@ -439,13 +439,6 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
                              locationManager: model.locationManager,
                              stream: streamBinding)
     }
-    builder.add(String(localized: "Store (support us) ❤️"),
-                [],
-                "cart",
-                searchKeywords("Donate", "Buy", "Icon", "Merch", "Shop"))
-    {
-        StoreSettingsView(model: model, store: model.store)
-    }
     let ingestsImage = "server.rack"
     builder.add(ingests,
                 [],
@@ -462,7 +455,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     {
         TalkbackSettingsView(model: model, mics: database.mics, talkback: database.talkback)
     }
-    builder.add(String(localized: "Moblink"),
+    builder.add(String(localized: "Phone link"),
                 [],
                 "app.connected.to.app.below.fill",
                 searchKeywords("Bonding", "Relay", "Phone", "Hotspot"))
@@ -542,13 +535,6 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
                 searchKeywords("Assistant", "Streamer", "Relay", "Web"))
     {
         RemoteControlSettingsView(database: database, stream: streamBinding)
-    }
-    builder.add(String(localized: "Moblin Cloud"),
-                [],
-                "cloud",
-                searchKeywords("Account", "Server"))
-    {
-        MoblinCloudSettingsView(model: model, database: database, moblinCloud: database.moblinCloud)
     }
     builder.add(String(localized: "DJI devices"),
                 [],
@@ -631,7 +617,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
                     "youtube",
                     "shorts",
                 ]) {
-        HelpAndSupportSettingsView()
+        AboutSettingsView(model: model)
     }
     builder.add(String(localized: "About"), [], "info.circle", searchKeywords("Version", "License")) {
         AboutSettingsView(model: model)

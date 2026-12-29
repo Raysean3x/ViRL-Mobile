@@ -133,7 +133,7 @@ private struct GoProDeviceWifiSection: View {
         } header: {
             Text("WiFi")
         } footer: {
-            Text("Moblin sends these credentials securely to the paired GoPro over Bluetooth.")
+            Text("ViRL Mobile sends these credentials securely to the paired GoPro over Bluetooth.")
         }
     }
 }
@@ -233,7 +233,7 @@ private struct GoProDeviceRtmpSection: View {
             Text("RTMP")
         } footer: {
             Text(
-                "Select Server to stream into Moblin, or Custom to stream directly to another RTMP destination."
+                "Select Server to stream into ViRL Mobile, or Custom to stream directly to another RTMP destination."
             )
         }
         .onAppear {

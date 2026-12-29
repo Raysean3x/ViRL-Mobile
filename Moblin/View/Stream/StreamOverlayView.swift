@@ -93,7 +93,7 @@ struct ChatOverlayView: View {
                         .allowsHitTesting(false)
                     Rectangle()
                         .foregroundStyle(.clear)
-                        .frame(width: controlBarWidth(quickButtons: quickButtons))
+                        .frame(width: controlBarWidthDefault)
                         .allowsHitTesting(false)
                 }
             }

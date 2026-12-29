@@ -70,14 +70,14 @@ extension Model {
         macUpdate.release = release
         if let release {
             if isNew || manual {
-                makeToast(title: String(localized: "Moblin \(release.version) is available"),
+                makeToast(title: String(localized: "ViRL Mobile \(release.version) is available"),
                           subTitle: String(localized: "Click here to install it."))
                 {
                     self.installMacUpdate()
                 }
             }
         } else if manual {
-            makeToast(title: String(localized: "Moblin is up to date"))
+            makeToast(title: String(localized: "ViRL Mobile is up to date"))
         }
     }
 
@@ -86,7 +86,7 @@ extension Model {
         guard response.http?.isSuccessful == true else {
             throw "Download failed"
         }
-        let packageUrl = FileManager.default.temporaryDirectory.appending(path: "Moblin.pkg")
+        let packageUrl = FileManager.default.temporaryDirectory.appending(path: "ViRL Mobile.pkg")
         try? FileManager.default.removeItem(at: packageUrl)
         try FileManager.default.moveItem(at: downloadedUrl, to: packageUrl)
         return packageUrl

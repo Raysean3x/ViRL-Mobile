@@ -8,37 +8,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "ViRL Mobile Widget"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin Widget"
+            "value" : "ViRL Mobile Widget"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widget Moblin"
+            "value" : "Widget ViRL Mobile"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "ViRL Mobile Widget"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "ViRL Mobile 小工具"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "ViRL Mobile 小工具"
           }
         },
         "zh-HK" : {
@@ -56,7 +56,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "ViRL Mobile Widget"
           }
         },
         "en" : {
@@ -80,13 +80,13 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "ViRL Mobile 小工具"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "ViRL Mobile 小工具"
           }
         },
         "zh-HK" : {

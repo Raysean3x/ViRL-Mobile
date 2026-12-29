@@ -6,12 +6,14 @@ private struct StreamButtonText: View {
 
     var body: some View {
         Text(text)
+            .font(.system(size: 16, weight: .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .foregroundStyle(.white)
-            .frame(minWidth: 60)
-            .padding(5)
-            .background(RoundedRectangle(cornerRadius: 10).fill(database.streamButtonColorColor))
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
+            .background(database.streamButtonColorColor)
+            .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+            .contentShape(Rectangle())
     }
 }
 
@@ -22,10 +24,10 @@ private struct EndButtonView: View {
 
     var body: some View {
         StreamButtonText(database: model.database, text: String(localized: "End"))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(.white)
-            )
+            .overlay {
+                RoundedRectangle(cornerRadius: VirlTheme.corner)
+                    .strokeBorder(.white)
+            }
             .onTapGesture {
                 presentingStopConfirm = true
             }
@@ -66,6 +68,7 @@ private struct GoLiveButtonView: View {
     var body: some View {
         StreamButtonText(database: model.database, text: String(localized: "Go Live"))
             .onTapGesture {
+                model.refreshToolkit(force: true)
                 presentingGoLiveConfirm = true
             }
             .onLongPressGesture {
@@ -87,22 +90,11 @@ private struct GoLiveButtonView: View {
 
 private struct SetupButtonView: View {
     @EnvironmentObject var model: Model
-    @ObservedObject var createStreamWizard: CreateStreamWizard
 
     var body: some View {
-        StreamButtonText(database: model.database, text: String(localized: "Setup"))
+        StreamButtonText(database: model.database, text: String(localized: "Connect"))
             .onTapGesture {
-                model.resetWizard()
-                createStreamWizard.presentingSetup = true
-            }
-            .onLongPressGesture {
-                model.toggleShowingPanel(type: nil, panel: .streamingButtonSettings)
-            }
-            .sheet(isPresented: $createStreamWizard.presentingSetup) {
-                NavigationStack {
-                    StreamWizardSettingsView(model: model, createStreamWizard: createStreamWizard)
-                        .navigationBarTitleDisplayMode(.inline)
-                }
+                model.toggleShowingPanel(type: .toolkit, panel: .toolkit)
             }
     }
 }
@@ -122,7 +114,7 @@ struct StreamButton: View {
                 .disabled(show.chatPhone)
                 .opacity(show.chatPhone ? 0.5 : 1)
         } else {
-            SetupButtonView(createStreamWizard: model.createStreamWizard)
+            SetupButtonView()
         }
     }
 }

@@ -551,7 +551,7 @@ private struct PlacesView: View {
                     }
                 }
             } else if !places.connected {
-                Text("Not connected to Moblin Cloud.")
+                Text("Not connected to ViRL Cloud.")
             }
         }
         .onChange(of: places.connected) { connected in

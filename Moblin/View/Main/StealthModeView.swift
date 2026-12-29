@@ -125,7 +125,7 @@ struct StealthModeView: View {
                 if !orientation.isPortrait {
                     Rectangle()
                         .foregroundStyle(.clear)
-                        .frame(width: controlBarWidth(quickButtons: quickButtons))
+                        .frame(width: controlBarWidthDefault)
                 }
             }
         }
@@ -153,7 +153,7 @@ struct StealthModeView: View {
                     }
                     .padding(.top, 30)
                     .padding(.bottom, 5)
-                    .frame(width: controlBarWidth(quickButtons: quickButtons))
+                    .frame(width: controlBarWidthDefault)
                 }
             }
         }

@@ -39,7 +39,7 @@ private struct ChatBotCommandView: View {
                                            onChange: chatBotCommandNameError,
                                            onSubmit: onSubmit)
                 } footer: {
-                    Text("Trigger with chat message '!moblin alert \(name)'")
+                    Text("Trigger with chat message '!virl alert \(name)'")
                 }
                 AlertMediaView(alert: alert)
                 AlertPositionView(alert: alert)
@@ -93,7 +93,7 @@ private struct CreateChatBotCommandView: View {
                 } header: {
                     Text("Name")
                 } footer: {
-                    Text("Trigger with chat message '!moblin alert \(chatBotCommandName(name))'")
+                    Text("Trigger with chat message '!virl alert \(chatBotCommandName(name))'")
                 }
                 Section {
                     TextButtonView("Create") {

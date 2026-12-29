@@ -1,0 +1,466 @@
+import Foundation
+import Network
+import SwiftUI
+
+private let toolkitServiceType = "_virl._tcp"
+
+enum ToolkitState: Equatable {
+    case none
+    case checking
+    case home
+    case away
+    case offline
+}
+
+struct ToolkitInvite: Equatable, Identifiable {
+    let code: String
+    let pages: [String]
+    let pcName: String
+
+    var id: String {
+        code
+    }
+
+    init(code: String, pages: [String], pcName: String) {
+        self.code = code
+        self.pages = pages
+        self.pcName = pcName
+    }
+
+    init?(url: URL) {
+        guard url.scheme?.lowercased() == "virl", url.host == "connect",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        else {
+            return nil
+        }
+        func value(_ name: String) -> String? {
+            items.first(where: { $0.name == name })?.value
+        }
+        guard let code = value("c"), code.count == 6, code.allSatisfy(\.isNumber) else {
+            return nil
+        }
+        let pages = [value("h"), value("p")].compactMap(\.self).filter { isToolkitPage(url: $0) }
+        guard !pages.isEmpty else {
+            return nil
+        }
+        self.init(code: code, pages: pages, pcName: value("n") ?? "ViRL Toolkit")
+    }
+}
+
+struct ToolkitFound: Identifiable, Equatable {
+    let name: String
+    let url: String
+
+    var id: String {
+        name
+    }
+}
+
+struct ToolkitAudio: Codable, Equatable, Identifiable {
+    let name: String
+    let muted: Bool
+
+    var id: String {
+        name
+    }
+}
+
+struct ToolkitControl: Codable, Equatable {
+    let obs: String
+    let scene: String
+    let scenes: [String]?
+    let streaming: Bool
+    let seconds: Int
+    let recording: Bool
+    let audio: [ToolkitAudio]?
+
+    func isObsConnected() -> Bool {
+        obs == "connected"
+    }
+}
+
+private struct ToolkitAddresses: Codable {
+    let pc: String?
+    let device: String?
+    let home: String?
+    let away: String?
+    let page: String?
+    let homePage: String?
+    let token: String?
+}
+
+private struct ToolkitError: LocalizedError {
+    let message: String
+    let status: Int
+
+    var errorDescription: String? {
+        message
+    }
+}
+
+@MainActor
+class ToolkitProvider: ObservableObject {
+    @Published var state: ToolkitState = .none
+    @Published var connecting = false
+    @Published var errorMessage: String?
+    @Published var found: [ToolkitFound] = []
+    @Published var control: ToolkitControl?
+    @Published var invite: ToolkitInvite?
+    @Published var presentingExternalCamera = false
+    var cameraBeforeExternal: CameraId?
+    var browser: NWBrowser?
+    var refreshing = false
+    var lastRefresh: ContinuousClock.Instant?
+}
+
+func isToolkitPage(url: String) -> Bool {
+    guard let components = URLComponents(string: url), let host = components.host, !host.isEmpty else {
+        return false
+    }
+    if components.scheme == "https" {
+        return host.hasSuffix(".ts.net")
+    }
+    return components.scheme == "http" && isPrivateIpv4(host: host)
+}
+
+func isPrivateIpv4(host: String) -> Bool {
+    let parts = host.split(separator: ".", omittingEmptySubsequences: false).compactMap { UInt8($0) }
+    guard parts.count == 4, host.split(separator: ".", omittingEmptySubsequences: false).count == 4 else {
+        return false
+    }
+    switch (parts[0], parts[1]) {
+    case (10, _), (192, 168), (169, 254), (172, 16 ... 31):
+        return true
+    default:
+        return false
+    }
+}
+
+private func toolkitRequest(page: String,
+                            path: String,
+                            timeout: Double,
+                            token: String? = nil,
+                            install: String,
+                            body: [String: String]? = nil) async throws -> Data
+{
+    guard isToolkitPage(url: page), let url = URL(string: page + path) else {
+        throw ToolkitError(message: String(localized: "That address isn't a ViRL Toolkit."), status: 0)
+    }
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+    if let token {
+        request.setValue(token, forHTTPHeaderField: "X-Token")
+    }
+    request.setValue(install, forHTTPHeaderField: "X-Install")
+    if let body {
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(body)
+    }
+    let (data, response) = try await URLSession.shared.data(for: request)
+    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+    guard (200 ... 299).contains(status) else {
+        let text = String(data: data, encoding: .utf8)?.trim() ?? ""
+        let isPlain = !text.isEmpty && text.count <= 200
+        let message = isPlain ? text : String(localized: "ViRL Toolkit didn't answer.")
+        throw ToolkitError(message: message, status: status)
+    }
+    return data
+}
+
+extension Model {
+    private func toolkitKeychain() -> Keychain {
+        Keychain(streamId: "toolkit", server: "ViRL Toolkit", logPrefix: "toolkit")
+    }
+
+    func openToolkitUrl(url: URL) {
+        guard let invite = ToolkitInvite(url: url) else {
+            makeErrorToast(title: String(localized: "This code isn't from ViRL Toolkit"))
+            return
+        }
+        guard !isLive, !isRecording else {
+            makeErrorToast(title: String(localized: "End your stream first, then connect"))
+            return
+        }
+        toolkit.errorMessage = nil
+        toolkit.invite = invite
+    }
+
+    func startFindingToolkits() {
+        guard toolkit.browser == nil else {
+            return
+        }
+        let browser = NWBrowser(for: .bonjourWithTXTRecord(type: toolkitServiceType, domain: nil),
+                                using: .tcp)
+        browser.browseResultsChangedHandler = { [weak toolkit] results, _ in
+            let found = results.compactMap { result -> ToolkitFound? in
+                guard case let .service(name, _, _, _) = result.endpoint,
+                      case let .bonjour(record) = result.metadata,
+                      let url = record["url"], isToolkitPage(url: url)
+                else {
+                    return nil
+                }
+                return ToolkitFound(name: name, url: url)
+            }
+            .sorted { $0.name < $1.name }
+            Task { @MainActor [weak toolkit] in
+                toolkit?.found = found
+            }
+        }
+        browser.start(queue: .main)
+        toolkit.browser = browser
+    }
+
+    func stopFindingToolkits() {
+        toolkit.browser?.cancel()
+        toolkit.browser = nil
+        toolkit.found = []
+    }
+
+    func connectToolkit(invite: ToolkitInvite) async -> Bool {
+        guard !toolkit.connecting else {
+            return false
+        }
+        toolkit.connecting = true
+        toolkit.errorMessage = nil
+        defer {
+            toolkit.connecting = false
+        }
+        let body = [
+            "code": invite.code,
+            "app": "virl",
+            "install": database.virl.install,
+            "device": UIDevice.current.name,
+        ]
+        var message = String(localized: """
+        Couldn't reach your PC. Check that ViRL Toolkit is open, that this phone is on the same Wi-Fi, and \
+        that Local Network is on for ViRL Mobile in iPhone Settings.
+        """)
+        for page in invite.pages {
+            do {
+                let data = try await toolkitRequest(page: page,
+                                                    path: "/pair",
+                                                    timeout: 6,
+                                                    install: database.virl.install,
+                                                    body: body)
+                let addresses = try JSONDecoder().decode(ToolkitAddresses.self, from: data)
+                guard let token = addresses.token, addresses.home != nil || addresses.away != nil else {
+                    message = String(localized: "Update ViRL Toolkit on your PC, then try again.")
+                    break
+                }
+                toolkitKeychain().store(value: token)
+                saveToolkitAddresses(addresses: addresses, fallbackName: invite.pcName)
+                toolkit.state = page.hasPrefix("https") ? .away : .home
+                useToolkitStream()
+                makeToast(title: String(localized: "Connected to \(database.virl.pcName)"),
+                          subTitle: String(localized: "Tap Go Live when you're ready."))
+                return true
+            } catch let error as ToolkitError {
+                message = error.message
+                break
+            } catch {
+                logger.info("toolkit: Connect failed with error \(error)")
+            }
+        }
+        toolkit.errorMessage = message
+        return false
+    }
+
+    private func saveToolkitAddresses(addresses: ToolkitAddresses, fallbackName: String) {
+        let virl = database.virl
+        let pcName = addresses.pc ?? ""
+        virl.pcName = pcName.isEmpty ? fallbackName : pcName
+        virl.deviceName = addresses.device ?? ""
+        if let home = addresses.home {
+            virl.homeUrl = home
+        }
+        if let away = addresses.away {
+            virl.awayUrl = away
+        }
+        if let homePage = addresses.homePage, isToolkitPage(url: homePage) {
+            virl.homePage = homePage
+        }
+        if let page = addresses.page, page.isEmpty || isToolkitPage(url: page) {
+            virl.awayPage = page
+        }
+        storeSettings()
+    }
+
+    private func toolkitStream() -> SettingsStream? {
+        guard let streamId = database.virl.streamId else {
+            return nil
+        }
+        return findStream(id: streamId)
+    }
+
+    private func toolkitStreamUrl() -> String {
+        let virl = database.virl
+        let useHome = toolkit.state == .home || virl.awayUrl.isEmpty
+        return useHome && !virl.homeUrl.isEmpty ? virl.homeUrl : virl.awayUrl
+    }
+
+    func useToolkitStream() {
+        let stream: SettingsStream
+        if let existing = toolkitStream() {
+            stream = existing
+        } else {
+            stream = SettingsStream(name: makeUniqueName(name: "ViRL Toolkit",
+                                                         existingNames: database.streams))
+            stream.resolution = .r1920x1080
+            stream.fps = 30
+            stream.bitrate = 6_000_000
+            stream.codec = .h264avc
+            stream.audioCodec = .aac
+            stream.audioBitrate = 128_000
+            stream.srt.latency = 2000
+            stream.srt.implementation = .official
+            stream.chat.bttvEmotes = false
+            stream.chat.ffzEmotes = false
+            stream.chat.seventvEmotes = false
+            database.streams.append(stream)
+            database.virl.streamId = stream.id
+        }
+        stream.url = toolkitStreamUrl()
+        setCurrentStream(stream: stream)
+        reloadStream()
+        sceneUpdated(attachCamera: true, updateRemoteScene: false)
+        storeSettings()
+    }
+
+    func forgetToolkit() {
+        guard !isLive else {
+            return
+        }
+        toolkitKeychain().remove()
+        let virl = database.virl
+        virl.pcName = ""
+        virl.deviceName = ""
+        virl.homeUrl = ""
+        virl.awayUrl = ""
+        virl.homePage = ""
+        virl.awayPage = ""
+        toolkit.state = .none
+        toolkit.control = nil
+        storeSettings()
+    }
+
+    func refreshToolkit(force: Bool = false) {
+        guard database.virl.isPaired(), !toolkit.refreshing else {
+            return
+        }
+        if !force, let lastRefresh = toolkit.lastRefresh, lastRefresh.duration(to: .now) < .seconds(5) {
+            return
+        }
+        toolkit.lastRefresh = .now
+        toolkit.refreshing = true
+        Task { @MainActor in
+            await checkToolkit()
+            toolkit.refreshing = false
+        }
+    }
+
+    private func checkToolkit() async {
+        guard let token = toolkitKeychain().load() else {
+            toolkit.state = .offline
+            return
+        }
+        if toolkit.state == .none {
+            toolkit.state = .checking
+        }
+        let virl = database.virl
+        var state = ToolkitState.offline
+        for (page, reached, timeout) in [
+            (virl.homePage, ToolkitState.home, 2.0),
+            (virl.awayPage, ToolkitState.away, 6.0),
+        ] where !page.isEmpty {
+            do {
+                let data = try await toolkitRequest(page: page,
+                                                    path: "/mobile",
+                                                    timeout: timeout,
+                                                    token: token,
+                                                    install: virl.install)
+                let addresses = try JSONDecoder().decode(ToolkitAddresses.self, from: data)
+                saveToolkitAddresses(addresses: addresses, fallbackName: virl.pcName)
+                state = reached
+                break
+            } catch let error as ToolkitError where error.status == 401 || error.status == 403
+                || error.status == 410
+            {
+                toolkit.errorMessage = String(localized: """
+                This phone was removed in ViRL Toolkit. Connect it again.
+                """)
+                break
+            } catch {
+                logger.debug("toolkit: Check failed with error \(error)")
+            }
+        }
+        guard virl.isPaired() else {
+            return
+        }
+        if toolkit.state != state {
+            toolkit.state = state
+        }
+        if state == .home || state == .away {
+            toolkit.errorMessage = nil
+        } else {
+            toolkit.control = nil
+        }
+        if !isLive, let stream = toolkitStream() {
+            let url = toolkitStreamUrl()
+            if !url.isEmpty, stream.url != url {
+                stream.url = url
+            }
+        }
+    }
+
+    private func toolkitControlPage() -> String? {
+        switch toolkit.state {
+        case .home:
+            database.virl.homePage
+        case .away:
+            database.virl.awayPage
+        default:
+            nil
+        }
+    }
+
+    func updateToolkitControl() async {
+        guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
+            refreshToolkit()
+            return
+        }
+        do {
+            let data = try await toolkitRequest(page: page,
+                                                path: "/control",
+                                                timeout: 5,
+                                                token: token,
+                                                install: database.virl.install)
+            let control = try JSONDecoder().decode(ToolkitControl.self, from: data)
+            if toolkit.control != control {
+                toolkit.control = control
+            }
+        } catch {
+            refreshToolkit()
+        }
+    }
+
+    func sendToolkitOrder(_ order: [String: String]) {
+        guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
+            makeErrorToast(title: String(localized: "ViRL Toolkit isn't connected"))
+            return
+        }
+        Task { @MainActor in
+            do {
+                _ = try await toolkitRequest(page: page,
+                                             path: "/control",
+                                             timeout: 12,
+                                             token: token,
+                                             install: database.virl.install,
+                                             body: order)
+            } catch {
+                makeErrorToast(title: String(localized: "That didn't work"),
+                               subTitle: error.localizedDescription)
+            }
+            await updateToolkitControl()
+        }
+    }
+}

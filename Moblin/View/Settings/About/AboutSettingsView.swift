@@ -30,15 +30,20 @@ private struct MacUpdateView: View {
 
 struct AboutSettingsView: View {
     let model: Model
-    @State private var presentingVersionHistory: Bool = false
 
     var body: some View {
         Form {
             Section {
-                Text("ViRL Mobile is based on Moblin by Erik Moqvist, used under the MIT License.")
-                ExternalUrlButtonView(url: "https://github.com/eerimoq/moblin") {
-                    Text("Moblin on GitHub")
-                }
+                Text("""
+                Connect: in ViRL Toolkit on your PC, open Devices and Connect ViRL Mobile, then scan the \
+                code here in Settings, ViRL Toolkit.
+                """)
+                Text("""
+                Change your buttons: hold any button on the main screen, or tap Edit after the last one.
+                """)
+                Text("Change the camera or mic: tap its name on the main screen.")
+            } header: {
+                Text("Quick help")
             }
             Section {
                 TextItemLocalizedView(name: "Version", value: appVersion())
@@ -48,32 +53,52 @@ struct AboutSettingsView: View {
                     Text("Attributions")
                 }
             }
-            Section {
-                TextButtonView("Version history") {
-                    presentingVersionHistory = true
-                }
-                .sheet(isPresented: $presentingVersionHistory) {
-                    ZStack {
-                        AboutVersionHistorySettingsView()
-                        CloseButtonTopRightView {
-                            presentingVersionHistory = false
-                        }
-                    }
-                }
-            }
             if isMac() {
                 MacUpdateView(model: model, macUpdate: model.macUpdate)
             }
-            ExternalUrlButtonView(url: "https://moblin.app") {
-                Text("Website")
-            }
-            ExternalUrlButtonView(url: "https://eerimoq.github.io/moblin/privacy-policy/en.html") {
-                Text("Privacy policy")
-            }
-            ExternalUrlButtonView(url: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
-                Text("End-user license agreement (EULA)")
+            Section {
+                NavigationLink {
+                    MoblinLicenseView()
+                } label: {
+                    Text("Open source license")
+                }
+            } footer: {
+                Text("ViRL Mobile is based on Moblin by Erik Moqvist, used under the MIT License.")
             }
         }
-        .navigationTitle("About")
+        .navigationTitle("Help and about")
+    }
+}
+
+private struct MoblinLicenseView: View {
+    var body: some View {
+        ScrollView {
+            Text(verbatim: """
+            MIT License
+
+            Copyright (c) 2023 Erik Moqvist
+
+            Permission is hereby granted, free of charge, to any person obtaining a copy
+            of this software and associated documentation files (the "Software"), to deal
+            in the Software without restriction, including without limitation the rights
+            to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+            copies of the Software, and to permit persons to whom the Software is
+            furnished to do so, subject to the following conditions:
+
+            The above copyright notice and this permission notice shall be included in all
+            copies or substantial portions of the Software.
+
+            THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+            IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+            FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+            AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+            LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+            OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+            SOFTWARE.
+            """)
+            .font(.footnote)
+            .padding()
+        }
+        .navigationTitle("License")
     }
 }

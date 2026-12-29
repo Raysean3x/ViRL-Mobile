@@ -261,7 +261,7 @@ private func encodeSnapshotForPhotos(image: UIImage) -> Data? {
     }
     let properties: [String: Any] = [
         kCGImagePropertyIPTCDictionary as String: [
-            kCGImagePropertyIPTCKeywords as String: [String(localized: "Moblin snapshot")],
+            kCGImagePropertyIPTCKeywords as String: [String(localized: "ViRL Mobile snapshot")],
         ],
         kCGImageDestinationLossyCompressionQuality as String: photosImageQuality,
     ]

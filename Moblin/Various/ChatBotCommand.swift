@@ -204,7 +204,7 @@ class ChatBotCommand {
         guard let firstWord = message.segments.first?.text?.lowercased().trim() else {
             return nil
         }
-        if firstWord != "!moblin" {
+        if firstWord != "!virl", firstWord != "!moblin" {
             guard let alias = aliases.first(where: { $0.alias == firstWord }) else {
                 return nil
             }

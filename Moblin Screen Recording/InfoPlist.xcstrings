@@ -8,37 +8,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "ViRL Mobile"
           }
         }
       }
@@ -50,37 +50,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Bildschirmaufnahme"
+            "value" : "ViRL Mobile Bildschirmaufnahme"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin Screen Recording"
+            "value" : "ViRL Mobile Screen Recording"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrazione schermo Moblin"
+            "value" : "Registrazione schermo ViRL Mobile"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin scherm opname"
+            "value" : "ViRL Mobile scherm opname"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 螢幕錄製"
+            "value" : "ViRL Mobile 螢幕錄製"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 螢幕錄製"
+            "value" : "ViRL Mobile 螢幕錄製"
           }
         },
         "zh-HK" : {

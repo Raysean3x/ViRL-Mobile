@@ -10,7 +10,7 @@ struct StreamMobcamSettingsView: View {
             } footer: {
                 VStack(alignment: .leading) {
                     Text("""
-                    Connect this device to a computer with a USB cable and run the Moblin Mobcam host \
+                    Connect this device to a computer with a USB cable and run the ViRL Mobile Mobcam host \
                     tool on the computer to receive the stream. The computer connects to the port \
                     above over the cable.
                     """)
@@ -18,7 +18,6 @@ struct StreamMobcamSettingsView: View {
                     Text("Change the port by editing the URL.")
                 }
             }
-            FeatureVideosSectionView(videos: [.webcamInObs])
         }
         .navigationTitle("Mobcam")
     }

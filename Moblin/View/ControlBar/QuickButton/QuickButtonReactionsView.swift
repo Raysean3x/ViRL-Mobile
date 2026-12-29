@@ -36,11 +36,10 @@ struct QuickButtonReactionsView: View {
             Section {
                 ReactionsGridView(model: model, reactions: SettingsReaction.allCases.filter { !$0.isApple() })
             } header: {
-                Text("Moblin")
+                Text("More")
             } footer: {
                 Text("Only works on faces in video sources with face effects enabled.")
             }
-            FeatureVideosSectionView(videos: [.reactions])
         }
         .navigationTitle("Reactions")
     }

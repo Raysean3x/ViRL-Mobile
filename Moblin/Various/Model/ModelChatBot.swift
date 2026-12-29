@@ -131,7 +131,10 @@ extension Model {
     }
 
     private func handleChatBotMessageHelp(platform: Platform) {
-        sendChatBotReply(message: "Moblin chat bot help: https://moblin.app/chat-bot/", platform: platform)
+        sendChatBotReply(
+            message: "Chat bot commands start with !virl. The full list is in the ViRL Mobile settings.",
+            platform: platform
+        )
     }
 
     private func handleChatBotMessageTtsOn(command: ChatBotCommand) {

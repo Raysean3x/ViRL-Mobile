@@ -24,7 +24,6 @@ struct LocalOverlaysZoomAndSceneControlsSettingsView: View {
             } header: {
                 Text("Zoom")
             }
-            FeatureVideosSectionView(videos: [.zoomAndSceneControls])
         }
         .navigationTitle("Zoom and scene controls")
     }

@@ -75,7 +75,7 @@ struct LocalOverlaysStatusSettingsView: View {
                     Image(systemName: "server.rack")
                 }
                 Label {
-                    Toggle("Moblink", isOn: $show.moblink)
+                    Toggle("Phone link", isOn: $show.moblink)
                 } icon: {
                     Image(systemName: "app.connected.to.app.below.fill")
                 }
@@ -83,11 +83,6 @@ struct LocalOverlaysStatusSettingsView: View {
                     Toggle("Remote control", isOn: $show.remoteControl)
                 } icon: {
                     Image(systemName: "appletvremote.gen1")
-                }
-                Label {
-                    Toggle("Moblin Cloud", isOn: $show.moblinCloud)
-                } icon: {
-                    Image(systemName: "cloud")
                 }
                 Label {
                     Toggle("DJI devices", isOn: $show.djiDevices)

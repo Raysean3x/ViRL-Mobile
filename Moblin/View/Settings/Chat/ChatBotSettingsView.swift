@@ -61,7 +61,7 @@ private struct FixPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin obs fix",
+                title: "!virl obs fix",
                 permissions: permissions
             )
         } footer: {
@@ -76,7 +76,7 @@ private struct GimbalPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin gimbal preset <name>"),
+                title: String(localized: "!virl gimbal preset <name>"),
                 permissions: permissions
             )
         } footer: {
@@ -91,7 +91,7 @@ private struct AlertPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin alert <name>"),
+                title: String(localized: "!virl alert <name>"),
                 permissions: permissions
             )
         } footer: {
@@ -106,7 +106,7 @@ private struct FaxPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin fax <url>"),
+                title: String(localized: "!virl fax <url>"),
                 permissions: permissions
             )
         } footer: {
@@ -154,9 +154,9 @@ private struct SnapshotPermissionsSettingsView: View {
                     }
                     PermissionsSettingsInnerView(permissions: permissions)
                 }
-                .navigationTitle("!moblin snapshot <optional message>")
+                .navigationTitle("!virl snapshot <optional message>")
             } label: {
-                Text("!moblin snapshot <optional message>")
+                Text("!virl snapshot <optional message>")
             }
         } footer: {
             Text("Take snapshot.")
@@ -170,7 +170,7 @@ private struct ReactionPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin reaction <reaction>"),
+                title: String(localized: "!virl reaction <reaction>"),
                 permissions: permissions
             )
         } footer: {
@@ -192,7 +192,7 @@ private struct FilterPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin filter <filter> <on/off>"),
+                title: String(localized: "!virl filter <filter> <on/off>"),
                 permissions: permissions
             )
         } footer: {
@@ -213,7 +213,7 @@ private struct ZoomPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin zoom <x>",
+                title: "!virl zoom <x>",
                 permissions: permissions
             )
         } footer: {
@@ -228,7 +228,7 @@ private struct ScenePermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin scene <name>"),
+                title: String(localized: "!virl scene <name>"),
                 permissions: permissions
             )
         } footer: {
@@ -243,21 +243,21 @@ private struct StreamPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin stream ...",
+                title: "!virl stream ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin stream start"))
+                Text(String("!virl stream start"))
                 Text("Start the stream.")
                 Text("")
-                Text(String("!moblin stream stop"))
+                Text(String("!virl stream stop"))
                 Text("Stop the stream.")
                 Text("")
-                Text("!moblin stream title <title>")
+                Text("!virl stream title <title>")
                 Text("Set stream title.")
                 Text("")
-                Text("!moblin stream category <category name>")
+                Text("!virl stream category <category name>")
                 Text("Set stream category.")
             }
         }
@@ -270,24 +270,24 @@ private struct WidgetPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin widget ..."),
+                title: String(localized: "!virl widget ..."),
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text("!moblin widget <name> enable")
+                Text("!virl widget <name> enable")
                 Text("Enable given widget.")
                 Text("")
-                Text("!moblin widget <name> disable")
+                Text("!virl widget <name> disable")
                 Text("Disable given widget.")
                 Text("")
-                Text("!moblin widget <name> wheelofluck options <option 1> <option 2> ...")
+                Text("!virl widget <name> wheelofluck options <option 1> <option 2> ...")
                 Text("Set options for given wheel of luck.")
                 Text("")
-                Text("!moblin widget <name> wheelofluck spin")
+                Text("!virl widget <name> wheelofluck spin")
                 Text("Spin given wheel of luck.")
                 Text("")
-                Text("!moblin widget <name> timer <number> add <seconds>")
+                Text("!virl widget <name> timer <number> add <seconds>")
                 Text("Change timer value.")
             }
         }
@@ -300,21 +300,21 @@ private struct LocationPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin location ...",
+                title: "!virl location ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin location on"))
+                Text(String("!virl location on"))
                 Text("Enables location tracking.")
                 Text("")
-                Text(String("!moblin location off"))
+                Text(String("!virl location off"))
                 Text("Disables location tracking.")
                 Text("")
-                Text(String("!moblin location data reset"))
+                Text(String("!virl location data reset"))
                 Text("Resets distances, average speed and slope.")
                 Text("")
-                Text(String("!moblin location data split"))
+                Text(String("!virl location data split"))
                 Text("Reset split distance.")
             }
         }
@@ -327,7 +327,7 @@ private struct MapPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin map zoom out",
+                title: "!virl map zoom out",
                 permissions: permissions
             )
         } footer: {
@@ -342,18 +342,18 @@ private struct TtsSayPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin tts/say ...",
+                title: "!virl tts/say ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin tts on"))
+                Text(String("!virl tts on"))
                 Text("Turn on chat text to speech.")
                 Text("")
-                Text(String("!moblin tts off"))
+                Text(String("!virl tts off"))
                 Text("Turn off chat text to speech.")
                 Text("")
-                Text("!moblin say <message>")
+                Text("!virl say <message>")
                 Text("Say given message.")
             }
         }
@@ -371,9 +371,9 @@ private struct AiPermissionsSettingsView: View {
                     OpenAiSettingsView(ai: ai)
                     PermissionsSettingsInnerView(permissions: permissions)
                 }
-                .navigationTitle("!moblin ai ask <question>")
+                .navigationTitle("!virl ai ask <question>")
             } label: {
-                Text("!moblin ai ask <question>")
+                Text("!virl ai ask <question>")
             }
         } footer: {
             Text("Ask an AI a question.")
@@ -387,12 +387,12 @@ private struct TwitchPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin twitch ...",
+                title: "!virl twitch ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin twitch raid <channel>"))
+                Text(String("!virl twitch raid <channel>"))
                 Text("Raid given channel.")
             }
         }
@@ -405,15 +405,15 @@ private struct MuteUnmutePermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin mute/unmute",
+                title: "!virl mute/unmute",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin mute"))
+                Text(String("!virl mute"))
                 Text("Mute audio.")
                 Text("")
-                Text(String("!moblin unmute"))
+                Text(String("!virl unmute"))
                 Text("Unmute audio.")
             }
         }
@@ -426,18 +426,18 @@ private struct TorchPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin torch ...",
+                title: "!virl torch ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin torch on"))
+                Text(String("!virl torch on"))
                 Text("Turn the torch on.")
                 Text("")
-                Text(String("!moblin torch off"))
+                Text(String("!virl torch off"))
                 Text("Turn the torch off.")
                 Text("")
-                Text(String("!moblin torch level <level>"))
+                Text(String("!virl torch level <level>"))
                 Text("Set torch level, from 1 to 100.")
             }
         }
@@ -450,16 +450,16 @@ private struct VibratePermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin vibrate ...",
+                title: "!virl vibrate ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin vibrate on [<seconds>] [<intensity>] [<sharpness>]"))
+                Text(String("!virl vibrate on [<seconds>] [<intensity>] [<sharpness>]"))
                 Text("Vibrate the phone. Until turned off if no seconds is given.")
                 Text("Intensity and sharpness from 1 to 100, default 100 and 50.")
                 Text("")
-                Text(String("!moblin vibrate off"))
+                Text(String("!virl vibrate off"))
                 Text("Stop vibrating the phone.")
             }
         }
@@ -472,24 +472,24 @@ private struct TeslaPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin tesla ...",
+                title: "!virl tesla ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text(String("!moblin tesla trunk open"))
+                Text(String("!virl tesla trunk open"))
                 Text("Open the trunk.")
                 Text("")
-                Text(String("!moblin tesla trunk close"))
+                Text(String("!virl tesla trunk close"))
                 Text("Close the trunk.")
                 Text("")
-                Text(String("!moblin tesla media next"))
+                Text(String("!virl tesla media next"))
                 Text("Next track.")
                 Text("")
-                Text(String("!moblin tesla media previous"))
+                Text(String("!virl tesla media previous"))
                 Text("Previous track.")
                 Text("")
-                Text(String("!moblin tesla media toggle-playback"))
+                Text(String("!virl tesla media toggle-playback"))
                 Text("Toggle playback.")
             }
         }
@@ -502,15 +502,15 @@ private struct MacroPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin macro <run/cancel> <name>"),
+                title: String(localized: "!virl macro <run/cancel> <name>"),
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text("!moblin macro run <name>")
+                Text("!virl macro run <name>")
                 Text("Run given macro.")
                 Text("")
-                Text("!moblin macro cancel <name>")
+                Text("!virl macro cancel <name>")
                 Text("Cancel given macro.")
             }
         }
@@ -523,12 +523,12 @@ private struct SendPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: String(localized: "!moblin send <message>"),
+                title: String(localized: "!virl send <message>"),
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text("!moblin send <message>")
+                Text("!virl send <message>")
                 Text("Send given message.")
             }
         }
@@ -541,31 +541,31 @@ private struct AppleMusicPermissionsSettingsView: View {
     var body: some View {
         Section {
             PermissionsSettingsView(
-                title: "!moblin music ...",
+                title: "!virl music ...",
                 permissions: permissions
             )
         } footer: {
             VStack(alignment: .leading) {
-                Text("!moblin music add <song>")
+                Text("!virl music add <song>")
                 Text("Add given song to the queue.")
                 Text("<song> is either a share link or text search.")
                 Text("")
-                Text(String("!moblin music play"))
+                Text(String("!virl music play"))
                 Text("Play.")
                 Text("")
-                Text(String("!moblin music pause"))
+                Text(String("!virl music pause"))
                 Text("Pause.")
                 Text("")
-                Text(String("!moblin music next"))
+                Text(String("!virl music next"))
                 Text("Next song.")
                 Text("")
-                Text(String("!moblin music previous"))
+                Text(String("!virl music previous"))
                 Text("Previous song.")
                 Text("")
-                Text(String("!moblin music status"))
+                Text(String("!virl music status"))
                 Text("Show status.")
                 Text("")
-                Text(String("!moblin music clear"))
+                Text(String("!virl music clear"))
                 Text("Clear the queue.")
             }
         }
@@ -756,7 +756,7 @@ private struct ChatBotCustomCommandSettingsView: View {
                     }
                     ChatBotCustomCommandTextLinkView(customCommand: customCommand)
                 } footer: {
-                    Text("Send the text to chat when a user sends !moblin custom <name>.")
+                    Text("Send the text to chat when a user sends !virl custom <name>.")
                 }
                 PermissionsSettingsInnerView(permissions: customCommand.permissions)
             }
@@ -796,7 +796,7 @@ private struct CreateChatBotCustomCommandView: View {
         if createAlias {
             let item = SettingsChatBotAlias()
             item.alias = alias()
-            item.replacement = "!moblin custom \(customCommand.name)"
+            item.replacement = "!virl custom \(customCommand.name)"
             chat.aliases.append(item)
         }
         model.chatBotCustomCommandsTextChanged()
@@ -813,7 +813,7 @@ private struct CreateChatBotCustomCommandView: View {
                 } header: {
                     Text("Name")
                 } footer: {
-                    Text("Send the text to chat when a user sends !moblin custom <name>.")
+                    Text("Send the text to chat when a user sends !virl custom <name>.")
                 }
                 Section {
                     ChatBotCustomCommandTextLinkView(customCommand: customCommand)
@@ -824,7 +824,7 @@ private struct CreateChatBotCustomCommandView: View {
                     if let aliasError = aliasError() {
                         FormFieldError(error: aliasError)
                     } else {
-                        Text("Users can send !<name> instead of !moblin custom <name>.")
+                        Text("Users can send !<name> instead of !virl custom <name>.")
                     }
                 }
                 Section {
@@ -875,7 +875,7 @@ private struct ChatBotCustomCommandsSettingsView: View {
                 }
             } footer: {
                 VStack(alignment: .leading) {
-                    Text("!moblin custom <name>")
+                    Text("!virl custom <name>")
                     Text("Send the text of the command with given name to chat.")
                 }
             }
@@ -983,23 +983,11 @@ private struct ChatBotAliasesSettingsView: View {
     }
 }
 
-private func drawChatBotCard(context: GraphicsContext, time: Double) {
-    context.fill(Path(ellipseIn: CGRect(x: 65.52 - 4.08, y: 39.68 - 4.08, width: 8.16, height: 8.16)),
-                 with: .color(Color(red: 0xFF / 255, green: 0x3B / 255, blue: 0x30 / 255)
-                     .opacity(tradingCardPulseOpacity(time: time))))
-}
-
 struct ChatBotSettingsView: View {
     @EnvironmentObject var model: Model
 
     var body: some View {
         Form {
-            Section {
-                TradingCardView(name: "ChatBot",
-                                background: Color(red: 0xEA / 255, green: 0xF4 / 255, blue: 0xEA / 255),
-                                hasFront: false,
-                                draw: drawChatBotCard)
-            }
             Section {
                 NavigationLink {
                     ChatBotCommandsSettingsView()

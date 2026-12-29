@@ -33,7 +33,7 @@ struct TeslaVehicleScannerSettingsView: View {
                     }
                 }
             } footer: {
-                Text("Make sure the Moblin device is relatively near the vehicle.")
+                Text("Make sure the ViRL Mobile device is relatively near the vehicle.")
             }
         }
         .onAppear {

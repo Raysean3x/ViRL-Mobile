@@ -4,28 +4,40 @@ import SwiftUI
 struct MoblinApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject var model: Model
+    @State private var showIntro: Bool
     static var globalModel: Model?
 
     init() {
-        MoblinApp.globalModel = Model()
-        _model = StateObject(wrappedValue: MoblinApp.globalModel!)
+        let model = Model()
+        MoblinApp.globalModel = model
+        _model = StateObject(wrappedValue: model)
+        _showIntro = State(initialValue: model.database.virl.openingAnimation && !isMac()
+            && !UIAccessibility.isReduceMotionEnabled)
     }
 
     var body: some Scene {
         WindowGroup {
-            MainView(
-                webBrowserController: model.webBrowserController,
-                streamView: StreamView(
-                    show: model.show,
-                    cameraPreviewView: CameraPreviewView(model: model),
-                    streamPreviewView: StreamPreviewView(model: model)
-                ),
-                createStreamWizard: model.createStreamWizard,
-                toast: model.toast,
-                orientation: model.orientation,
-                quickButtons: model.database.quickButtonsGeneral
-            )
-            .background(.black)
+            ZStack {
+                MainView(
+                    webBrowserController: model.webBrowserController,
+                    streamView: StreamView(
+                        show: model.show,
+                        cameraPreviewView: CameraPreviewView(model: model),
+                        streamPreviewView: StreamPreviewView(model: model)
+                    ),
+                    createStreamWizard: model.createStreamWizard,
+                    toast: model.toast,
+                    orientation: model.orientation,
+                    quickButtons: model.database.quickButtonsGeneral,
+                    toolkit: model.toolkit
+                )
+                if showIntro {
+                    IntroView(presenting: $showIntro)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                }
+            }
+            .background(VirlTheme.background)
             .scrollIndicators(.never)
             .environmentObject(model)
         }

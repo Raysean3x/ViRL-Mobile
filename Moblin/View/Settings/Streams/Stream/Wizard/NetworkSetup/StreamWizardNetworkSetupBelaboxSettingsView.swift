@@ -36,15 +36,8 @@ struct StreamWizardNetworkSetupBelaboxSettingsView: View {
                 VStack(alignment: .leading) {
                     FormFieldError(error: urlError)
                     Text("""
-                    Press "Add automatically to Moblin" on https://cloud.belabox.net SRT(LA) relays \
-                    (requires login). See screenshot below.
+                    Copy the SRTLA address from https://cloud.belabox.net SRT(LA) relays (requires login).
                     """)
-                    HCenter {
-                        Image("BelaboxCloudIngest")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: 400)
-                    }
                 }
             }
             Section {

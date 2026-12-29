@@ -191,7 +191,7 @@ struct WidgetBrowserSettingsView: View {
             }
         }
         Section {
-            Toggle("Moblin access", isOn: $browser.moblinAccess)
+            Toggle("ViRL Mobile access", isOn: $browser.moblinAccess)
                 .onChange(of: browser.moblinAccess) { _ in
                     model.resetSelectedScene(changeScene: false)
                 }
@@ -203,7 +203,7 @@ struct WidgetBrowserSettingsView: View {
             }
         } footer: {
             Text(
-                "Give the webpage access to various data in Moblin, for example chat messages and your location."
+                "Give the webpage access to various data in ViRL Mobile, for example chat messages and your location."
             )
         }
         WidgetEffectsView(model: model, widget: widget)

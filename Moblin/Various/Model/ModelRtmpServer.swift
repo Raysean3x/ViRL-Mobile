@@ -45,6 +45,7 @@ extension Model {
         media.addBufferedAudio(cameraId: stream.id, name: camera, latency: latency)
         markDjiIsStreamingIfNeeded(rtmpServerStreamId: stream.id)
         markGoProIsStreamingIfNeeded(rtmpServerStreamId: stream.id)
+        externalCameraConnected(streamId: stream.id)
     }
 
     private func handleRtmpServerPublishStop(streamKey: String, reason: String) {
@@ -52,6 +53,7 @@ extension Model {
             return
         }
         stopRtmpServerStream(stream: stream, showToast: true, reason: reason)
+        externalCameraDisconnected(streamId: stream.id)
         switchMicIfNeededAfterNetworkCameraChange()
     }
 

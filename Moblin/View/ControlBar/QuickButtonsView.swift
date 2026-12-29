@@ -5,65 +5,46 @@ let controlBarPages = 5
 
 private struct QuickButtonImage: View {
     let model: Model
-    @ObservedObject var quickButtonsSettings: SettingsQuickButtons
     @ObservedObject var button: SettingsQuickButton
     let buttonSize: CGFloat
-    var hideImage: Bool = false
     let onTapGesture: () -> Void
 
-    private func getImage() -> String {
+    private func backgroundColor() -> Color {
         if button.isOn {
-            button.imageOn
+            VirlTheme.accentStrong
+        } else if button.backgroundColor == defaultQuickButtonColor {
+            VirlTheme.tile
         } else {
-            button.imageOff
+            button.color
         }
-    }
-
-    private func foregroundColor() -> Color {
-        if hideImage {
-            .clear
-        } else {
-            .white
-        }
-    }
-
-    private func iconSize() -> Font {
-        if quickButtonsSettings.bigButtons {
-            .system(size: 20)
-        } else {
-            .body
-        }
-    }
-
-    private func image() -> some View {
-        Image(systemName: getImage())
-            .font(iconSize())
-            .frame(width: buttonSize, height: buttonSize)
-            .foregroundStyle(foregroundColor())
-    }
-
-    private func onRing() -> some View {
-        Circle()
-            .stroke(.white)
-            .frame(width: buttonSize - 1, height: buttonSize - 1)
     }
 
     var body: some View {
-        let image = image()
-        ZStack {
-            if button.isOn {
-                image.overlay(onRing())
-            } else {
-                image
-            }
+        VStack(spacing: 3) {
+            Image(systemName: button.isOn ? button.imageOn : button.imageOff)
+                .font(.system(size: buttonSize * 0.32))
+                .frame(height: buttonSize * 0.4)
+            Text(button.name)
+                .font(.system(size: 10, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .contentShape(Circle())
+        .foregroundStyle(.white)
+        .padding(.horizontal, 3)
+        .frame(maxWidth: .infinity)
+        .frame(height: buttonSize)
+        .background(backgroundColor())
+        .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+        .contentShape(Rectangle())
         .onTapGesture {
             onTapGesture()
         }
         .onLongPressGesture {
-            model.showQuickButtonSettings(type: button.type)
+            model.toggleShowingPanel(type: nil, panel: .virlButtons)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(button.name)
+        .accessibilityAddTraits(button.isOn ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -77,9 +58,10 @@ private struct InstantReplayView: View {
     private func timeLeft() -> some View {
         Text(String(replay.timeLeft))
             .font(.system(size: 25))
-            .frame(width: size, height: size)
+            .frame(maxWidth: .infinity)
+            .frame(height: size)
             .foregroundStyle(.white)
-            .contentShape(Circle())
+            .contentShape(Rectangle())
     }
 
     var body: some View {
@@ -97,7 +79,6 @@ private struct InstantReplayView: View {
                 }
         } else {
             QuickButtonImage(model: model,
-                             quickButtonsSettings: model.database.quickButtonsGeneral,
                              button: button,
                              buttonSize: size)
             {
@@ -124,28 +105,11 @@ struct QuickButtonPlaceholderImage: View {
     }
 }
 
-private struct ButtonTextOverlayView: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .rotationEffect(.degrees(-90))
-            .offset(CGSize(width: 10, height: 0))
-            .font(.system(size: 8))
-            .foregroundStyle(.white)
-            .frame(width: controlBarButtonSize, height: controlBarButtonSize)
-    }
-}
-
 struct QuickButtonsInnerView: View {
     let model: Model
     @ObservedObject var quickButtons: QuickButtons
-    @ObservedObject var quickButtonsSettings: SettingsQuickButtons
-    @ObservedObject var orientation: Orientation
     @ObservedObject var button: SettingsQuickButton
     let size: CGFloat
-    let nameSize: CGFloat
-    let nameWidth: CGFloat
     @State private var presentingRecordConfirm = false
     @State private var presentingPreviewStreamConfirm = false
     @State private var presentingStartWorkoutTypePicker = false
@@ -424,14 +388,12 @@ struct QuickButtonsInnerView: View {
         model.togglePhotoShoot()
     }
 
-    private func sceneEditorAction() {
-        model.presentingSceneEditor = true
+    private func toolkitAction() {
+        model.toggleShowingPanel(type: .toolkit, panel: .toolkit)
     }
 
-    private func selectedRing() -> some View {
-        Circle()
-            .stroke(.yellow, lineWidth: 2)
-            .frame(width: size - 2, height: size - 2)
+    private func sceneEditorAction() {
+        model.presentingSceneEditor = true
     }
 
     private func isPresentingDialog() -> Bool {
@@ -458,7 +420,6 @@ struct QuickButtonsInnerView: View {
                         QuickButtonPlaceholderImage(size: size)
                     case .torch:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -467,7 +428,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .mute:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -476,7 +436,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .bitrate:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -485,7 +444,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .mic:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -494,7 +452,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .chat:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -503,7 +460,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .interactiveChat:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -512,7 +468,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .blackScreen:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -521,7 +476,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .lockScreen:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -530,7 +484,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .record:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -548,7 +501,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .image:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -557,7 +509,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .movie:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -566,7 +517,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .fourThree:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -575,7 +525,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .crt:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -584,7 +533,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .grayScale:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -593,7 +541,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .sepia:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -602,7 +549,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .triple:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -611,7 +557,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .twin:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -619,25 +564,15 @@ struct QuickButtonsInnerView: View {
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .cameraMan:
-                        ZStack {
-                            QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
-                                             button: button,
-                                             buttonSize: size)
-                            {
-                                cameraManAction()
-                                stopFilteringUnlessPresentingDialog()
-                            }
-                            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.white)
-                                .stroke(color: button.backgroundColor.color())
-                                .offset(CGSize(width: -5, height: 2))
-                                .frame(width: size, height: size)
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            cameraManAction()
+                            stopFilteringUnlessPresentingDialog()
                         }
                     case .pixellate:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -646,7 +581,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .stream:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -655,7 +589,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .grid:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -664,7 +597,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .cameraLevel:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -673,7 +605,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .obs:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -682,7 +613,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .remote:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -691,7 +621,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .draw:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -700,7 +629,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .localOverlays:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -709,7 +637,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .browser:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -718,7 +645,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .cameraPreview:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -727,7 +653,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .poll:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -736,7 +661,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .snapshot:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -745,7 +669,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .widgets:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -754,7 +677,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .widgetControls:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -763,7 +685,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .luts:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -773,7 +694,6 @@ struct QuickButtonsInnerView: View {
                     case .workout:
                         if button.isOn {
                             QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
                                              button: button,
                                              buttonSize: size)
                             {
@@ -787,7 +707,6 @@ struct QuickButtonsInnerView: View {
                             }
                         } else {
                             QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
                                              button: button,
                                              buttonSize: size)
                             {
@@ -808,7 +727,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .moderation:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -817,7 +735,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .predefinedMessages:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -826,7 +743,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .soundBoard:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -835,7 +751,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .reactions:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -844,7 +759,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .skipCurrentTts:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -853,7 +767,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .streamMarker:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -862,7 +775,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .reloadBrowserWidgets:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -870,20 +782,15 @@ struct QuickButtonsInnerView: View {
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .djiDevices:
-                        ZStack {
-                            QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
-                                             button: button,
-                                             buttonSize: size)
-                            {
-                                djiDevicesAction()
-                                stopFilteringUnlessPresentingDialog()
-                            }
-                            ButtonTextOverlayView(text: String(localized: "DJI"))
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            djiDevicesAction()
+                            stopFilteringUnlessPresentingDialog()
                         }
                     case .portrait:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -891,20 +798,15 @@ struct QuickButtonsInnerView: View {
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .goPro:
-                        ZStack {
-                            QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
-                                             button: button,
-                                             buttonSize: size)
-                            {
-                                goProAction()
-                                stopFilteringUnlessPresentingDialog()
-                            }
-                            ButtonTextOverlayView(text: String(localized: "GoPro"))
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            goProAction()
+                            stopFilteringUnlessPresentingDialog()
                         }
                     case .replay:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -921,7 +823,6 @@ struct QuickButtonsInnerView: View {
                         )
                     case .connectionPriorities:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -930,7 +831,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .whirlpool:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -939,7 +839,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .pinch:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -948,7 +847,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .autoSceneSwitcher:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -957,7 +855,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .pauseTts:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -966,7 +863,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .live:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -975,7 +871,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .navigation:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -984,7 +879,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .blurFaces:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -993,7 +887,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .blurText:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1001,25 +894,15 @@ struct QuickButtonsInnerView: View {
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .moblinInMouth:
-                        ZStack {
-                            QuickButtonImage(model: model,
-                                             quickButtonsSettings: quickButtonsSettings,
-                                             button: button,
-                                             buttonSize: size,
-                                             hideImage: true)
-                            {
-                                moblinInMouthAction()
-                                stopFilteringUnlessPresentingDialog()
-                            }
-                            Image("MoblinInMouth")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 21, height: 40)
-                                .offset(.init(width: 0, height: 3))
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            moblinInMouthAction()
+                            stopFilteringUnlessPresentingDialog()
                         }
                     case .privacy:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1028,7 +911,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .beauty:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1037,7 +919,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .videoPreview:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1046,7 +927,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .interactiveBrowserWidgets:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1055,7 +935,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .macros:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1064,7 +943,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .gimbalTracking:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1073,7 +951,6 @@ struct QuickButtonsInnerView: View {
                         }
                     case .previewStream:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1087,16 +964,22 @@ struct QuickButtonsInnerView: View {
                         }
                     case .photoShoot:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
                             photoShootAction()
                             stopFilteringUnlessPresentingDialog()
                         }
+                    case .toolkit:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            toolkitAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
                     case .sceneEditor:
                         QuickButtonImage(model: model,
-                                         quickButtonsSettings: quickButtonsSettings,
                                          button: button,
                                          buttonSize: size)
                         {
@@ -1105,26 +988,7 @@ struct QuickButtonsInnerView: View {
                         }
                     }
                 }
-                if button.type == .unknown {
-                    buttonView
-                } else if button.type == quickButtons.selectedButtonType {
-                    buttonView
-                        .overlay(selectedRing())
-                        .background(Circle().fill(button.backgroundColor.color()))
-                } else {
-                    buttonView
-                        .background(Circle().fill(button.backgroundColor.color()))
-                }
-            }
-            if quickButtonsSettings.showName, !orientation.isPortrait {
-                Text(button.name)
-                    .padding(0)
-                    .multilineTextAlignment(.center)
-                    .frame(width: nameWidth, alignment: .center)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                    .font(.system(size: nameSize))
+                buttonView
             }
         }
         .onChange(of: isPresentingDialog()) { presenting in
@@ -1133,41 +997,5 @@ struct QuickButtonsInnerView: View {
             }
         }
         .id(button.id)
-    }
-}
-
-private struct ScrollToQuickButtonModifier: ViewModifier {
-    let model: Model
-    @ObservedObject var quickButtons: QuickButtons
-    let pairs: [QuickButtonPair]
-    let proxy: ScrollViewProxy
-
-    private func scroll() {
-        if let buttonId = model.takeQuickButtonToScrollTo(pairs: pairs) {
-            proxy.scrollTo(buttonId, anchor: .center)
-        }
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear {
-                scroll()
-            }
-            .onChange(of: quickButtons.scrollToButtonId) { _ in
-                scroll()
-            }
-    }
-}
-
-extension View {
-    func scrollToQuickButton(model: Model,
-                             quickButtons: QuickButtons,
-                             pairs: [QuickButtonPair],
-                             proxy: ScrollViewProxy) -> some View
-    {
-        modifier(ScrollToQuickButtonModifier(model: model,
-                                             quickButtons: quickButtons,
-                                             pairs: pairs,
-                                             proxy: proxy))
     }
 }

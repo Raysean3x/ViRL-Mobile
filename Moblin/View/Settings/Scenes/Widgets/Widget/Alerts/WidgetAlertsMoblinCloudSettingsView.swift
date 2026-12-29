@@ -56,6 +56,6 @@ struct WidgetAlertsMoblinCloudSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Moblin Cloud")
+        .navigationTitle("ViRL Cloud")
     }
 }

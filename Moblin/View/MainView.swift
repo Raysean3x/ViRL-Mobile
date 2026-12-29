@@ -45,89 +45,20 @@ struct CloseButtonTopRightView: View {
     }
 }
 
-private struct HideShowButtonPanelView: View {
+private struct PanelButtonsInPanelView: View {
     @EnvironmentObject var model: Model
+    @ObservedObject var panelState: PanelState
 
-    var body: some View {
-        Button {
-            model.panelHidden.toggle()
-        } label: {
-            if #available(iOS 26, *) {
-                Image(systemName: model.panelHidden ? "eye" : "eye.slash")
-                    .foregroundStyle(.foreground)
-                    .frame(width: 12, height: 12)
-                    .padding()
-                    .glassEffect()
-                    .padding(2)
-            } else {
-                Image(systemName: model.panelHidden ? "eye" : "eye.slash")
-                    .frame(width: 30, height: 30)
-                    .overlay(
-                        Circle()
-                            .stroke(.gray)
-                    )
-                    .foregroundStyle(.gray)
-                    .padding(7)
-            }
-        }
-    }
-}
-
-private struct PanelButtonsView: View {
-    let model: Model
-    let backgroundColor: Color
-
-    private func onClose() {
+    private func close() {
         model.toggleShowingPanel(type: nil, panel: .none)
         model.updateLutsButtonState()
         model.updateAutoSceneSwitcherButtonState()
     }
 
     var body: some View {
-        HStack {
-            Spacer()
-            VStack(alignment: .trailing) {
-                if #available(iOS 26, *) {
-                    HStack(spacing: 0) {
-                        HideShowButtonPanelView()
-                        CloseButtonView {
-                            onClose()
-                        }
-                    }
-                } else {
-                    HStack(spacing: 0) {
-                        HideShowButtonPanelView()
-                        CloseButtonView {
-                            onClose()
-                        }
-                    }
-                    .padding(-3)
-                    .background(backgroundColor)
-                    .cornerRadius(7)
-                    .padding(3)
-                }
-                Spacer()
-            }
-        }
-    }
-}
-
-private struct PanelButtonsInPanelView: View {
-    @EnvironmentObject var model: Model
-    @ObservedObject var orientation: Orientation
-    @ObservedObject var panelState: PanelState
-
-    var body: some View {
-        if orientation.isPortrait {
-            if model.panelHidden || !panelState.searching {
-                let backgroundColor = model.panelHidden ? model.showingPanel
-                    .buttonsBackgroundColor() : .clear
-                PanelButtonsView(model: model, backgroundColor: backgroundColor)
-                    .padding(.trailing, 10)
-                    .padding(.top, -7)
-            }
-        } else if !model.panelHidden, !panelState.searching {
-            PanelButtonsView(model: model, backgroundColor: .clear)
+        if !panelState.searching {
+            CloseButtonTopRightView(onClose: close)
+                .padding(-8)
         }
     }
 }
@@ -177,9 +108,14 @@ private struct MenuView: View {
                 QuickButtonWidgetControlsView(sceneSelector: model.sceneSelector)
                     .navigationBarTitleDisplayMode(.inline)
             }
-        case .store:
+        case .toolkit:
             NavigationStack {
-                StoreSettingsView(model: model, store: model.store)
+                ToolkitView(model: model, virl: model.database.virl, toolkit: model.toolkit)
+                    .navigationBarTitleDisplayMode(.inline)
+            }
+        case .virlButtons:
+            NavigationStack {
+                VirlButtonsEditView(model: model, virl: model.database.virl)
                     .navigationBarTitleDisplayMode(.inline)
             }
         case .chat:
@@ -515,6 +451,19 @@ private struct InteractiveBrowserView: View {
     }
 }
 
+private let dockWidth = 250.0
+
+private struct VideoBorderView: View {
+    @ObservedObject var streamUptime: StreamUptimeProvider
+
+    var body: some View {
+        let isLive = streamUptime.uptime != noValue
+        RoundedRectangle(cornerRadius: VirlTheme.corner)
+            .strokeBorder(isLive ? Color.red : VirlTheme.line, lineWidth: isLive ? 2 : 1)
+            .allowsHitTesting(false)
+    }
+}
+
 struct MainView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var webBrowserController: WebBrowserController
@@ -523,6 +472,7 @@ struct MainView: View {
     @ObservedObject var toast: Toast
     @ObservedObject var orientation: Orientation
     @ObservedObject var quickButtons: SettingsQuickButtons
+    @ObservedObject var toolkit: ToolkitProvider
     @State private var pinchStartAmount: CGFloat?
 
     init(webBrowserController: WebBrowserController,
@@ -530,7 +480,8 @@ struct MainView: View {
          createStreamWizard: CreateStreamWizard,
          toast: Toast,
          orientation: Orientation,
-         quickButtons: SettingsQuickButtons)
+         quickButtons: SettingsQuickButtons,
+         toolkit: ToolkitProvider)
     {
         self.webBrowserController = webBrowserController
         self.streamView = streamView
@@ -538,6 +489,7 @@ struct MainView: View {
         self.toast = toast
         self.orientation = orientation
         self.quickButtons = quickButtons
+        self.toolkit = toolkit
         UITextField.appearance().clearButtonMode = .always
         UITextField.appearance(whenContainedInInstancesOf: [UIDatePicker.self]).clearButtonMode = .never
     }
@@ -573,7 +525,8 @@ struct MainView: View {
 
     private func streamViewWithWidgets() -> some View {
         GeometryReader { metrics in
-            let layout = model.streamViewLayout(metrics: metrics)
+            let layout = StreamViewLayout(containerSize: metrics.size,
+                                          aspectRatio: model.stream.dimensions().aspectRatio())
             ZStack {
                 streamView
                     .onTapGesture(count: 1) {
@@ -624,13 +577,6 @@ struct MainView: View {
                 ControlBarRemoteControlAssistantView(model: model,
                                                      remoteControlSettings: model.database.remoteControl)
             }
-            if !orientation.isPortrait, model.showingPanel != .none, model.panelHidden {
-                PanelButtonsView(
-                    model: model,
-                    backgroundColor: model.showingPanel.buttonsBackgroundColor()
-                )
-                .padding(.trailing, -1)
-            }
         }
         .gesture(
             MagnificationGesture()
@@ -650,69 +596,83 @@ struct MainView: View {
     private func panel() -> some View {
         ZStack {
             MenuView()
-                .background(.black)
-                .opacity(model.panelHidden ? 0 : 1)
-            PanelButtonsInPanelView(orientation: orientation, panelState: model.panelState)
+            PanelButtonsInPanelView(panelState: model.panelState)
         }
+        .background(VirlTheme.background)
+        .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
     }
 
-    private func streamAreaTrailingPadding(panelWidth: CGFloat) -> CGFloat {
-        if orientation.isPortrait || model.showingPanel == .none {
-            0
-        } else {
-            panelWidth
-        }
+    private func video() -> some View {
+        streamArea()
+            .aspectRatio(model.stream.dimensions().aspectRatio(), contentMode: .fit)
+            .background(.black)
+            .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+            .overlay {
+                VideoBorderView(streamUptime: model.streamUptime)
+            }
     }
 
-    private func streamAndPanel() -> some View {
-        let panelWidth = model.panelHidden ? 1 : settingsHalfWidth
-        return ZStack(alignment: .trailing) {
-            streamArea()
-                .padding(.trailing, streamAreaTrailingPadding(panelWidth: panelWidth))
+    private func portrait() -> some View {
+        VStack(spacing: 8) {
+            VirlHeaderView(model: model)
+            video()
+                .frame(maxWidth: .infinity)
+                .layoutPriority(1)
             if model.showingPanel != .none {
                 panel()
-                    .frame(width: orientation.isPortrait ? nil : panelWidth)
+                    .frame(minHeight: 300, maxHeight: .infinity)
+            } else {
+                VirlSourceBarView(model: model)
+                VirlDockView(model: model)
+                    .frame(minHeight: 150, maxHeight: .infinity)
+                StreamButton(show: model.show)
             }
         }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 4)
     }
 
-    private func main() -> some View {
-        let layout = orientation.isPortrait ? AnyLayout(VStackLayout(spacing: 0)) :
-            AnyLayout(HStackLayout(spacing: 0))
-        return layout {
-            streamAndPanel()
-            if orientation.isPortrait {
-                ControlBarPortraitView(model: model, quickButtons: quickButtons)
-            } else {
-                ControlBarLandscapeView(model: model, quickButtons: quickButtons)
+    private func landscape() -> some View {
+        HStack(spacing: 10) {
+            VStack(spacing: 8) {
+                video()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(spacing: 8) {
+                    VirlSourceBarView(model: model)
+                    StreamButton(show: model.show)
+                        .frame(width: 130)
+                }
             }
+            if model.showingPanel != .none {
+                panel()
+                    .frame(width: settingsHalfWidth)
+            } else {
+                VStack(spacing: 6) {
+                    VirlHeaderView(model: model)
+                    VirlDockView(model: model)
+                }
+                .frame(width: dockWidth)
+            }
+        }
+        .padding(.vertical, 8)
+        .padding(.trailing, 6)
+    }
+
+    @ViewBuilder
+    private func main() -> some View {
+        if orientation.isPortrait {
+            portrait()
+        } else {
+            landscape()
         }
     }
 
     private func edgesToIgnore() -> Edge.Set {
-        if isPhone() {
-            if orientation.isPortrait {
-                if quickButtons.bigButtons, quickButtons.twoColumns {
-                    [.bottom]
-                } else {
-                    []
-                }
-            } else if quickButtons.bigButtons, quickButtons.twoColumns {
-                [.top, .trailing]
-            } else {
-                [.top]
-            }
-        } else {
-            []
-        }
+        isPhone() && !orientation.isPortrait ? [.top, .bottom] : []
     }
 
     private func safeAreaRegionsToIgnore() -> SafeAreaRegions {
-        if orientation.isPortrait, model.showingPanel != .none, !model.panelHidden {
-            .keyboard
-        } else {
-            []
-        }
+        orientation.isPortrait && model.showingPanel != .none ? .keyboard : []
     }
 
     var body: some View {
@@ -739,6 +699,17 @@ struct MainView: View {
             }
             .onAppear {
                 model.setup()
+            }
+            .sheet(item: $toolkit.invite) { invite in
+                ToolkitInviteView(model: model, toolkit: toolkit, invite: invite)
+            }
+            .sheet(isPresented: $toolkit.presentingExternalCamera) {
+                ExternalCameraView(model: model,
+                                   virl: model.database.virl,
+                                   rtmpServer: model.database.rtmpServer,
+                                   status: model.statusOther,
+                                   videoSources: model.videoSources,
+                                   presenting: $toolkit.presentingExternalCamera)
             }
             .sheet(isPresented: $model.showTwitchAuth) {
                 TwitchLoginView(model: model, presenting: $model.showTwitchAuth)
@@ -810,7 +781,7 @@ struct MainView: View {
             }
             #endif
             Rectangle()
-                .foregroundStyle(.black)
+                .foregroundStyle(.clear)
                 .frame(height: isMac() ? 10 : 0)
         }
         .background {
@@ -819,5 +790,8 @@ struct MainView: View {
         }
         .ignoresSafeArea(.container, edges: edgesToIgnore())
         .ignoresSafeArea(safeAreaRegionsToIgnore(), edges: .bottom)
+        .background(VirlTheme.background.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .tint(VirlTheme.accent)
     }
 }

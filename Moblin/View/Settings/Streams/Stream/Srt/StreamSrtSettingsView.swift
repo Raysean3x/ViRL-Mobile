@@ -61,7 +61,7 @@ struct StreamSrtSettingsView: View {
                 .disabled(stream.enabled && model.isLive)
                 if srt.implementation == .moblin, srt.latency < 1000 {
                     Text("""
-                    ⚠️ The \"Moblin\" implementation does not perform well with low latency. \
+                    ⚠️ The \"ViRL Mobile\" implementation does not perform well with low latency. \
                     Select the \"Official\" implementation at the bottom of this page.
                     """)
                 }
@@ -138,7 +138,7 @@ struct StreamSrtSettingsView: View {
                 }
             } footer: {
                 Text("""
-                \"Official\" uses the widely supported libSRT (version 1.5.3) and \"Moblin\" uses a \
+                \"Official\" uses the widely supported libSRT (version 1.5.3) and \"ViRL Mobile\" uses a \
                 more energy efficient custom implementation.
                 """)
             }

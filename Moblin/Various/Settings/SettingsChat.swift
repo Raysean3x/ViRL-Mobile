@@ -274,7 +274,7 @@ class SettingsChatBotPermissions: Codable {
 class SettingsChatBotAlias: Codable, ObservableObject, Identifiable {
     var id: UUID = .init()
     @Published var alias: String = "!myalias"
-    @Published var replacement: String = "!moblin"
+    @Published var replacement: String = "!virl"
 
     enum CodingKeys: CodingKey {
         case id

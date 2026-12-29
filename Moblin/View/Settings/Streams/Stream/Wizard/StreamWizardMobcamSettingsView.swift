@@ -7,7 +7,7 @@ struct StreamWizardMobcamSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Text("Use Moblin as a low latency camera in OBS Studio over USB.")
+                Text("Use ViRL Mobile as a low latency camera in OBS Studio over USB.")
             }
             Section {
                 VStack(alignment: .leading) {
@@ -16,11 +16,11 @@ struct StreamWizardMobcamSettingsView: View {
                     [here](https://github.com/eerimoq/mobcam/tree/main/crates/obs-plugin#mobcam-obs-plugin).
                     """)
                     Text("")
-                    Text("2. Connect Moblin to the computer with a USB cable.")
+                    Text("2. Connect ViRL Mobile to the computer with a USB cable.")
                     Text("")
                     Text("3. Add a Mobcam source in OBS.")
                     Text("")
-                    Text("4. Press Go live in Moblin to start the stream to OBS.")
+                    Text("4. Press Go live in ViRL Mobile to start the stream to OBS.")
                 }
             } header: {
                 Text("Configure OBS on your computer")
@@ -32,7 +32,6 @@ struct StreamWizardMobcamSettingsView: View {
                     WizardNextButtonView()
                 }
             }
-            FeatureVideosSectionView(videos: [.webcamInObs])
         }
         .onAppear {
             createStreamWizard.platform = .mobcam

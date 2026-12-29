@@ -7,12 +7,13 @@ private func isValidChange<T: Equatable>(_ old: T, _ new: T, _ isValid: (T) -> B
 private func isValidChatBotAlias(alias: String) -> Bool {
     alias.starts(with: "!")
         && alias.count > 1
-        && !alias.starts(with: "!moblin")
+        && !alias.starts(with: "!moblin") && !alias.starts(with: "!virl")
         && alias.split(separator: " ").count == 1
 }
 
 private func isValidChatBotAliasReplacement(replacement: String) -> Bool {
-    replacement.starts(with: "!moblin") && replacement.split(separator: " ").count > 1
+    (replacement.starts(with: "!virl") || replacement.starts(with: "!moblin")) && replacement
+        .split(separator: " ").count > 1
 }
 
 func isValidRemoteControlChatUpdate(chat: SettingsChat, new: SettingsChat) -> Bool {

@@ -40,7 +40,7 @@ struct HttpProxySettingsView: View {
             } header: {
                 Text("This device")
             } footer: {
-                Text("Moblin's web browser and browser widgets use the proxy.")
+                Text("ViRL Mobile's web browser and browser widgets use the proxy.")
             }
             Section {
                 Toggle("Enabled", isOn: $httpProxy.localNetwork)

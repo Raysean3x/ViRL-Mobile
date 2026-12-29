@@ -74,6 +74,226 @@ struct SettingsView: View {
     }
 }
 
+private struct AccessoriesSettingsView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var database: Database
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    DjiDevicesSettingsView(model: model, djiDevices: database.djiDevices)
+                } label: {
+                    Label("DJI devices", systemImage: "appletvremote.gen1")
+                }
+                NavigationLink {
+                    GoProSettingsView()
+                } label: {
+                    Label("GoPro", systemImage: "appletvremote.gen1")
+                }
+                NavigationLink {
+                    GimbalSettingsView(model: model, gimbal: database.gimbal)
+                } label: {
+                    Label("Gimbal", systemImage: "iphone.dock.motorized.viewfinder")
+                }
+                NavigationLink {
+                    SelfieStickSettingsView(model: model, selfieStick: database.selfieStick)
+                } label: {
+                    Label("Selfie stick", systemImage: "line.diagonal")
+                }
+            }
+            Section {
+                NavigationLink {
+                    GameControllersSettingsView(model: model, database: database)
+                } label: {
+                    Label("Game controllers", systemImage: "gamecontroller")
+                }
+                if #available(iOS 17.0, *) {
+                    NavigationLink {
+                        KeyboardSettingsView(model: model, keyboard: database.keyboard)
+                    } label: {
+                        Label("Keyboard", systemImage: "keyboard")
+                    }
+                }
+                #if !targetEnvironment(macCatalyst)
+                if isPad() {
+                    NavigationLink {
+                        StreamDecksSettingsView(model: model,
+                                                streamDeck: model.streamDeck,
+                                                streamDecks: database.streamDecks)
+                    } label: {
+                        Label("Stream decks", systemImage: "square.grid.3x3.square")
+                    }
+                }
+                #endif
+            }
+            Section {
+                NavigationLink {
+                    WorkoutDevicesSettingsView(model: model, workoutDevices: database.workoutDevices)
+                } label: {
+                    Label("Workout devices", systemImage: "figure.walk.motion")
+                }
+                NavigationLink {
+                    BlackSharkCoolerDevicesSettingsView(model: model, blackSharkCoolerDevices: database
+                        .blackSharkCoolerDevices)
+                } label: {
+                    Label("Black Shark coolers", systemImage: "fan")
+                }
+                NavigationLink {
+                    CatPrintersSettingsView(model: model, catPrinters: database.catPrinters)
+                } label: {
+                    Label("Cat printers", systemImage: "pawprint")
+                }
+                NavigationLink {
+                    TeslaSettingsView(tesla: model.tesla)
+                } label: {
+                    Label("Tesla", systemImage: "car.side")
+                }
+            }
+        }
+        .navigationTitle("Accessories")
+    }
+}
+
+private struct InputsSettingsView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var database: Database
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    IngestsSettingsView(model: model, database: database)
+                } label: {
+                    Label("Video inputs", systemImage: "server.rack")
+                }
+                NavigationLink {
+                    MediaPlayersSettingsView(model: model, mediaPlayers: database.mediaPlayers)
+                } label: {
+                    Label("Media players", systemImage: "play.rectangle.on.rectangle")
+                }
+                if isMac() {
+                    NavigationLink {
+                        ScreenCapturesSettingsView(model: model, screenCaptures: database.screenCaptures)
+                    } label: {
+                        Label("Screen captures", systemImage: "rectangle.dashed.badge.record")
+                    }
+                }
+                NavigationLink {
+                    AppleMusicSettingsView(model: model, musicPlaylist: model.musicPlaylist)
+                } label: {
+                    Label("Apple Music", systemImage: "music.note")
+                }
+            }
+            Section {
+                NavigationLink {
+                    TalkbackSettingsView(model: model,
+                                         mics: database.mics,
+                                         talkback: database.talkback)
+                } label: {
+                    Label("Talkback", systemImage: "speaker.wave.2.bubble.left")
+                }
+                NavigationLink {
+                    MoblinkSettingsView(status: model.statusOther, streamer: database.moblink.streamer)
+                } label: {
+                    Label("Phone link", systemImage: "app.connected.to.app.below.fill")
+                }
+            }
+        }
+        .navigationTitle("Extra video and sound")
+    }
+}
+
+private struct AdvancedSettingsView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var database: Database
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    MacrosSettingsView(model: model, database: database, macros: database.macros)
+                } label: {
+                    Label("Macros", systemImage: "increase.indent")
+                }
+                NavigationLink {
+                    LocationSettingsView(
+                        location: database.location,
+                        locationManager: model.locationManager,
+                        stream: $model.stream
+                    )
+                } label: {
+                    Label("Location", systemImage: "location")
+                }
+                NavigationLink {
+                    RemoteControlSettingsView(database: database, stream: $model.stream)
+                } label: {
+                    Label("Remote control", systemImage: "appletvremote.gen1")
+                }
+                if isPhone() {
+                    NavigationLink {
+                        WatchSettingsView(model: model, watch: database.watch)
+                    } label: {
+                        Label("Apple Watch", systemImage: "applewatch")
+                    }
+                }
+            }
+            Section {
+                if !isMac() {
+                    AppModeView(database: database)
+                }
+                NavigationLink {
+                    DebugSettingsView(model: model, debug: database.debug)
+                } label: {
+                    Label("Debug", systemImage: "ladybug")
+                }
+            }
+            Section {
+                NavigationLink {
+                    ImportExportSettingsView(model: model)
+                } label: {
+                    Label("Back up and restore", systemImage: "gearshape")
+                }
+                NavigationLink {
+                    DeepLinkCreatorSettingsView(deepLinkCreator: database.deepLinkCreator)
+                } label: {
+                    Label("Setup links", systemImage: "link.badge.plus")
+                }
+            }
+            Section {
+                SettingsSaveView(model: model)
+            }
+            Section {
+                SettingsResetView(model: model)
+            }
+        }
+        .navigationTitle("Advanced")
+    }
+}
+
+private struct RecordingsMenuSettingsView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var database: Database
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    RecordingsSettingsView(model: model)
+                } label: {
+                    Label("Recordings", systemImage: "photo.on.rectangle.angled")
+                }
+                NavigationLink {
+                    StreamingHistorySettingsView(model: model)
+                } label: {
+                    Label("Streaming history", systemImage: "text.book.closed")
+                }
+            }
+        }
+        .navigationTitle("Recordings")
+    }
+}
+
 private struct SettingsContentView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var database: Database
@@ -81,27 +301,16 @@ private struct SettingsContentView: View {
     var body: some View {
         Section {
             NavigationLink {
+                ToolkitView(model: model, virl: database.virl, toolkit: model.toolkit)
+            } label: {
+                Label("ViRL Toolkit", systemImage: "desktopcomputer")
+            }
+        }
+        Section {
+            NavigationLink {
                 StreamsSettingsView(createStreamWizard: model.createStreamWizard, database: database)
             } label: {
-                Label("Streams", systemImage: "dot.radiowaves.left.and.right")
-            }
-            NavigationLink {
-                ScenesSettingsView(model: model, database: database)
-            } label: {
-                Label("Scenes", systemImage: "photo.on.rectangle")
-            }
-            NavigationLink {
-                ChatSettingsView(model: model,
-                                 database: database,
-                                 chat: database.chat,
-                                 stream: model.stream)
-            } label: {
-                Label("Chat", systemImage: "message")
-            }
-            NavigationLink {
-                DisplaySettingsView(database: database)
-            } label: {
-                Label("Display", systemImage: "rectangle.inset.topright.fill")
+                Label("Stream", systemImage: "dot.radiowaves.left.and.right")
             }
             NavigationLink {
                 CameraSettingsView(database: database, stream: model.stream, color: database.color)
@@ -115,212 +324,57 @@ private struct SettingsContentView: View {
                                   debug: database.debug,
                                   audio: database.audio)
             } label: {
-                Label("Audio", systemImage: "waveform")
+                Label("Sound", systemImage: "waveform")
             }
             NavigationLink {
-                MacrosSettingsView(model: model, database: database, macros: database.macros)
+                ChatSettingsView(model: model,
+                                 database: database,
+                                 chat: database.chat,
+                                 stream: model.stream)
             } label: {
-                Label("Macros", systemImage: "increase.indent")
+                Label("Chat", systemImage: "message")
             }
             NavigationLink {
-                LocationSettingsView(
-                    location: database.location,
-                    locationManager: model.locationManager,
-                    stream: $model.stream
-                )
+                ScenesSettingsView(model: model, database: database)
             } label: {
-                Label("Location", systemImage: "location")
+                Label("Scenes and overlays", systemImage: "photo.on.rectangle")
             }
         }
         Section {
             NavigationLink {
-                StoreSettingsView(model: model, store: model.store)
+                VirlScreenSettingsView(model: model, database: database, virl: database.virl)
             } label: {
-                Label {
-                    Text("Store (support us) ❤️")
-                } icon: {
-                    Image(systemName: "cart")
-                }
-            }
-        }
-        Section {
-            NavigationLink {
-                IngestsSettingsView(model: model, database: database)
-            } label: {
-                Label("Ingests", systemImage: "server.rack")
+                Label("Main screen", systemImage: "rectangle.inset.topright.fill")
             }
             NavigationLink {
-                TalkbackSettingsView(model: model,
-                                     mics: database.mics,
-                                     talkback: database.talkback)
-            } label: {
-                Label("Talkback", systemImage: "speaker.wave.2.bubble.left")
-            }
-            NavigationLink {
-                MoblinkSettingsView(status: model.statusOther, streamer: database.moblink.streamer)
-            } label: {
-                Label("Moblink", systemImage: "app.connected.to.app.below.fill")
-            }
-            NavigationLink {
-                MediaPlayersSettingsView(model: model, mediaPlayers: database.mediaPlayers)
-            } label: {
-                Label("Media players", systemImage: "play.rectangle.on.rectangle")
-            }
-            if isMac() {
-                NavigationLink {
-                    ScreenCapturesSettingsView(model: model, screenCaptures: database.screenCaptures)
-                } label: {
-                    Label("Screen captures", systemImage: "rectangle.dashed.badge.record")
-                }
-            }
-            NavigationLink {
-                AppleMusicSettingsView(model: model, musicPlaylist: model.musicPlaylist)
-            } label: {
-                Label("Apple Music", systemImage: "music.note")
-            }
-        }
-        Section {
-            NavigationLink {
-                GimbalSettingsView(model: model, gimbal: database.gimbal)
-            } label: {
-                Label("Gimbal", systemImage: "iphone.dock.motorized.viewfinder")
-            }
-            NavigationLink {
-                SelfieStickSettingsView(model: model, selfieStick: database.selfieStick)
-            } label: {
-                Label("Selfie stick", systemImage: "line.diagonal")
-            }
-            NavigationLink {
-                GameControllersSettingsView(model: model, database: database)
-            } label: {
-                Label("Game controllers", systemImage: "gamecontroller")
-            }
-            if #available(iOS 17.0, *) {
-                NavigationLink {
-                    KeyboardSettingsView(model: model, keyboard: database.keyboard)
-                } label: {
-                    Label("Keyboard", systemImage: "keyboard")
-                }
-            }
-            #if !targetEnvironment(macCatalyst)
-            if isPad() {
-                NavigationLink {
-                    StreamDecksSettingsView(model: model,
-                                            streamDeck: model.streamDeck,
-                                            streamDecks: database.streamDecks)
-                } label: {
-                    Label("Stream decks", systemImage: "square.grid.3x3.square")
-                }
-            }
-            #endif
-            NavigationLink {
-                RemoteControlSettingsView(database: database, stream: $model.stream)
-            } label: {
-                Label("Remote control", systemImage: "appletvremote.gen1")
-            }
-            NavigationLink {
-                MoblinCloudSettingsView(
-                    model: model,
-                    database: database,
-                    moblinCloud: database.moblinCloud
-                )
-            } label: {
-                Label("Moblin Cloud", systemImage: "cloud")
-            }
-        }
-        Section {
-            NavigationLink {
-                DjiDevicesSettingsView(model: model, djiDevices: database.djiDevices)
-            } label: {
-                Label("DJI devices", systemImage: "appletvremote.gen1")
-            }
-            NavigationLink {
-                GoProSettingsView()
-            } label: {
-                Label("GoPro", systemImage: "appletvremote.gen1")
-            }
-            NavigationLink {
-                CatPrintersSettingsView(model: model, catPrinters: database.catPrinters)
-            } label: {
-                Label("Cat printers", systemImage: "pawprint")
-            }
-            NavigationLink {
-                TeslaSettingsView(tesla: model.tesla)
-            } label: {
-                Label("Tesla", systemImage: "car.side")
-            }
-            NavigationLink {
-                WorkoutDevicesSettingsView(model: model, workoutDevices: database.workoutDevices)
-            } label: {
-                Label("Workout devices", systemImage: "figure.walk.motion")
-            }
-            NavigationLink {
-                BlackSharkCoolerDevicesSettingsView(model: model, blackSharkCoolerDevices: database
-                    .blackSharkCoolerDevices)
-            } label: {
-                Label("Black Shark coolers", systemImage: "fan")
-            }
-        }
-        Section {
-            NavigationLink {
-                RecordingsSettingsView(model: model)
+                RecordingsMenuSettingsView(database: database)
             } label: {
                 Label("Recordings", systemImage: "photo.on.rectangle.angled")
             }
-            NavigationLink {
-                StreamingHistorySettingsView(model: model)
-            } label: {
-                Label("Streaming history", systemImage: "text.book.closed")
-            }
-        }
-        if isPhone() {
-            Section {
-                NavigationLink {
-                    WatchSettingsView(model: model, watch: database.watch)
-                } label: {
-                    Label("Apple Watch", systemImage: "applewatch")
-                }
-            }
         }
         Section {
             NavigationLink {
-                HelpAndSupportSettingsView()
+                InputsSettingsView(database: database)
             } label: {
-                Label("Help and support", systemImage: "questionmark.circle")
+                Label("Extra video and sound", systemImage: "server.rack")
             }
+            NavigationLink {
+                AccessoriesSettingsView(database: database)
+            } label: {
+                Label("Accessories", systemImage: "gamecontroller")
+            }
+            NavigationLink {
+                AdvancedSettingsView(database: database)
+            } label: {
+                Label("Advanced", systemImage: "slider.horizontal.3")
+            }
+        }
+        Section {
             NavigationLink {
                 AboutSettingsView(model: model)
             } label: {
-                Label("About", systemImage: "info.circle")
+                Label("Help and about", systemImage: "questionmark.circle")
             }
-            NavigationLink {
-                DebugSettingsView(model: model, debug: database.debug)
-            } label: {
-                Label("Debug", systemImage: "ladybug")
-            }
-        }
-        Section {
-            NavigationLink {
-                ImportExportSettingsView(model: model)
-            } label: {
-                Label("Import and export settings", systemImage: "gearshape")
-            }
-            NavigationLink {
-                DeepLinkCreatorSettingsView(deepLinkCreator: database.deepLinkCreator)
-            } label: {
-                Label("Deep link creator", systemImage: "link.badge.plus")
-            }
-        }
-        if !isMac() {
-            Section {
-                AppModeView(database: database)
-            }
-        }
-        Section {
-            SettingsSaveView(model: model)
-        }
-        Section {
-            SettingsResetView(model: model)
         }
     }
 }

@@ -211,7 +211,17 @@ extension Model {
         return collisions
     }
 
+    func importScannedSettings(url: URL) {
+        if let message = handleSettingsUrlWithConfirmation(url: url) {
+            makeErrorToast(title: String(localized: "URL import failed"), subTitle: message)
+        }
+    }
+
     func handleSettingsUrls(urls: Set<UIOpenURLContext>) {
+        if let url = urls.first(where: { $0.url.scheme == "virl" && $0.url.host == "connect" })?.url {
+            openToolkitUrl(url: url)
+            return
+        }
         guard !isLive, !isRecording else {
             makeErrorToast(title: String(localized: "Cannot import settings when live or recording"))
             return

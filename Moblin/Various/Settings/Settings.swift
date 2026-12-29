@@ -97,7 +97,6 @@ enum SettingsColorSpace: String, Codable, CaseIterable {
 
 private let allBundledLuts = [
     SettingsColorLut(type: .bundled, name: "Apple Log To Rec 709"),
-    SettingsColorLut(type: .bundled, name: "Moblin Meme"),
 ]
 
 class SettingsColor: Codable, ObservableObject {
@@ -970,9 +969,6 @@ class SettingsAlertsMediaGalleryItem: Codable, Identifiable, ObservableObject {
 }
 
 private nonisolated(unsafe) let allBundledAlertsMediaGalleryImages = [
-    SettingsAlertsMediaGalleryItem(name: "Moblin pixels"),
-    SettingsAlertsMediaGalleryItem(name: "Moblin party"),
-    SettingsAlertsMediaGalleryItem(name: "Moblin trillionaire"),
     SettingsAlertsMediaGalleryItem(name: "White star"),
     SettingsAlertsMediaGalleryItem(name: "Angry"),
     SettingsAlertsMediaGalleryItem(name: "Sunglasses"),
@@ -1323,6 +1319,7 @@ class Database: Codable, ObservableObject {
     var mics: SettingsMics = .init()
     var debug: SettingsDebug = .init()
     var quickButtonsGeneral: SettingsQuickButtons = .init()
+    var virl: SettingsVirl = .init()
     @Published var quickButtons: [SettingsQuickButton] = []
     var rtmpServer: SettingsRtmpServer = .init()
     @Published var networkInterfaceNames: [SettingsNetworkInterfaceName] = []
@@ -1535,10 +1532,12 @@ class Database: Codable, ObservableObject {
         case torchLevel
         case appMode
         case httpProxy
+        case virl
     }
 
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(.virl, virl)
         try container.encode(.streams, streams)
         try container.encode(.scenes, scenes)
         try container.encode(.widgets, widgets)
@@ -1638,6 +1637,7 @@ class Database: Codable, ObservableObject {
 
     required init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        virl = container.decode(.virl, SettingsVirl.self, .init())
         streams = container.decode(.streams, [SettingsStream].self, [])
         scenes = container.decode(.scenes, [SettingsScene].self, [])
         widgets = container.decode(.widgets, [SettingsWidget].self, [])
@@ -2033,6 +2033,10 @@ private func addMissingQuickButtonsPageOne(database: Database) {
                                      imageOff: "flashlight.off.fill",
                                      page: page)
     updateQuickButton(database: database, button: button)
+    button = SettingsQuickButton(type: .toolkit,
+                                 imageOn: "desktopcomputer",
+                                 page: page)
+    updateQuickButton(database: database, button: button)
     button = SettingsQuickButton(type: .mute,
                                  imageOn: "mic.slash",
                                  imageOff: "mic",
@@ -2346,7 +2350,7 @@ private func addMissingQuickButtons(database: Database) {
     addMissingQuickButtonsPageTwo(database: database)
     addMissingQuickButtonsPageThree(database: database)
     database.quickButtons = database.quickButtons.filter { button in
-        if button.type == .unknown {
+        if button.type == .unknown || button.type == .moblinInMouth {
             return false
         }
         if button.type == .workout, !isPhone() {

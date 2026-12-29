@@ -137,7 +137,7 @@ struct DebugSettingsView: View {
                     }
                 }
                 AudioMixerView(debug: debug)
-                Toggle(String("Enhanced Moblin SRT"), isOn: $debug.enhancedMoblinSrt)
+                Toggle(String("Enhanced ViRL Mobile SRT"), isOn: $debug.enhancedMoblinSrt)
                 NavigationLink {
                     HttpProxySettingsView(
                         model: model,

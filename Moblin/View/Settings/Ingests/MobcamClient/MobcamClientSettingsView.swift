@@ -65,9 +65,9 @@ struct MobcamClientSettingsView: View {
             Form {
                 Section {
                     Text("""
-                    The Mobcam client allows Moblin to receive video and audio from an iPhone or iPad \
-                    running Moblin, connected to this computer with a USB cable. Set the stream URL to \
-                    mobcam://localhost:7790 in Moblin on the iPhone or iPad.
+                    The Mobcam client allows ViRL Mobile to receive video and audio from an iPhone or iPad \
+                    running ViRL Mobile, connected to this computer with a USB cable. Set the stream URL to \
+                    mobcam://localhost:7790 in ViRL Mobile on the iPhone or iPad.
                     """)
                 }
                 Section {

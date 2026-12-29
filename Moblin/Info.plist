@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Moblin settings</string>
+			<string>ViRL Mobile settings</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
@@ -23,10 +23,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.eerimoq.Mobs</string>
+			<string>com.raysean3x.virlmobile</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>moblin</string>
+				<string>virl</string>
 			</array>
 		</dict>
 	</array>
@@ -47,6 +47,7 @@
 	<array>
 		<string>_http._tcp</string>
 		<string>_moblink._tcp</string>
+		<string>_virl._tcp</string>
 	</array>
 	<key>NSCameraReactionEffectsEnabled</key>
 	<true/>
@@ -81,6 +82,11 @@
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -89,7 +95,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Moblin settings</string>
+			<string>ViRL Mobile settings</string>
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>

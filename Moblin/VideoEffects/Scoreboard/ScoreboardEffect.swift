@@ -32,7 +32,7 @@ struct PoweredByMoblinView: View {
 
     var body: some View {
         HStack {
-            Text("Powered by Moblin")
+            Text("Powered by ViRL Mobile")
                 .fontDesign(.monospaced)
                 .font(.system(size: 15 * scale))
                 .bold()

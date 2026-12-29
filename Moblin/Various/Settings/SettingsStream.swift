@@ -191,7 +191,7 @@ enum SettingsStreamSrtImplementation: String, Codable, CaseIterable {
     func toString() -> String {
         switch self {
         case .moblin:
-            String(localized: "Moblin")
+            String(localized: "ViRL Mobile")
         case .official:
             String(localized: "Official")
         }

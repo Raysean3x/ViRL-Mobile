@@ -102,7 +102,7 @@ struct MobcamClientStreamSettingsView: View {
                     )
                     .disabled(stream.enabled)
                 } footer: {
-                    Text("The port in the stream URL in Moblin on the iPhone or iPad. 7790 by default.")
+                    Text("The port in the stream URL in ViRL Mobile on the iPhone or iPad. 7790 by default.")
                 }
                 Section {
                     TextEditNavigationView(

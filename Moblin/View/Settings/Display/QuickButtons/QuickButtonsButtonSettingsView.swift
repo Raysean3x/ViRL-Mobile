@@ -256,13 +256,6 @@ struct QuickButtonsButtonSettingsView: View {
                         }
                         .disabled(button.isOn && button.enabled)
                 }
-                ShortcutSectionView {
-                    NavigationLink {
-                        QuickButtonsSettingsView(model: model, showAll: false)
-                    } label: {
-                        Label("Quick buttons", systemImage: "rectangle.inset.topright.fill")
-                    }
-                }
             }
         }
         .navigationTitle("\(button.name) quick button")

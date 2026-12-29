@@ -386,12 +386,12 @@ extension Model {
             case .banned:
                 self.makeErrorToast(
                     title: String(localized: "Login failed"),
-                    subTitle: String(localized: "This account is banned from Moblin Cloud.")
+                    subTitle: String(localized: "This account is banned from ViRL Cloud.")
                 )
             case .refused:
                 self.makeErrorToast(
                     title: String(localized: "Login failed"),
-                    subTitle: String(localized: "This account is not allowed to log in to Moblin Cloud.")
+                    subTitle: String(localized: "This account is not allowed to log in to ViRL Cloud.")
                 )
             case .failed:
                 self.makeErrorToast(title: String(localized: "Login failed"))
@@ -545,7 +545,7 @@ extension Model {
             self?.moblinCloudReloadPlaces()
             onCompleted?(true)
         } onError: { [weak self] message in
-            self?.makeErrorToast(title: message ?? String(localized: "Moblin Cloud did not answer"))
+            self?.makeErrorToast(title: message ?? String(localized: "ViRL Cloud did not answer"))
             onCompleted?(false)
         }
     }
@@ -632,7 +632,7 @@ extension Model {
 
     func moblinCloudCheckIn() {
         guard let moblinCloud, moblinCloud.isConnected() else {
-            makeErrorToast(title: String(localized: "Not connected to Moblin Cloud."))
+            makeErrorToast(title: String(localized: "Not connected to ViRL Cloud."))
             return
         }
         guard let location = moblinCloudCheckInLocation() else {
@@ -654,7 +654,7 @@ extension Model {
                 self.moblinCloudPerformCheckIn(plan: plan)
             }
         } onError: { [weak self] message in
-            self?.makeErrorToast(title: message ?? String(localized: "Moblin Cloud did not answer"))
+            self?.makeErrorToast(title: message ?? String(localized: "ViRL Cloud did not answer"))
         }
     }
 

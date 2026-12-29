@@ -434,7 +434,7 @@ final class VideoCaptureSession: NSObject, @unchecked Sendable {
         }
         settings.metadata = [
             kCGImagePropertyIPTCDictionary as String: [
-                kCGImagePropertyIPTCKeywords as String: [String(localized: "Moblin photo shoot")],
+                kCGImagePropertyIPTCKeywords as String: [String(localized: "ViRL Mobile photo shoot")],
             ],
         ]
         if #available(iOS 18, *), photoOutput.isShutterSoundSuppressionSupported {

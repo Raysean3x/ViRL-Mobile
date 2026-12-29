@@ -18,7 +18,8 @@ private struct DrawOnStreamCanvasView: View {
 
     var body: some View {
         GeometryReader { metrics in
-            let layout = model.streamViewLayout(metrics: metrics)
+            let layout = StreamViewLayout(containerSize: metrics.size,
+                                          aspectRatio: model.stream.dimensions().aspectRatio())
             Canvas { context, size in
                 for line in drawOnStream.lines {
                     let width = line.width

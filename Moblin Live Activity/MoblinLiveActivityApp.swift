@@ -50,7 +50,7 @@ struct MoblinLiveActivityApp: Widget {
                 HStack {
                     MoblinLiveActivityIcon()
                         .frame(width: 40, height: 40)
-                    Text("Moblin is running in background")
+                    Text("ViRL Mobile is running in background")
                         .lineLimit(1)
                         .font(.headline)
                         .foregroundColor(.white)

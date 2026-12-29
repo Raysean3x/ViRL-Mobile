@@ -68,6 +68,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
     case soundBoard = "Sound board"
     case reactions = "Reactions"
     case widgetControls = "Widget controls"
+    case toolkit = "ViRL Toolkit"
 
     init(from decoder: any Decoder) throws {
         var value = try decoder.singleValueContainer().decode(RawValue.self)
@@ -96,7 +97,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
         case .snapshot:
             String(localized: "Snapshot")
         case .widgets:
-            String(localized: "Scene widgets")
+            String(localized: "Overlays")
         case .widgetControls:
             String(localized: "Widget controls")
         case .localOverlays:
@@ -140,7 +141,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
         case .twin:
             String(localized: "Twin")
         case .moblinInMouth:
-            String(localized: "Moblin in mouth")
+            String(localized: "ViRL Mobile in mouth")
         case .cameraMan:
             String(localized: "Camera man")
         case .beauty:
@@ -213,6 +214,8 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
             String(localized: "Sound board")
         case .reactions:
             String(localized: "Reactions")
+        case .toolkit:
+            String(localized: "ViRL Toolkit")
         }
     }
 

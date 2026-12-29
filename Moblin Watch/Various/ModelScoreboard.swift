@@ -51,7 +51,7 @@ extension WatchModel {
     }
 
     func findScoreboardPlayer(id: UUID) -> String {
-        padel.players.first(where: { $0.id == id })?.name ?? "🇸🇪 Moblin"
+        padel.players.first(where: { $0.id == id })?.name ?? "🇸🇪 ViRL Mobile"
     }
 
     func padelScoreboardIncrementHomeScore() {

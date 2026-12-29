@@ -61,7 +61,7 @@ private struct StreamDescriptionView: View {
             let ingestsUrl = url()
             if stream.url != ingestsUrl || !stream.getYouTubeVideoIds().contains(youTubeStream.id) {
                 HStack {
-                    Text("⚠️ Moblin is not configured to stream to this stream.")
+                    Text("⚠️ ViRL Mobile is not configured to stream to this stream.")
                     Button {
                         presentingConfigureConfirm = true
                     } label: {

@@ -3499,7 +3499,7 @@ enum SettingsWidgetScoreboardLayout: Codable, CaseIterable {
 }
 
 class SettingsWidgetScoreboardPlayer: Codable, Identifiable, ObservableObject, Named {
-    static let baseName = String(localized: "🇸🇪 Moblin")
+    static let baseName = String(localized: "Player")
     var id: UUID = .init()
     @Published var name: String = baseName
 
@@ -3725,7 +3725,7 @@ enum SettingsWidgetGenericScoreboardClockDirection: Codable, CaseIterable {
 }
 
 class SettingsWidgetGenericScoreboard: Codable, ObservableObject {
-    static let baseName = String(localized: "🇸🇪 Moblin")
+    static let baseName = String(localized: "Player")
     private static let baseTitle = "⚽️"
     @Published var home: String = baseName
     @Published var away: String = baseName
@@ -3890,7 +3890,7 @@ class SettingsWidgetScoreboardClock: Codable, ObservableObject {
 }
 
 class SettingsWidgetModularScoreboard: Codable, ObservableObject {
-    static let baseName = String(localized: "🇸🇪 Moblin")
+    static let baseName = String(localized: "Player")
     private static let baseTitle = "⚽️"
     private static let baseHomeTextColor: RgbColor = .white
     private static let baseHomeBackgroundColor: RgbColor = .init(red: 11, green: 16, blue: 172)

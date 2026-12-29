@@ -504,7 +504,7 @@ enum RemoteControlFilter: Codable, CaseIterable {
         case .beauty:
             String(localized: "Beauty")
         case .moblinInMouth:
-            String(localized: "Moblin in mouth")
+            String(localized: "ViRL Mobile in mouth")
         case .cameraMan:
             String(localized: "Camera man")
         }

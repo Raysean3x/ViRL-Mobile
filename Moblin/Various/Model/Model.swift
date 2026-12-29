@@ -32,7 +32,6 @@ enum ShowingPanel {
     case obs
     case sceneWidgets
     case widgetControls
-    case store
     case chat
     case djiDevices
     case sceneSettings
@@ -45,6 +44,8 @@ enum ShowingPanel {
     case macros
     case soundBoard
     case reactions
+    case toolkit
+    case virlButtons
 
     func buttonsBackgroundColor() -> Color {
         if self == .chat {
@@ -71,15 +72,6 @@ let flameRedMessage = String(localized: "🔥 Flame is red 🔥")
 private let flameRedSubMessage = String(localized: "Your device is hot and may overheat.")
 let unknownSad = String(localized: "Unknown 😢")
 let maxNotLoggedInToastCount = 10
-
-private func randomBuyIconsTitle() -> String {
-    [
-        String(localized: "👍 Buy Moblin icons if you like the app 👍"),
-        String(localized: "🍔 Buy Moblin icons to support the devs 🍔"),
-        String(localized: "🙈 Buy Moblin icons to hide this message 🙈"),
-        String(localized: "🙏 Buy Moblin icons please =) 🙏"),
-    ].randomElement()!
-}
 
 func formatWarning(_ message: String) -> String {
     "⚠️ \(message) ⚠️"
@@ -543,6 +535,7 @@ final class Model: NSObject, ObservableObject {
     private var isDevicePortrait = false
     let snapshot = Snapshot()
     let quickButtons = QuickButtons()
+    let toolkit = ToolkitProvider()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
     let mic = Mic()
@@ -973,6 +966,7 @@ final class Model: NSObject, ObservableObject {
             .macros,
             .soundBoard,
             .reactions,
+            .toolkit,
         ].contains(type)
     }
 
@@ -986,15 +980,10 @@ final class Model: NSObject, ObservableObject {
             showingPanel = panel
         }
         panelHidden = false
-        for pageButtonPairs in quickButtons.pairs {
-            for pair in pageButtonPairs {
-                if isShowingPanelQuickButton(type: pair.first.type) {
-                    setQuickButton(type: pair.first.type, isOn: false)
-                }
-                if let second = pair.second, isShowingPanelQuickButton(type: second.type) {
-                    setQuickButton(type: second.type, isOn: false)
-                }
-            }
+        for button in database.quickButtons
+            where button.isOn && isShowingPanelQuickButton(type: button.type)
+        {
+            setQuickButton(type: button.type, isOn: false)
         }
         if let type {
             setQuickButton(type: type, isOn: showingPanel == panel)
@@ -1081,25 +1070,6 @@ final class Model: NSObject, ObservableObject {
         DispatchQueue.main.async {
             self.toast.showingToast = true
         }
-    }
-
-    private func makeBuyIconsToastIfNeeded() -> Bool {
-        if store.hasBoughtSomething {
-            return false
-        }
-        if enterForegroundCount < 100 {
-            return false
-        }
-        if enterForegroundCount < 500, (enterForegroundCount % 10) != 0 {
-            return false
-        }
-        makeToast(title: randomBuyIconsTitle(),
-                  subTitle: String(localized: "Tap here to open the store."))
-        {
-            self.toggleShowingPanel(type: nil, panel: .none)
-            self.toggleShowingPanel(type: nil, panel: .store)
-        }
-        return true
     }
 
     func makePortErrorToast(port: String) {
@@ -1239,13 +1209,6 @@ final class Model: NSObject, ObservableObject {
         removeUnusedPngTubers()
         removeUnusedBrowserFiles()
         addObserver(UIDevice.orientationDidChangeNotification, #selector(handleOrientationDidChange))
-        store.iconImage = database.iconImage
-        Task {
-            appStoreUpdateListenerTask = listenForAppStoreTransactions()
-            await getProductsFromAppStore()
-            await updateProductFromAppStore()
-            updateIconImageFromDatabase()
-        }
         addObserver(Notification.Name("SystemVolumeDidChange"), #selector(handleSystemVolumeDidChange))
         addObserver(UIApplication.willResignActiveNotification, #selector(handleApplicationDidChangeActive))
         addObserver(UIApplication.didBecomeActiveNotification, #selector(handleApplicationDidChangeActive))
@@ -1384,6 +1347,7 @@ final class Model: NSObject, ObservableObject {
         isAppActive = notification.name == UIApplication.didBecomeActiveNotification
         if isAppActive {
             updateShowTaps()
+            refreshToolkit()
         }
         guard !isMac() else {
             return
@@ -1631,6 +1595,7 @@ final class Model: NSObject, ObservableObject {
             }
         }
         moblinkIpStatusesUpdated()
+        refreshToolkit(force: true)
     }
 
     @objc nonisolated func handleCaptureDeviceWasConnected(_: Notification) {
@@ -1687,9 +1652,7 @@ final class Model: NSObject, ObservableObject {
         case .off:
             enterForegroundCount += 1
             showChatLabelsForAWhile()
-            if !makeBuyIconsToastIfNeeded() {
-                makeReplayShouldBeDisabledToastIfNeeded()
-            }
+            makeReplayShouldBeDisabledToastIfNeeded()
             makeNotLoggedInToTwitchToastIfNeeded()
             makeNotLoggedInToKickToastIfNeeded()
             makeNotLoggedInToYouTubeToastIfNeeded()
@@ -2639,7 +2602,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     func findScoreboardPlayer(id: UUID) -> String {
-        database.scoreboardPlayers.first(where: { $0.id == id })?.name ?? "🇸🇪 Moblin"
+        database.scoreboardPlayers.first(where: { $0.id == id })?.name ?? "Player"
     }
 
     private func updateDigitalClock(now: Date) {
@@ -2658,7 +2621,7 @@ final class Model: NSObject, ObservableObject {
         if battery.level <= 0.07, !isBatteryCharging(), !isMac(), battery.level != -1 {
             makeWarningToast(title: lowBatteryMessage, vibrate: true)
             if database.chat.botEnabled, database.chat.botSendLowBatteryWarning {
-                sendChatMessage(message: "Moblin bot: \(lowBatteryMessage)")
+                sendChatMessage(message: "ViRL bot: \(lowBatteryMessage)")
             }
         }
     }
