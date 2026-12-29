@@ -30,6 +30,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log | grep -E 'error:|warning: unable|BUILD (SUCCEEDED|FAILED)|\*\*' || true
           grep -q 'BUILD SUCCEEDED' build.log
+      - name: Report errors
+        if: failure()
+        run: |
+          grep -E 'error:|fatal|BUILD FAILED|xcodebuild: error' build.log | grep -v '^\s*$' | sort -u | head -8 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+          echo "::error::$(tail -25 build.log | cut -c1-200 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
       - name: Package
         run: |
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
@@ -38,7 +43,7 @@ jobs:
           cp -R "$APP" Payload/
           zip -qry ViRL-Mobile.ipa Payload
           ls -la ViRL-Mobile.ipa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: build-log
