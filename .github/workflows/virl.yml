@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -59,6 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           N=${{ github.run_number }}
+          if gh release view "build-$N" >/dev/null 2>&1; then echo "Another Mac already made this build."; exit 0; fi
           gh release create "build-$N" ViRL-Mobile.ipa \
             --title "ViRL Mobile build $N" \
             --notes "$(git log -1 --pretty=%s). Install with SideStore, AltStore or Sideloadly." \
