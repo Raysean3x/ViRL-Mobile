@@ -51,7 +51,7 @@ jobs:
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           echo "App: $APP"
           mkdir Payload
-          cp -R "$APP" Payload/
+          cp -R "$APP" Payload/ViRLMobile.app
           rm -rf Payload/*.app/Watch
           zip -qry ViRL-Mobile.ipa Payload
           ls -la ViRL-Mobile.ipa
