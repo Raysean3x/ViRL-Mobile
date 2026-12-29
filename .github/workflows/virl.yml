@@ -1,0 +1,54 @@
+name: Build ViRL Mobile
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: Settings for this build
+        run: |
+          cat > Config/User.xcconfig <<'X'
+          DEVELOPMENT_TEAM =
+          BASE_PRODUCT_BUNDLE_IDENTIFIER = com.raysean3x.virlmobile
+          CAPABILITIES = free
+          X
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Moblin.xcodeproj -scheme Moblin -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E 'error:|warning: unable|BUILD (SUCCEEDED|FAILED)|\*\*' || true
+          grep -q 'BUILD SUCCEEDED' build.log
+      - name: Package
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "App: $APP"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry ViRL-Mobile.ipa Payload
+          ls -la ViRL-Mobile.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          gh release create "build-$N" ViRL-Mobile.ipa \
+            --title "ViRL Mobile build $N" \
+            --notes "$(git log -1 --pretty=%s). Install with SideStore, AltStore or Sideloadly." \
+            --latest

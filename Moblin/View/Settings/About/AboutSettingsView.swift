@@ -35,6 +35,12 @@ struct AboutSettingsView: View {
     var body: some View {
         Form {
             Section {
+                Text("ViRL Mobile is based on Moblin by Erik Moqvist, used under the MIT License.")
+                ExternalUrlButtonView(url: "https://github.com/eerimoq/moblin") {
+                    Text("Moblin on GitHub")
+                }
+            }
+            Section {
                 TextItemLocalizedView(name: "Version", value: appVersion())
                 NavigationLink {
                     AboutAttributionsSettingsView()
