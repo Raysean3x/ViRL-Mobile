@@ -27,14 +27,20 @@ private struct SettingsFormView: View {
     let searchItems: [SettingsSearchItem]
 
     var body: some View {
-        Form {
-            if model.isLive {
-                InfoBannerView(text: "Settings that would stop the stream are disabled when live.")
-            }
-            if !searchText.isEmpty {
-                SettingsSearchResultsView(items: searchItems, text: searchText)
+        Group {
+            if searchText.isEmpty {
+                VirlPanelView(title: "Settings") {
+                    if model.isLive {
+                        Text("Settings that would stop the stream are disabled when live.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(VirlTheme.soft)
+                    }
+                    SettingsContentView(database: database)
+                }
             } else {
-                SettingsContentView(database: database)
+                Form {
+                    SettingsSearchResultsView(items: searchItems, text: searchText)
+                }
             }
         }
         .autocorrectionDisabled()
@@ -79,79 +85,56 @@ private struct AccessoriesSettingsView: View {
     @ObservedObject var database: Database
 
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
+        VirlPanelView(title: "Accessories") {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "DJI devices"), image: "appletvremote.gen1") {
                     DjiDevicesSettingsView(model: model, djiDevices: database.djiDevices)
-                } label: {
-                    Label("DJI devices", systemImage: "appletvremote.gen1")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "GoPro"), image: "appletvremote.gen1") {
                     GoProSettingsView()
-                } label: {
-                    Label("GoPro", systemImage: "appletvremote.gen1")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Gimbal"), image: "iphone.dock.motorized.viewfinder") {
                     GimbalSettingsView(model: model, gimbal: database.gimbal)
-                } label: {
-                    Label("Gimbal", systemImage: "iphone.dock.motorized.viewfinder")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Selfie stick"), image: "line.diagonal") {
                     SelfieStickSettingsView(model: model, selfieStick: database.selfieStick)
-                } label: {
-                    Label("Selfie stick", systemImage: "line.diagonal")
                 }
             }
-            Section {
-                NavigationLink {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Game controllers"), image: "gamecontroller") {
                     GameControllersSettingsView(model: model, database: database)
-                } label: {
-                    Label("Game controllers", systemImage: "gamecontroller")
                 }
                 if #available(iOS 17.0, *) {
-                    NavigationLink {
+                    VirlTileLink(title: String(localized: "Keyboard"), image: "keyboard") {
                         KeyboardSettingsView(model: model, keyboard: database.keyboard)
-                    } label: {
-                        Label("Keyboard", systemImage: "keyboard")
                     }
                 }
                 #if !targetEnvironment(macCatalyst)
                 if isPad() {
-                    NavigationLink {
+                    VirlTileLink(title: String(localized: "Stream decks"), image: "square.grid.3x3.square") {
                         StreamDecksSettingsView(model: model,
                                                 streamDeck: model.streamDeck,
                                                 streamDecks: database.streamDecks)
-                    } label: {
-                        Label("Stream decks", systemImage: "square.grid.3x3.square")
                     }
                 }
                 #endif
             }
-            Section {
-                NavigationLink {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Workout devices"), image: "figure.walk.motion") {
                     WorkoutDevicesSettingsView(model: model, workoutDevices: database.workoutDevices)
-                } label: {
-                    Label("Workout devices", systemImage: "figure.walk.motion")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Black Shark coolers"), image: "fan") {
                     BlackSharkCoolerDevicesSettingsView(model: model, blackSharkCoolerDevices: database
                         .blackSharkCoolerDevices)
-                } label: {
-                    Label("Black Shark coolers", systemImage: "fan")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Cat printers"), image: "pawprint") {
                     CatPrintersSettingsView(model: model, catPrinters: database.catPrinters)
-                } label: {
-                    Label("Cat printers", systemImage: "pawprint")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Tesla"), image: "car.side") {
                     TeslaSettingsView(tesla: model.tesla)
-                } label: {
-                    Label("Tesla", systemImage: "car.side")
                 }
             }
         }
-        .navigationTitle("Accessories")
     }
 }
 
@@ -160,47 +143,42 @@ private struct InputsSettingsView: View {
     @ObservedObject var database: Database
 
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
+        VirlPanelView(title: "Extra video and sound") {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Video inputs"), image: "server.rack") {
                     IngestsSettingsView(model: model, database: database)
-                } label: {
-                    Label("Video inputs", systemImage: "server.rack")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Media players"),
+                             image: "play.rectangle.on.rectangle")
+                {
                     MediaPlayersSettingsView(model: model, mediaPlayers: database.mediaPlayers)
-                } label: {
-                    Label("Media players", systemImage: "play.rectangle.on.rectangle")
                 }
                 if isMac() {
-                    NavigationLink {
+                    VirlTileLink(
+                        title: String(localized: "Screen captures"),
+                        image: "rectangle.dashed.badge.record"
+                    ) {
                         ScreenCapturesSettingsView(model: model, screenCaptures: database.screenCaptures)
-                    } label: {
-                        Label("Screen captures", systemImage: "rectangle.dashed.badge.record")
                     }
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Apple Music"), image: "music.note") {
                     AppleMusicSettingsView(model: model, musicPlaylist: model.musicPlaylist)
-                } label: {
-                    Label("Apple Music", systemImage: "music.note")
                 }
             }
-            Section {
-                NavigationLink {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Talkback"), image: "speaker.wave.2.bubble.left") {
                     TalkbackSettingsView(model: model,
                                          mics: database.mics,
                                          talkback: database.talkback)
-                } label: {
-                    Label("Talkback", systemImage: "speaker.wave.2.bubble.left")
                 }
-                NavigationLink {
+                VirlTileLink(
+                    title: String(localized: "Phone link"),
+                    image: "app.connected.to.app.below.fill"
+                ) {
                     MoblinkSettingsView(status: model.statusOther, streamer: database.moblink.streamer)
-                } label: {
-                    Label("Phone link", systemImage: "app.connected.to.app.below.fill")
                 }
             }
         }
-        .navigationTitle("Extra video and sound")
     }
 }
 
@@ -276,21 +254,16 @@ private struct RecordingsMenuSettingsView: View {
     @ObservedObject var database: Database
 
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
+        VirlPanelView(title: "Recordings") {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Recordings"), image: "photo.on.rectangle.angled") {
                     RecordingsSettingsView(model: model)
-                } label: {
-                    Label("Recordings", systemImage: "photo.on.rectangle.angled")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Streaming history"), image: "text.book.closed") {
                     StreamingHistorySettingsView(model: model)
-                } label: {
-                    Label("Streaming history", systemImage: "text.book.closed")
                 }
             }
         }
-        .navigationTitle("Recordings")
     }
 }
 
@@ -298,106 +271,99 @@ private struct SettingsContentView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var database: Database
 
-    var body: some View {
-        Section {
-            NavigationLink {
+    private func connection() -> some View {
+        VirlTileGrid {
+            VirlTileLink(title: String(localized: "ViRL Toolkit"), image: "desktopcomputer") {
                 ToolkitView(model: model, virl: database.virl, toolkit: model.toolkit)
-            } label: {
-                Label("ViRL Toolkit", systemImage: "desktopcomputer")
             }
-        }
-        Section {
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Stream"), image: "dot.radiowaves.left.and.right") {
                 StreamsSettingsView(createStreamWizard: model.createStreamWizard, database: database)
-            } label: {
-                Label("Stream", systemImage: "dot.radiowaves.left.and.right")
             }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Weak signal"), image: "wifi.exclamationmark") {
                 VirlSignalSettingsView(model: model, virl: database.virl, stream: model.stream)
-            } label: {
-                Label("Weak signal", systemImage: "wifi.exclamationmark")
             }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Signal map"), image: "map") {
                 SignalMapView(model: model,
                               virl: database.virl,
                               signalMap: model.signalMap,
                               location: model.signalMap.location)
-            } label: {
-                Label("Signal map", systemImage: "map")
             }
-            NavigationLink {
+        }
+    }
+
+    private func video() -> some View {
+        VirlTileGrid {
+            VirlTileLink(title: String(localized: "Camera"), image: "camera") {
                 CameraSettingsView(database: database, stream: model.stream, color: database.color)
-            } label: {
-                Label("Camera", systemImage: "camera")
             }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Sound"), image: "waveform") {
                 AudioSettingsView(database: database,
                                   stream: model.stream,
                                   mic: model.mic,
                                   debug: database.debug,
                                   audio: database.audio)
-            } label: {
-                Label("Sound", systemImage: "waveform")
             }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Overlays"), image: "photo.on.rectangle") {
+                ScenesSettingsView(model: model, database: database)
+            }
+            VirlTileLink(title: String(localized: "Gimbal"), image: "iphone.dock.motorized.viewfinder") {
+                GimbalSettingsView(model: model, gimbal: database.gimbal)
+            }
+            VirlTileLink(title: String(localized: "Extra inputs"), image: "server.rack") {
+                InputsSettingsView(database: database)
+            }
+            VirlTileLink(title: String(localized: "Recordings"), image: "film.stack") {
+                RecordingsMenuSettingsView(database: database)
+            }
+        }
+    }
+
+    private func chat() -> some View {
+        VirlTileGrid {
+            VirlTileLink(title: String(localized: "Accounts"), image: "person.crop.circle") {
                 VirlAccountsView(model: model, state: model.virlState)
-            } label: {
-                Label("Twitch, YouTube and Kick", systemImage: "person.crop.circle")
             }
-            NavigationLink {
-                VirlVoiceView(model: model, virl: database.virl, chat: database.chat)
-            } label: {
-                Label("Read aloud", systemImage: "headphones")
-            }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Chat"), image: "message") {
                 ChatSettingsView(model: model,
                                  database: database,
                                  chat: database.chat,
                                  stream: model.stream)
-            } label: {
-                Label("Chat", systemImage: "message")
             }
-            NavigationLink {
-                ScenesSettingsView(model: model, database: database)
-            } label: {
-                Label("Scenes and overlays", systemImage: "photo.on.rectangle")
+            VirlTileLink(title: String(localized: "Read aloud"), image: "headphones") {
+                VirlVoiceView(model: model, virl: database.virl, chat: database.chat)
             }
         }
-        Section {
-            NavigationLink {
+    }
+
+    private func app() -> some View {
+        VirlTileGrid {
+            VirlTileLink(title: String(localized: "Main screen"), image: "rectangle.inset.topright.fill") {
                 VirlScreenSettingsView(model: model, database: database, virl: database.virl)
-            } label: {
-                Label("Main screen", systemImage: "rectangle.inset.topright.fill")
             }
-            NavigationLink {
-                RecordingsMenuSettingsView(database: database)
-            } label: {
-                Label("Recordings", systemImage: "photo.on.rectangle.angled")
-            }
-        }
-        Section {
-            NavigationLink {
-                InputsSettingsView(database: database)
-            } label: {
-                Label("Extra video and sound", systemImage: "server.rack")
-            }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Accessories"), image: "gamecontroller") {
                 AccessoriesSettingsView(database: database)
-            } label: {
-                Label("Accessories", systemImage: "gamecontroller")
             }
-            NavigationLink {
+            VirlTileLink(title: String(localized: "Advanced"), image: "slider.horizontal.3") {
                 AdvancedSettingsView(database: database)
-            } label: {
-                Label("Advanced", systemImage: "slider.horizontal.3")
+            }
+            VirlTileLink(title: String(localized: "Help"), image: "questionmark.circle") {
+                AboutSettingsView(model: model)
             }
         }
-        Section {
-            NavigationLink {
-                AboutSettingsView(model: model)
-            } label: {
-                Label("Help and about", systemImage: "questionmark.circle")
-            }
+    }
+
+    var body: some View {
+        VirlSectionView(title: "Connection") {
+            connection()
+        }
+        VirlSectionView(title: "Video and sound") {
+            video()
+        }
+        VirlSectionView(title: "Chat") {
+            chat()
+        }
+        VirlSectionView(title: "App") {
+            app()
         }
     }
 }

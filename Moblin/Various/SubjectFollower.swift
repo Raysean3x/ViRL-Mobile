@@ -10,7 +10,7 @@ private let captureDelay = 0.03
 private let lostSeconds = 0.4
 private let stickThreshold = 0.06
 private let stickReleaseSeconds = 0.4
-private let triggerPressSeconds = 0.5
+private let singlePressSeconds = 0.5
 
 let subjectFollower = SubjectFollower()
 
@@ -20,6 +20,7 @@ protocol SubjectFollowerDelegate: AnyObject, Sendable {
     func subjectFollowerConnected(gimbalId: UUID)
     func subjectFollowerBattery(percent: Int)
     func subjectFollowerTrigger()
+    func subjectFollowerModeButton()
     func subjectFollowerTiltReversed(reversed: Bool)
 }
 
@@ -27,6 +28,37 @@ struct SubjectFollowerSettings: Equatable {
     var speed: FollowSpeed
     var panReversed: Bool
     var tiltReversed: Bool?
+}
+
+private final class GimbalButton: @unchecked Sendable {
+    private let timer = SimpleTimer(queue: followerQueue)
+    private var pressed = false
+    private var presses = 0
+
+    func reset() {
+        timer.stop()
+        pressed = false
+        presses = 0
+    }
+
+    func update(pressed: Bool, onSinglePress: @escaping @Sendable () -> Void) {
+        defer {
+            self.pressed = pressed
+        }
+        guard pressed, !self.pressed else {
+            return
+        }
+        presses += 1
+        timer.startSingleShot(timeout: singlePressSeconds) { [weak self] in
+            guard let self else {
+                return
+            }
+            if presses == 1, !self.pressed {
+                onSinglePress()
+            }
+            presses = 0
+        }
+    }
 }
 
 final class SubjectFollower: @unchecked Sendable {
@@ -39,7 +71,8 @@ final class SubjectFollower: @unchecked Sendable {
 
     private lazy var gimbal = OsmoMobile(queue: followerQueue)
     private let stepTimer = SimpleTimer(queue: followerQueue)
-    private let triggerTimer = SimpleTimer(queue: followerQueue)
+    private let triggerButton = GimbalButton()
+    private let modeButton = GimbalButton()
     private var controller = FollowController()
     private var following = false
     private var latestSubjectTime = 0.0
@@ -47,8 +80,6 @@ final class SubjectFollower: @unchecked Sendable {
     private var framing: FollowPoint?
     private var stickReleaseTime: Double?
     private var moving = false
-    private var triggerPressed = false
-    private var triggerPresses = 0
     private var batteryPercent: Int?
     private var frontCamera: Bool?
     weak var delegate: (any SubjectFollowerDelegate)?
@@ -257,31 +288,13 @@ final class SubjectFollower: @unchecked Sendable {
             stickReleaseTime = ProcessInfo.processInfo.systemUptime + stickReleaseSeconds
         }
     }
-
-    private func handleTrigger(pressed: Bool) {
-        defer {
-            triggerPressed = pressed
-        }
-        guard pressed, !triggerPressed else {
-            return
-        }
-        triggerPresses += 1
-        triggerTimer.startSingleShot(timeout: triggerPressSeconds) { [weak self] in
-            guard let self else {
-                return
-            }
-            if triggerPresses == 1, !triggerPressed {
-                delegate?.subjectFollowerTrigger()
-            }
-            triggerPresses = 0
-        }
-    }
 }
 
 extension SubjectFollower: OsmoMobileDelegate {
     func osmoMobileState(state: OsmoMobileState) {
         stickReleaseTime = nil
-        triggerPressed = false
+        triggerButton.reset()
+        modeButton.reset()
         batteryPercent = nil
         delegate?.subjectFollowerGimbal(state: state)
     }
@@ -292,9 +305,14 @@ extension SubjectFollower: OsmoMobileDelegate {
 
     func osmoMobileEvent(event: OsmoMobileEvent) {
         switch event {
-        case let .controls(stickX, stickY, trigger):
+        case let .controls(stickX, stickY, trigger, mode):
             handleStick(x: stickX, y: stickY)
-            handleTrigger(pressed: trigger)
+            triggerButton.update(pressed: trigger) { [weak self] in
+                self?.delegate?.subjectFollowerTrigger()
+            }
+            modeButton.update(pressed: mode) { [weak self] in
+                self?.delegate?.subjectFollowerModeButton()
+            }
         case let .battery(percent):
             guard percent != batteryPercent else {
                 return

@@ -253,6 +253,9 @@ extension Model {
             state: ChatPostState()
         )
         chatPostId += 1
+        if let user = user ?? displayName {
+            post.state.chatterSlots = chatterColors.slots(site: platform?.imageName() ?? "", user: user)
+        }
         if isTextToSpeechEnabledForMessage(post: post) {
             let message = post.text(emoteNames: database.chat.textToSpeechSayEmotes)
             if !message.trimmingCharacters(in: .whitespaces).isEmpty {

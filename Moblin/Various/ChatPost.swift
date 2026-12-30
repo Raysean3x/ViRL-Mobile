@@ -237,6 +237,7 @@ struct ChatHighlight {
 @MainActor
 class ChatPostState: ObservableObject {
     @Published var deleted: Bool
+    var chatterSlots: ChatterSlots?
 
     init() {
         deleted = false

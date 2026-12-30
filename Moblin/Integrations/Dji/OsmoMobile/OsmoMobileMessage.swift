@@ -14,6 +14,7 @@ private let speedMode: UInt8 = 0x80
 private let speedDuration: UInt8 = 2
 private let maximumSpeed = 120.0
 private let stickFullDeflection = 660.0
+private let modeMask: UInt8 = 0x02
 private let triggerMask: UInt8 = 0x10
 
 struct OsmoMobileMessage: Equatable {
@@ -23,7 +24,7 @@ struct OsmoMobileMessage: Equatable {
 }
 
 enum OsmoMobileEvent: Equatable {
-    case controls(stickX: Double, stickY: Double, trigger: Bool)
+    case controls(stickX: Double, stickY: Double, trigger: Bool, mode: Bool)
     case battery(percent: Int)
 }
 
@@ -91,7 +92,8 @@ func decodeOsmoMobileEvent(_ message: OsmoMobileMessage) -> OsmoMobileEvent? {
         }
         return .controls(stickX: unpackStick(payload[0], payload[1]),
                          stickY: unpackStick(payload[2], payload[3]),
-                         trigger: payload[4] & triggerMask != 0)
+                         trigger: payload[4] & triggerMask != 0,
+                         mode: payload[4] & modeMask != 0)
     case (batteryCommandSet, batteryCommand):
         guard let percent = payload.first, percent <= 100 else {
             return nil

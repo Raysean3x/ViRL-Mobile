@@ -110,6 +110,72 @@ enum SettingsVirlActivity: String, Codable, CaseIterable {
     }
 }
 
+enum SettingsVirlGimbalAction: String, Codable, CaseIterable {
+    case nothing
+    case flipCamera
+    case marker
+    case record
+    case snapshot
+    case mute
+    case hideAll
+    case nextScene
+    case torch
+    case instantReplay
+
+    init(from decoder: any Decoder) throws {
+        self = try SettingsVirlGimbalAction(
+            rawValue: decoder.singleValueContainer().decode(String.self)
+        ) ?? .nothing
+    }
+
+    func toString() -> String {
+        switch self {
+        case .nothing:
+            String(localized: "Nothing")
+        case .flipCamera:
+            String(localized: "Flip the camera")
+        case .marker:
+            String(localized: "Mark the moment on Twitch")
+        case .record:
+            String(localized: "Start or stop recording")
+        case .snapshot:
+            String(localized: "Take a photo")
+        case .mute:
+            String(localized: "Mute or unmute")
+        case .hideAll:
+            String(localized: "Privacy on or off")
+        case .nextScene:
+            String(localized: "Next scene")
+        case .torch:
+            String(localized: "Light on or off")
+        case .instantReplay:
+            String(localized: "Instant replay")
+        }
+    }
+}
+
+enum SettingsVirlChatColors: String, Codable, CaseIterable {
+    case different
+    case site
+    case off
+
+    init(from decoder: any Decoder) throws {
+        self = try SettingsVirlChatColors(rawValue: decoder.singleValueContainer().decode(String.self)) ??
+            .different
+    }
+
+    func toString() -> String {
+        switch self {
+        case .different:
+            String(localized: "Different colors")
+        case .site:
+            String(localized: "Shades by site")
+        case .off:
+            String(localized: "Off")
+        }
+    }
+}
+
 private let virlLayoutVersion = 5
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
@@ -153,6 +219,10 @@ class SettingsVirl: Codable, ObservableObject {
     var pipWidgetId: UUID?
     @Published var followSpeed: FollowSpeed = .medium
     @Published var followTrigger: Bool = true
+    @Published var gimbalAction: SettingsVirlGimbalAction = .flipCamera
+    @Published var chatColors: SettingsVirlChatColors = .different
+    @Published var chatMentions: Bool = true
+    @Published var chatQuestions: Bool = true
     @Published var followPanReversed: Bool = false
     @Published var followTiltReversed: Bool?
     var followGimbalId: UUID?
@@ -192,6 +262,10 @@ class SettingsVirl: Codable, ObservableObject {
         case pipWidgetId
         case followSpeed
         case followTrigger
+        case gimbalAction
+        case chatColors
+        case chatMentions
+        case chatQuestions
         case followPanReversed
         case followTiltReversed
         case followGimbalId
@@ -233,6 +307,10 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.pipWidgetId, pipWidgetId)
         try container.encode(.followSpeed, followSpeed)
         try container.encode(.followTrigger, followTrigger)
+        try container.encode(.gimbalAction, gimbalAction)
+        try container.encode(.chatColors, chatColors)
+        try container.encode(.chatMentions, chatMentions)
+        try container.encode(.chatQuestions, chatQuestions)
         try container.encode(.followPanReversed, followPanReversed)
         try container.encode(.followTiltReversed, followTiltReversed)
         try container.encode(.followGimbalId, followGimbalId)
@@ -277,6 +355,10 @@ class SettingsVirl: Codable, ObservableObject {
         pipWidgetId = container.decode(.pipWidgetId, UUID?.self, nil)
         followSpeed = container.decode(.followSpeed, FollowSpeed.self, .medium)
         followTrigger = container.decode(.followTrigger, Bool.self, true)
+        gimbalAction = container.decode(.gimbalAction, SettingsVirlGimbalAction.self, .flipCamera)
+        chatColors = container.decode(.chatColors, SettingsVirlChatColors.self, .different)
+        chatMentions = container.decode(.chatMentions, Bool.self, true)
+        chatQuestions = container.decode(.chatQuestions, Bool.self, true)
         followPanReversed = container.decode(.followPanReversed, Bool.self, false)
         followTiltReversed = container.decode(.followTiltReversed, Bool?.self, nil)
         followGimbalId = container.decode(.followGimbalId, UUID?.self, nil)

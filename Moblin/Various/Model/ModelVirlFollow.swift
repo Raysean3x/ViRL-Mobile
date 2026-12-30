@@ -39,7 +39,7 @@ extension Model {
             virlFollow.viewTimer.stop()
             virlFollow.subject = nil
             subjectFollower.stop()
-            if !database.virl.followTrigger || virlFollow.gimbal != .connected {
+            if !isGimbalNeededWithoutFollowing() || virlFollow.gimbal != .connected {
                 subjectFollower.disconnect()
             }
         }
@@ -53,7 +53,7 @@ extension Model {
 
     func updateFollowSettings() {
         subjectFollower.setSettings(settings: followSettings())
-        if !database.virl.followTrigger, !virlFollow.on {
+        if !isGimbalNeededWithoutFollowing(), !virlFollow.on {
             subjectFollower.disconnect()
         }
     }
@@ -64,6 +64,39 @@ extension Model {
         setFollowMe(on: false)
         subjectFollower.disconnect()
         updateFollowSettings()
+    }
+
+    private func isGimbalNeededWithoutFollowing() -> Bool {
+        database.virl.followTrigger || database.virl.gimbalAction != .nothing
+    }
+
+    private func performGimbalAction() {
+        switch database.virl.gimbalAction {
+        case .nothing:
+            return
+        case .flipCamera:
+            flipVirlCamera()
+        case .marker:
+            createStreamMarker()
+        case .record:
+            toggleRecording()
+        case .snapshot:
+            takeSnapshot(age: 0, isChatBot: false, message: nil)
+        case .mute:
+            toggleMute()
+            setQuickButton(type: .mute, isOn: audio.muted)
+            makeToast(title: audio.muted ? String(localized: "Muted") : String(localized: "Unmuted"))
+        case .hideAll:
+            setHideAll(on: !virlState.hidden)
+        case .nextScene:
+            switchToNextSceneRoundRobin()
+        case .torch:
+            toggleTorch()
+            setQuickButton(type: .torch, isOn: streamOverlay.isTorchOn)
+        case .instantReplay:
+            instantReplay()
+        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
     private func followSettings() -> SubjectFollowerSettings {
@@ -150,6 +183,12 @@ extension Model: SubjectFollowerDelegate {
                 return
             }
             self.toggleFollowMe()
+        }
+    }
+
+    nonisolated func subjectFollowerModeButton() {
+        DispatchQueue.main.async {
+            self.performGimbalAction()
         }
     }
 

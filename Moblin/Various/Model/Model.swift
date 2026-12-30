@@ -649,6 +649,7 @@ final class Model: NSObject, ObservableObject {
     var chatPostId = 0
     let chat = ChatProvider()
     let chatActivityFeed = ChatProvider()
+    var chatterColors = ChatterColors()
     let quickButtonChat = ChatProvider()
     let quickButtonChatAlerts = ChatProvider()
     let externalDisplayChat = ChatProvider()

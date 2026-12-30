@@ -78,6 +78,22 @@ struct VirlTileButton: View {
     }
 }
 
+struct VirlTileLink<Destination: View>: View {
+    let title: String
+    let image: String
+    @ViewBuilder let destination: () -> Destination
+
+    var body: some View {
+        NavigationLink {
+            destination()
+                .virlPanel()
+        } label: {
+            VirlTileLabel(title: title, image: image)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct VirlTileGrid<Content: View>: View {
     var columns = 3
     @ViewBuilder let content: () -> Content

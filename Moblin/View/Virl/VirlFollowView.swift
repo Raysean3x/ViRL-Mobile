@@ -140,12 +140,21 @@ struct VirlFollowSettingsView: View {
                 .onChange(of: virl.followTrigger) { _ in
                     model.updateFollowSettings()
                 }
+            Picker("M button", selection: $virl.gimbalAction) {
+                ForEach(SettingsVirlGimbalAction.allCases, id: \.self) {
+                    Text($0.toString())
+                }
+            }
+            .onChange(of: virl.gimbalAction) { _ in
+                model.updateFollowSettings()
+            }
         } header: {
             Text("DJI Osmo Mobile 6")
         } footer: {
             Text("""
             Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing in the \
-            video to follow it. Moving the joystick changes where they sit in the picture.
+            video to follow it. Moving the joystick changes where they sit in the picture. The trigger and M \
+            button work with one short press, after the gimbal has connected.
             """)
         }
         Section {

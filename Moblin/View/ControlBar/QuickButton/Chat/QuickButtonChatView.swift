@@ -121,11 +121,25 @@ private struct MessagesView: View {
     let model: Model
     @ObservedObject var chatSettings: SettingsChat
     @ObservedObject var chat: ChatProvider
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var state: VirlState
     @Binding var selectedPost: ChatPost?
     @Binding var linkUrl: URL?
 
+    private func attention(post: ChatPost, names: [String]) -> ChatAttention? {
+        guard virl.chatMentions || virl.chatQuestions, post.highlight?.kind != .other else {
+            return nil
+        }
+        return findChatAttention(text: post.text(),
+                                 user: post.user,
+                                 names: names,
+                                 mentions: virl.chatMentions,
+                                 questions: virl.chatQuestions)
+    }
+
     var body: some View {
         let style = makeChatLineStyle(chat: chatSettings)
+        let names = state.accounts.map(\.name)
         ChatScrollView(chat: chat,
                        newMessagesAtTop: chatSettings.newMessagesAtTop,
                        mirrored: chatSettings.mirrored,
@@ -139,6 +153,12 @@ private struct MessagesView: View {
                      linkUrl: $linkUrl,
                      post: post,
                      state: post.state)
+                .modifier(VirlChatRowModifier(
+                    attention: attention(post: post, names: names),
+                    chatterColor: virlChatterColor(slots: post.state.chatterSlots,
+                                                   platform: post.platform,
+                                                   colors: virl.chatColors)
+                ))
         }
     }
 }
@@ -154,6 +174,8 @@ private struct ChatView: View {
             MessagesView(model: model,
                          chatSettings: model.database.chat,
                          chat: chat,
+                         virl: model.database.virl,
+                         state: model.virlState,
                          selectedPost: $selectedPost,
                          linkUrl: $linkUrl)
             if chat.paused {

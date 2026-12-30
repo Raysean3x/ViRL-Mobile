@@ -72,6 +72,7 @@ struct ChatSettingsView: View {
                     Label("Accounts", systemImage: "person.crop.circle")
                 }
             }
+            VirlChatAttentionSettingsView(virl: database.virl)
             Section {
                 Toggle("Activity feed", isOn: $chat.activityFeed)
                 ChatSettingsAppearanceView(model: model, chat: chat)
