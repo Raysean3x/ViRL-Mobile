@@ -243,6 +243,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var handSigns: Bool = true
     @Published var nightMode: Bool = true
     @Published var steadyColors: Bool = false
+    @Published var steadyBrightness: Bool = false
     @Published var loudPlaceHelper: Bool = false
     @Published var voiceFirst: Bool = true
     @Published var gameMap: SettingsVirlGameMap = .init()
@@ -299,6 +300,7 @@ class SettingsVirl: Codable, ObservableObject {
         case handSigns
         case nightMode
         case steadyColors
+        case steadyBrightness
         case loudPlaceHelper
         case voiceFirst
         case gameMap
@@ -357,6 +359,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.handSigns, handSigns)
         try container.encode(.nightMode, nightMode)
         try container.encode(.steadyColors, steadyColors)
+        try container.encode(.steadyBrightness, steadyBrightness)
         try container.encode(.loudPlaceHelper, loudPlaceHelper)
         try container.encode(.voiceFirst, voiceFirst)
         try container.encode(.gameMap, gameMap)
@@ -418,6 +421,7 @@ class SettingsVirl: Codable, ObservableObject {
         handSigns = container.decode(.handSigns, Bool.self, true)
         nightMode = container.decode(.nightMode, Bool.self, true)
         steadyColors = container.decode(.steadyColors, Bool.self, false)
+        steadyBrightness = container.decode(.steadyBrightness, Bool.self, false)
         loudPlaceHelper = container.decode(.loudPlaceHelper, Bool.self, false)
         voiceFirst = container.decode(.voiceFirst, Bool.self, true)
         gameMap = container.decode(.gameMap, SettingsVirlGameMap.self, .init())

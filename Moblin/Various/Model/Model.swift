@@ -1915,6 +1915,7 @@ final class Model: NSObject, ObservableObject {
         }
         updateNightMode()
         updateSteadyColors()
+        updateSteadyBrightness()
         updateStreamUptime(now: monotonicNow)
         updateRecordingLength(now: now)
         media.updateSrtTransportBitrate()
@@ -3058,6 +3059,7 @@ final class Model: NSObject, ObservableObject {
                     self.setExposureAndIsoAfterCameraAttach(device: device)
                     self.setWhiteBalanceAfterCameraAttach(device: device)
                     self.updateSteadyColors()
+                    self.updateSteadyBrightness()
                     self.updateImageButtonState()
                 }
                 self.lastAttachCompletedTime = .now

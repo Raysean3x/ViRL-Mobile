@@ -86,19 +86,25 @@ private struct SteadyColorsView: View {
     var body: some View {
         VirlSectionView(title: "Changing light") {
             VirlCardView {
-                Toggle(isOn: Binding(get: {
-                    virl.steadyColors
-                }, set: { on in
-                    model.setSteadyColors(on: on)
-                })) {
-                    Text("Steady colors")
-                        .font(.system(size: 14))
+                VStack(spacing: 10) {
+                    Toggle("Steady colors", isOn: Binding(get: {
+                        virl.steadyColors
+                    }, set: { on in
+                        model.setSteadyColors(on: on)
+                    }))
+                    Toggle("Steady brightness", isOn: Binding(get: {
+                        virl.steadyBrightness
+                    }, set: { on in
+                        model.setSteadyBrightness(on: on)
+                    }))
                 }
+                .font(.system(size: 14))
                 .foregroundStyle(.white)
             }
             Text("""
-            Blends color changes in slowly when you walk between different lights, and ignores quick ones \
-            like lit signs. For the phone's own cameras. Uses a little more battery.
+            Steady colors blends color changes in slowly when you walk between different lights. Steady \
+            brightness keeps your face from getting dark when something bright goes by. For the phone's own \
+            cameras. Each uses a little more battery.
             """)
             .font(.system(size: 12))
             .foregroundStyle(VirlTheme.soft)

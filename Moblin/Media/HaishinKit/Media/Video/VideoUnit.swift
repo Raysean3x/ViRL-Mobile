@@ -1052,6 +1052,7 @@ extension VideoUnit: VideoCaptureSessionDelegate {
             enqueueVideoPreview(cameraId: cameraId, sampleBuffer: sampleBuffer)
         }
         if cameraId == sceneVideoSourceId {
+            effectsProcessor.handleCameraFrame(device, sampleBuffer)
             var sampleBuffer = sampleBuffer
             if let bufferedVideo = appendBufferedBuiltinVideo(sampleBuffer, device) {
                 for bufferedVideoBuiltin in bufferedVideoBuiltins.values {

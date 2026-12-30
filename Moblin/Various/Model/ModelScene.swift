@@ -1402,6 +1402,9 @@ extension Model {
         if database.virl.steadyColors {
             effects.append(steadyColors.effect)
         }
+        if database.virl.steadyBrightness {
+            effects.append(steadyColors.brightnessEffect)
+        }
         if database.color.lutEnabled, database.color.space.isAppleLog() {
             effects.append(lutEffect)
         }

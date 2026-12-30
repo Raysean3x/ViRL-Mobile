@@ -62,6 +62,12 @@ final class VideoEffectsProcessor {
         }
     }
 
+    func handleCameraFrame(_ device: AVCaptureDevice, _ sampleBuffer: CMSampleBuffer) {
+        for effect in effects {
+            effect.handleCameraFrame(device, sampleBuffer)
+        }
+    }
+
     func registerEffect(_ effect: VideoEffect) {
         if !effects.contains(effect) {
             effects.append(effect)

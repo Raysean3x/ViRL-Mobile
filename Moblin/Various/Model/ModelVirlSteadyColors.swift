@@ -6,6 +6,8 @@ class SteadyColorsState {
     var device: AVCaptureDevice?
     var gainsObservation: NSKeyValueObservation?
     var lensObservation: NSKeyValueObservation?
+    let brightnessEffect = SteadyBrightnessEffect()
+    var brightnessDevice: AVCaptureDevice?
 }
 
 private func hostTime() -> Double {
@@ -51,15 +53,33 @@ extension Model {
         }
     }
 
-    private func isSteadyColorsWanted() -> Bool {
-        guard database.virl.steadyColors, !camera.isWhiteBalanceLocked else {
-            return false
+    func setSteadyBrightness(on: Bool) {
+        database.virl.steadyBrightness = on
+        updateSteadyBrightness()
+        sceneUpdated(updateRemoteScene: false)
+    }
+
+    func updateSteadyBrightness() {
+        let isWanted = database.virl.steadyBrightness && !camera.isExposureAndIsoLocked
+            && camera.manualFocusPoint == nil && isSteadyColorSpace()
+        let device = isWanted ? cameraDevice : nil
+        guard device != steadyColors.brightnessDevice else {
+            return
         }
+        steadyColors.brightnessDevice = device
+        steadyColors.brightnessEffect.setDevice(device: device)
+    }
+
+    private func isSteadyColorsWanted() -> Bool {
+        database.virl.steadyColors && !camera.isWhiteBalanceLocked && isSteadyColorSpace()
+    }
+
+    private func isSteadyColorSpace() -> Bool {
         switch database.color.space {
         case .srgb, .p3D65:
-            return true
+            true
         case .hlgBt2020, .appleLog, .appleLog2:
-            return false
+            false
         }
     }
 }

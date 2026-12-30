@@ -120,6 +120,8 @@ class VideoEffect: NSObject, @unchecked Sendable {
         .off
     }
 
+    func handleCameraFrame(_: AVCaptureDevice, _: CMSampleBuffer) {}
+
     func isEnabled() -> Bool {
         true
     }
