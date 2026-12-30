@@ -173,6 +173,9 @@ struct VirlMicView: View {
         .onTapGesture {
             model.toggleShowingPanel(type: .mic, panel: .mic)
         }
+        .onLongPressGesture(minimumDuration: 0.4) {
+            toggleMute()
+        }
         .gesture(
             DragGesture(minimumDistance: 25)
                 .onEnded { value in

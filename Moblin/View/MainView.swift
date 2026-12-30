@@ -246,22 +246,6 @@ private struct InstantReplayCountdownView: View {
     }
 }
 
-private struct MutedView: View {
-    @ObservedObject var audio: AudioProvider
-
-    var body: some View {
-        if audio.muted {
-            Image(systemName: "microphone.slash")
-                .font(.system(size: 80))
-                .foregroundStyle(.red)
-                .padding(10)
-                .background(.black.opacity(0.75))
-                .cornerRadius(10)
-                .allowsHitTesting(false)
-        }
-    }
-}
-
 private struct PhotoShootFlashButtonView: View {
     @ObservedObject var database: Database
 
@@ -470,17 +454,6 @@ private struct InteractiveBrowserView: View {
 
 private let dockWidth = 250.0
 
-private struct VideoBorderView: View {
-    @ObservedObject var streamUptime: StreamUptimeProvider
-
-    var body: some View {
-        let isLive = streamUptime.uptime != noValue
-        RoundedRectangle(cornerRadius: VirlTheme.corner)
-            .strokeBorder(isLive ? VirlTheme.live : VirlTheme.line, lineWidth: isLive ? 2 : 1)
-            .allowsHitTesting(false)
-    }
-}
-
 struct MainView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var webBrowserController: WebBrowserController
@@ -590,7 +563,7 @@ struct MainView: View {
             if model.showDrawOnStream, model.stream.portrait || !orientation.isPortrait {
                 DrawOnStreamView(model: model)
             }
-            MutedView(audio: model.audio)
+            VirlMutedSymbolView(audio: model.audio, state: model.virlState)
             PhotoShootView(model: model, photoShoot: model.photoShoot, enabled: model.photoShootEnabled)
             if model.showBrowser {
                 WebBrowserView(model: model,
@@ -643,7 +616,9 @@ struct MainView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
             .overlay {
-                VideoBorderView(streamUptime: model.streamUptime)
+                VirlVideoBorderView(streamUptime: model.streamUptime,
+                                    audio: model.audio,
+                                    state: model.virlState)
             }
     }
 

@@ -7,6 +7,7 @@ private struct QuickButtonImage: View {
     let model: Model
     @ObservedObject var button: SettingsQuickButton
     let buttonSize: CGFloat
+    var onHold: (() -> Void)?
     let onTapGesture: () -> Void
 
     private func backgroundColor() -> Color {
@@ -39,8 +40,12 @@ private struct QuickButtonImage: View {
         .onTapGesture {
             onTapGesture()
         }
-        .onLongPressGesture {
-            model.toggleShowingPanel(type: nil, panel: .virlButtons)
+        .onLongPressGesture(minimumDuration: onHold == nil ? 0.5 : 0.4) {
+            if let onHold {
+                onHold()
+            } else {
+                model.toggleShowingPanel(type: nil, panel: .virlButtons)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(button.name)
@@ -280,6 +285,12 @@ struct QuickButtonsInnerView: View {
         }
     }
 
+    private func micHoldAction() {
+        model.toggleMute()
+        model.setQuickButton(type: .mute, isOn: model.audio.muted)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
     private func micAction() {
         model.toggleShowingPanel(type: .mic, panel: .mic)
     }
@@ -465,7 +476,8 @@ struct QuickButtonsInnerView: View {
                     case .mic:
                         QuickButtonImage(model: model,
                                          button: button,
-                                         buttonSize: size)
+                                         buttonSize: size,
+                                         onHold: micHoldAction)
                         {
                             micAction()
                             stopFilteringUnlessPresentingDialog()
