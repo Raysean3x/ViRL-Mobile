@@ -240,6 +240,8 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var followFindAgain: Bool = true
     @Published var followKeepSize: Bool = false
     @Published var handSigns: Bool = true
+    @Published var nightMode: Bool = true
+    @Published var loudPlaceHelper: Bool = false
     @Published var gimbalAction: SettingsVirlGimbalAction = .flipCamera
     @Published var chatColors: SettingsVirlChatColors = .different
     @Published var chatMentions: Bool = true
@@ -290,6 +292,8 @@ class SettingsVirl: Codable, ObservableObject {
         case followFindAgain
         case followKeepSize
         case handSigns
+        case nightMode
+        case loudPlaceHelper
         case gimbalAction
         case chatColors
         case chatMentions
@@ -342,6 +346,8 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.followFindAgain, followFindAgain)
         try container.encode(.followKeepSize, followKeepSize)
         try container.encode(.handSigns, handSigns)
+        try container.encode(.nightMode, nightMode)
+        try container.encode(.loudPlaceHelper, loudPlaceHelper)
         try container.encode(.gimbalAction, gimbalAction)
         try container.encode(.chatColors, chatColors)
         try container.encode(.chatMentions, chatMentions)
@@ -397,6 +403,8 @@ class SettingsVirl: Codable, ObservableObject {
         followFindAgain = container.decode(.followFindAgain, Bool.self, true)
         followKeepSize = container.decode(.followKeepSize, Bool.self, false)
         handSigns = container.decode(.handSigns, Bool.self, true)
+        nightMode = container.decode(.nightMode, Bool.self, true)
+        loudPlaceHelper = container.decode(.loudPlaceHelper, Bool.self, false)
         gimbalAction = container.decode(.gimbalAction, SettingsVirlGimbalAction.self, .flipCamera)
         chatColors = container.decode(.chatColors, SettingsVirlChatColors.self, .different)
         chatMentions = container.decode(.chatMentions, Bool.self, true)

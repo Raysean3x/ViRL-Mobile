@@ -350,6 +350,7 @@ struct VirlPeopleView: View {
                         }
                     }
                 }
+                VirlTalkCardView(model: model, voice: model.voice)
                 SharedScreenView(choice: $choice, supported: isSupported(), onChange: choiceChanged)
             }
             InviteView(model: model, toolkit: toolkit)

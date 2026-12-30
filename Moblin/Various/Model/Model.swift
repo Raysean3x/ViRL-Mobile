@@ -555,6 +555,8 @@ final class Model: NSObject, ObservableObject {
     let toolkit = ToolkitProvider()
     let virlState = VirlState()
     let virlFollow = VirlFollowState()
+    let voice = VoiceTalkState()
+    let virlNight = VirlNightState()
     let virlRecap = VirlRecapState()
     var twitchStreamStartTime: Date?
     let signalMap = SignalMapProvider()
@@ -1200,6 +1202,7 @@ final class Model: NSObject, ObservableObject {
         }
         startPeriodicTimers()
         loadVirlRecaps()
+        loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
         setupThermalState()
         setupMacStatusItem()
         setupMacGlobalHotkeys()
@@ -1907,6 +1910,7 @@ final class Model: NSObject, ObservableObject {
         guard !inServiceBackground else {
             return
         }
+        updateNightMode()
         updateStreamUptime(now: monotonicNow)
         updateRecordingLength(now: now)
         media.updateSrtTransportBitrate()
@@ -1976,6 +1980,7 @@ final class Model: NSObject, ObservableObject {
         updateVirlAccounts()
         updateVirlRecap()
         keepPcReady()
+        checkVoiceInvite()
         updateHandSigns()
         updateCurrentSsid()
         teslaGetChargeState()
@@ -3179,7 +3184,8 @@ final class Model: NSObject, ObservableObject {
     }
 
     func updateMute() {
-        media.setMute(on: audio.muted)
+        media.setMute(on: audio.muted || voice.viewersMuted)
+        updateVoiceMute()
         if isWatchLocal() {
             sendIsMutedToWatch(isMuteOn: audio.muted)
         }

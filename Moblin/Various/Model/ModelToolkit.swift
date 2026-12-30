@@ -686,6 +686,23 @@ extension Model {
         }
     }
 
+    func makeVoiceTalkRequest(page: String? = nil) -> URLRequest? {
+        guard let base = page ?? toolkitControlPage(), isToolkitPage(url: base), base.hasPrefix("http"),
+              let url = URL(string: "ws\(base.dropFirst(4))/voice")
+        else {
+            return nil
+        }
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        request.setValue(database.virl.install, forHTTPHeaderField: "X-Install")
+        if page == nil {
+            guard let token = toolkitKeychain().load() else {
+                return nil
+            }
+            request.setValue(token, forHTTPHeaderField: "X-Token")
+        }
+        return request
+    }
+
     func toolkitCall(path: String, timeout: Double, body: Data? = nil) async throws -> Data {
         guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
             throw ToolkitError(message: String(localized: "ViRL Toolkit isn't connected"), status: 0)

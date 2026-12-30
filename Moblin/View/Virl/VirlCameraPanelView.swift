@@ -48,6 +48,37 @@ private struct SecondCameraView: View {
     }
 }
 
+private struct NightModeView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var night: VirlNightState
+
+    var body: some View {
+        VirlSectionView(title: "In the dark") {
+            VirlCardView {
+                Toggle(isOn: $virl.nightMode) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Night mode")
+                            .font(.system(size: 14))
+                        Text(night.on ? "On now" : "Turns on by itself when it's dark")
+                            .font(.system(size: 12))
+                            .foregroundStyle(night.on ? VirlTheme.good : VirlTheme.soft)
+                    }
+                }
+                .foregroundStyle(.white)
+                .onChange(of: virl.nightMode) { on in
+                    if !on {
+                        model.stopNightMode()
+                    }
+                }
+            }
+            Text("Less grain, and street lights keep their shape. Fast movement can look a little softer.")
+                .font(.system(size: 12))
+                .foregroundStyle(VirlTheme.soft)
+        }
+    }
+}
+
 struct VirlCameraPanelView: View {
     let model: Model
     @ObservedObject var videoSources: VideoSources
@@ -85,6 +116,7 @@ struct VirlCameraPanelView: View {
             section(title: "USB", image: "cable.connector", cameras: videoSources.external)
             section(title: "External camera", image: "video.fill", cameras: videoSources.rtmp)
             SecondCameraView(model: model, virl: model.database.virl)
+            NightModeView(model: model, virl: model.database.virl, night: model.virlNight)
             VirlSectionView(title: "Other cameras") {
                 VirlTileGrid(columns: 2) {
                     NavigationLink {

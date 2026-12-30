@@ -665,6 +665,7 @@ struct MainView: View {
                 panel()
                     .frame(minHeight: 300, maxHeight: .infinity)
             } else {
+                VirlTalkBarView(model: model, voice: model.voice)
                 VirlSourceBarView(model: model)
                 VirlDockView(model: model)
                     .frame(minHeight: 120, maxHeight: .infinity)
@@ -681,6 +682,7 @@ struct MainView: View {
                 video()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 infoRow()
+                VirlTalkBarView(model: model, voice: model.voice)
                 HStack(spacing: 8) {
                     VirlSourceBarView(model: model)
                     StreamButton(show: model.show)

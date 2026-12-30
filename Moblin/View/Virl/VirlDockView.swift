@@ -121,10 +121,16 @@ struct VirlMicView: View {
     @ObservedObject var mic: Mic
     @ObservedObject var audio: AudioProvider
     @ObservedObject var state: VirlState
+    @ObservedObject var voice: VoiceTalkState
 
     private func name() -> String {
-        audio.muted ? String(localized: "Muted") : mic
-            .statusText(isMixing: model.database.debug.audioMixer)
+        if audio.muted {
+            String(localized: "Muted")
+        } else if voice.viewersMuted {
+            String(localized: "Viewers can't hear you")
+        } else {
+            mic.statusText(isMixing: model.database.debug.audioMixer)
+        }
     }
 
     private func toggleMute() {
@@ -224,7 +230,8 @@ struct VirlSourceBarView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            VirlMicView(model: model, mic: model.mic, audio: model.audio, state: model.virlState)
+            VirlMicView(model: model, mic: model.mic, audio: model.audio, state: model.virlState,
+                        voice: model.voice)
             VirlCameraView(model: model, status: model.statusTopLeft)
         }
     }

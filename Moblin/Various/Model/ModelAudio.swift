@@ -401,7 +401,7 @@ extension Model {
     }
 
     private func handleAudioRouteChange() {
-        updateIsBluetoothAudioOutput()
+        updateVoiceHeadphones()
         stopTextToSpeechIfOutputNotAllowed()
         // Not sure about this...
         if isMac() {
