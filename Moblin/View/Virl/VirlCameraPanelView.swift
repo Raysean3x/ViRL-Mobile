@@ -79,6 +79,33 @@ private struct NightModeView: View {
     }
 }
 
+private struct SteadyColorsView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+
+    var body: some View {
+        VirlSectionView(title: "Changing light") {
+            VirlCardView {
+                Toggle(isOn: Binding(get: {
+                    virl.steadyColors
+                }, set: { on in
+                    model.setSteadyColors(on: on)
+                })) {
+                    Text("Steady colors")
+                        .font(.system(size: 14))
+                }
+                .foregroundStyle(.white)
+            }
+            Text("""
+            Blends color changes in slowly when you walk between different lights, and ignores quick ones \
+            like lit signs. For the phone's own cameras. Uses a little more battery.
+            """)
+            .font(.system(size: 12))
+            .foregroundStyle(VirlTheme.soft)
+        }
+    }
+}
+
 struct VirlCameraPanelView: View {
     let model: Model
     @ObservedObject var videoSources: VideoSources
@@ -117,6 +144,7 @@ struct VirlCameraPanelView: View {
             section(title: "External camera", image: "video.fill", cameras: videoSources.rtmp)
             SecondCameraView(model: model, virl: model.database.virl)
             NightModeView(model: model, virl: model.database.virl, night: model.virlNight)
+            SteadyColorsView(model: model, virl: model.database.virl)
             VirlSectionView(title: "Other cameras") {
                 VirlTileGrid(columns: 2) {
                     NavigationLink {

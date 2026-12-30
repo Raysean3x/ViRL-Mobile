@@ -1399,6 +1399,9 @@ extension Model {
     private func sceneUpdatedOn(scene: SettingsScene, resolver: SceneResolver, attachCamera: Bool) {
         let resolvedScene = resolver.resolve(scene, includeRemote: true)
         var effects: [VideoEffect] = []
+        if database.virl.steadyColors {
+            effects.append(steadyColors.effect)
+        }
         if database.color.lutEnabled, database.color.space.isAppleLog() {
             effects.append(lutEffect)
         }

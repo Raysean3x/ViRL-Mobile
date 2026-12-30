@@ -560,6 +560,7 @@ final class Model: NSObject, ObservableObject {
     var twitchStreamStartTime: Date?
     let signalMap = SignalMapProvider()
     let gameMap = GameMapState()
+    let steadyColors = SteadyColorsState()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
     let mic = Mic()
@@ -1913,6 +1914,7 @@ final class Model: NSObject, ObservableObject {
             return
         }
         updateNightMode()
+        updateSteadyColors()
         updateStreamUptime(now: monotonicNow)
         updateRecordingLength(now: now)
         media.updateSrtTransportBitrate()
@@ -3055,6 +3057,7 @@ final class Model: NSObject, ObservableObject {
                 if let device = self.cameraDevice {
                     self.setExposureAndIsoAfterCameraAttach(device: device)
                     self.setWhiteBalanceAfterCameraAttach(device: device)
+                    self.updateSteadyColors()
                     self.updateImageButtonState()
                 }
                 self.lastAttachCompletedTime = .now
