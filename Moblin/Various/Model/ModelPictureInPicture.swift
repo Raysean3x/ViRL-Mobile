@@ -30,12 +30,33 @@ extension Model {
         }
     }
 
+    func closePictureInPictureIfActive() {
+        guard isAppActive, pipController?.isPictureInPictureActive == true else {
+            return
+        }
+        pipController?.stopPictureInPicture()
+    }
+
     func pictureInPictureEnabled() -> Bool {
         pipController?.contentSource != nil
     }
 }
 
 extension Model: AVPictureInPictureControllerDelegate {
+    nonisolated func pictureInPictureControllerDidStartPictureInPicture(_: AVPictureInPictureController) {
+        DispatchQueue.main.async {
+            self.closePictureInPictureIfActive()
+        }
+    }
+
+    nonisolated func pictureInPictureController(
+        _: AVPictureInPictureController,
+        restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool)
+            -> Void
+    ) {
+        completionHandler(true)
+    }
+
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(_: AVPictureInPictureController) {
         DispatchQueue.main.async {
             self.stopIdleMiniWindowIfClosed()

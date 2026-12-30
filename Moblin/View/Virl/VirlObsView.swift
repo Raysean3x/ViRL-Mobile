@@ -4,17 +4,45 @@ private struct ObsControlsView: View {
     let model: Model
     let control: ToolkitControl
     @State private var presentingStream = false
+    @State private var playing = false
 
     private func isOnScene(_ scene: String) -> Bool {
         scene == control.scene
     }
 
+    private func preview() -> some View {
+        Button {
+            playing.toggle()
+        } label: {
+            VirlRemotePictureView(model: model,
+                                  path: "/program?w=480",
+                                  image: "tv",
+                                  playing: playing,
+                                  seconds: 1)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .overlay {
+                    if !playing {
+                        ZStack {
+                            Color.black.opacity(0.35)
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(.white)
+                                .frame(width: 56, height: 56)
+                                .background(Circle().fill(.black.opacity(0.55)))
+                        }
+                    }
+                }
+                .frame(maxWidth: 420)
+                .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(playing ? "Pause preview" : "Play preview")
+    }
+
     var body: some View {
-        VirlRemotePictureView(model: model, path: "/program?w=480", image: "tv")
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .frame(maxWidth: 420)
-            .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
-            .frame(maxWidth: .infinity)
+        preview()
         VirlTileGrid(columns: 2) {
             VirlTileButton(title: control.streaming ? String(localized: "End stream")
                 : String(localized: "Start stream"),

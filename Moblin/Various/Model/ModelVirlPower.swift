@@ -196,6 +196,7 @@ extension Model {
 
     func virlActiveChanged() {
         if isAppActive {
+            closePictureInPictureIfActive()
             if virlState.powerSaving {
                 dimScreen()
             }

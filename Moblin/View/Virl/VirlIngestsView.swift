@@ -1,12 +1,34 @@
 import SwiftUI
 
+private struct RemotePictureTask: Equatable {
+    let active: Bool
+    let playing: Bool
+}
+
 struct VirlRemotePictureView: View {
     let model: Model
     let path: String
     let image: String
     var active = true
-    var seconds: UInt64 = 3
+    var playing = false
+    var seconds = 3.0
     @State private var picture: UIImage?
+
+    private func update() async {
+        guard active else {
+            picture = nil
+            return
+        }
+        while !Task.isCancelled {
+            if !playing, picture != nil {
+                return
+            }
+            if model.isAppActive, let picture = await model.toolkitPicture(path: path) {
+                self.picture = picture
+            }
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -21,13 +43,8 @@ struct VirlRemotePictureView: View {
                     .foregroundStyle(VirlTheme.soft)
             }
         }
-        .task(id: active) {
-            while active, !Task.isCancelled {
-                if let picture = await model.toolkitPicture(path: path) {
-                    self.picture = picture
-                }
-                try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
-            }
+        .task(id: RemotePictureTask(active: active, playing: playing)) {
+            await update()
         }
     }
 }
@@ -37,6 +54,7 @@ private struct IngestTileView: View {
     let device: ToolkitDevice
     let isThisPhone: Bool
     let selecting: Bool
+    @Binding var playingId: String?
 
     private func thumbnailPath() -> String {
         let id = device.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
@@ -77,7 +95,37 @@ private struct IngestTileView: View {
         }
     }
 
+    private func isPlaying() -> Bool {
+        playingId == device.id
+    }
+
     var body: some View {
+        tile()
+            .overlay(alignment: .topTrailing) {
+                if device.live {
+                    playButton()
+                }
+            }
+    }
+
+    private func playButton() -> some View {
+        Button {
+            playingId = isPlaying() ? nil : device.id
+        } label: {
+            Image(systemName: isPlaying() ? "pause.fill" : "play.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(.black.opacity(0.55)))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(4)
+        .accessibilityLabel(isPlaying() ? "Pause preview" : "Play preview")
+    }
+
+    private func tile() -> some View {
         Button {
             model.selectToolkitDevice(device: device)
         } label: {
@@ -85,7 +133,9 @@ private struct IngestTileView: View {
                 VirlRemotePictureView(model: model,
                                       path: thumbnailPath(),
                                       image: image(),
-                                      active: device.live)
+                                      active: device.live,
+                                      playing: isPlaying(),
+                                      seconds: 2)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 HStack(spacing: 6) {
@@ -141,6 +191,7 @@ struct VirlIngestsView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
     @ObservedObject var toolkit: ToolkitProvider
+    @State private var playingId: String?
 
     var body: some View {
         VirlPanelView(title: "Ingests") {
@@ -155,7 +206,8 @@ struct VirlIngestsView: View {
                         IngestTileView(model: model,
                                        device: device,
                                        isThisPhone: device.name == virl.deviceName,
-                                       selecting: toolkit.selecting == device.id)
+                                       selecting: toolkit.selecting == device.id,
+                                       playingId: $playingId)
                     }
                 }
                 .opacity(toolkit.reachable ? 1 : 0.5)
