@@ -35,6 +35,8 @@ jobs:
         run: |
           xcodebuild -downloadComponent MetalToolchain || echo "Metal toolchain download failed"
           set -o pipefail
+          xcodebuild -resolvePackageDependencies -project Moblin.xcodeproj -scheme Moblin -derivedDataPath build | tail -3
+          python3 utils/patch_vrmkit.py build/SourcePackages/checkouts/VRMKit
           xcodebuild -project Moblin.xcodeproj -scheme Moblin -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build \
             -skipPackagePluginValidation -skipMacroValidation \
@@ -44,7 +46,7 @@ jobs:
       - name: Report errors
         if: failure()
         run: |
-          grep -E 'error:|fatal|BUILD FAILED|xcodebuild: error' build.log | grep -v '^\s*$' | sort -u | head -8 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+          grep -E 'error:|fatal|BUILD FAILED|xcodebuild: error' build.log | grep -v '^\s*$' | sort -u | head -40 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
           echo "::error::$(tail -25 build.log | cut -c1-200 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
       - name: Package
         run: |

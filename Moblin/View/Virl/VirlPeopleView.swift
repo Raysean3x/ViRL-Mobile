@@ -57,7 +57,7 @@ private struct PersonView: View {
                     .lineLimit(1)
                 Text(status())
                     .font(.footnote)
-                    .foregroundStyle(person.on && person.live ? .green : .secondary)
+                    .foregroundStyle(person.on && person.live ? Color.green : Color.secondary)
             }
             Spacer(minLength: 0)
             Toggle("", isOn: Binding(get: {
