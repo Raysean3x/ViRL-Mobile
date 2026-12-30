@@ -187,65 +187,57 @@ private struct AdvancedSettingsView: View {
     @ObservedObject var database: Database
 
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
+        VirlPanelView(title: "Advanced") {
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Macros"), image: "increase.indent") {
                     MacrosSettingsView(model: model, database: database, macros: database.macros)
-                } label: {
-                    Label("Macros", systemImage: "increase.indent")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Location"), image: "location") {
                     LocationSettingsView(
                         location: database.location,
                         locationManager: model.locationManager,
                         stream: $model.stream
                     )
-                } label: {
-                    Label("Location", systemImage: "location")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Remote control"), image: "appletvremote.gen1") {
                     RemoteControlSettingsView(database: database, stream: $model.stream)
-                } label: {
-                    Label("Remote control", systemImage: "appletvremote.gen1")
                 }
                 if isPhone() {
-                    NavigationLink {
+                    VirlTileLink(title: String(localized: "Apple Watch"), image: "applewatch") {
                         WatchSettingsView(model: model, watch: database.watch)
-                    } label: {
-                        Label("Apple Watch", systemImage: "applewatch")
                     }
                 }
             }
-            Section {
-                if !isMac() {
-                    AppModeView(database: database)
+            if !isMac() {
+                VirlCardView {
+                    HStack {
+                        Text("App mode")
+                        Spacer()
+                        AppModeView(database: database)
+                            .labelsHidden()
+                    }
+                    .font(.system(size: 14))
+                    .foregroundStyle(.white)
                 }
-                NavigationLink {
+            }
+            VirlTileGrid {
+                VirlTileLink(title: String(localized: "Debug"), image: "ladybug") {
                     DebugSettingsView(model: model, debug: database.debug)
-                } label: {
-                    Label("Debug", systemImage: "ladybug")
                 }
-            }
-            Section {
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Back up and restore"), image: "gearshape") {
                     ImportExportSettingsView(model: model)
-                } label: {
-                    Label("Back up and restore", systemImage: "gearshape")
                 }
-                NavigationLink {
+                VirlTileLink(title: String(localized: "Setup links"), image: "link.badge.plus") {
                     DeepLinkCreatorSettingsView(deepLinkCreator: database.deepLinkCreator)
-                } label: {
-                    Label("Setup links", systemImage: "link.badge.plus")
                 }
             }
-            Section {
+            VirlCardView {
                 SettingsSaveView(model: model)
             }
-            Section {
+            VirlCardView {
                 SettingsResetView(model: model)
             }
         }
-        .navigationTitle("Advanced")
     }
 }
 
@@ -258,6 +250,9 @@ private struct RecordingsMenuSettingsView: View {
             VirlTileGrid {
                 VirlTileLink(title: String(localized: "Recordings"), image: "photo.on.rectangle.angled") {
                     RecordingsSettingsView(model: model)
+                }
+                VirlTileLink(title: String(localized: "Stream recaps"), image: "chart.bar.doc.horizontal") {
+                    VirlRecapsView(model: model, state: model.virlRecap)
                 }
                 VirlTileLink(title: String(localized: "Streaming history"), image: "text.book.closed") {
                     StreamingHistorySettingsView(model: model)

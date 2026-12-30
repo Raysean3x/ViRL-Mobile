@@ -253,6 +253,9 @@ extension Model {
             state: ChatPostState()
         )
         chatPostId += 1
+        if let platform, let user, live, highlight == nil {
+            recordRecapMessage(platform: platform, user: user)
+        }
         if let user = user ?? displayName {
             post.state.chatterSlots = chatterColors.slots(site: platform?.imageName() ?? "", user: user)
         }

@@ -215,7 +215,7 @@ struct VirlIngestsView: View {
                     VirlPeopleView(model: model, toolkit: toolkit)
                         .virlPanel()
                 } label: {
-                    VirlTileLabel(title: String(localized: "Invite someone"), image: "person.badge.plus")
+                    VirlTileLabel(title: String(localized: "Shared screen"), image: "rectangle.split.2x1")
                 }
                 .buttonStyle(.plain)
             }

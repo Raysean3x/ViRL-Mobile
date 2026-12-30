@@ -154,5 +154,6 @@ extension View {
         navigationBarTitleDisplayMode(.inline)
             .scrollContentBackground(.hidden)
             .background(VirlTheme.background.ignoresSafeArea())
+            .toolbarBackground(VirlTheme.background, for: .navigationBar)
     }
 }

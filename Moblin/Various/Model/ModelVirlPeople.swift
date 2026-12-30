@@ -15,6 +15,10 @@ struct ToolkitPeople: Codable, Equatable {
     let people: [ToolkitPerson]
     let corner: String
     let size: Int
+    let layout: String?
+    let sound: String?
+    let nudge: Int?
+    let whole: Bool?
 }
 
 struct ToolkitPeopleRequest: Encodable {
@@ -24,6 +28,10 @@ struct ToolkitPeopleRequest: Encodable {
     var hours: String?
     var corner: String?
     var size: Int?
+    var layout: String?
+    var sound: String?
+    var nudge: Int?
+    var whole: Bool?
 
     enum CodingKeys: String, CodingKey {
         case action = "do"
@@ -32,6 +40,10 @@ struct ToolkitPeopleRequest: Encodable {
         case hours
         case corner
         case size
+        case layout
+        case sound
+        case nudge
+        case whole
     }
 }
 

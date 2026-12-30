@@ -43,6 +43,9 @@ class VirlState: ObservableObject {
     var savedBrightness: CGFloat?
     var powerSavingSuggested = false
     var stoppedInBackground = false
+    var hot = false
+    var dimmedByHeat = false
+    let coolTimer = MainTimer()
 
     func account(platform: Platform) -> VirlAccount? {
         accounts.first { $0.platform == platform }
@@ -111,7 +114,7 @@ extension Model {
         }
     }
 
-    func setPowerSaving(on: Bool) {
+    func setPowerSaving(on: Bool, quiet: Bool = false) {
         guard on != virlState.powerSaving else {
             return
         }
@@ -120,10 +123,17 @@ extension Model {
         setPreviewPaused(on: on)
         if on {
             dimScreen()
+        } else {
+            restoreScreenBrightness()
+            virlState.dimmedByHeat = false
+        }
+        guard !quiet else {
+            return
+        }
+        if on {
             makeToast(title: String(localized: "Power saving on"),
                       subTitle: String(localized: "Your stream keeps running."))
         } else {
-            restoreScreenBrightness()
             makeToast(title: String(localized: "Power saving off"))
         }
     }

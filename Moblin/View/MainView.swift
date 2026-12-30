@@ -743,6 +743,7 @@ struct MainView: View {
             .onAppear {
                 model.setup()
             }
+            .modifier(VirlRecapSheetModifier(state: model.virlRecap))
             .sheet(item: $toolkit.invite) { invite in
                 ToolkitInviteView(model: model, toolkit: toolkit, invite: invite)
             }

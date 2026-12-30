@@ -57,6 +57,7 @@ struct TwitchApiCreateStreamMarker: Decodable {
 }
 
 struct TwitchApiStreamData: Decodable {
+    let started_at: String?
     let user_id: String
     let user_name: String
     let game_name: String

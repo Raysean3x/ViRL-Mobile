@@ -22,6 +22,7 @@ extension Model {
     }
 
     func sayActivity(_ activity: SettingsVirlActivity, user: String, text: String) {
+        recordRecapActivity(activity)
         guard database.virl.readActivity, !database.virl.mutedActivities.contains(activity),
               isTextToSpeechOutputAllowed()
         else {

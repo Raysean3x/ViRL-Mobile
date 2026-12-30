@@ -65,7 +65,42 @@ struct ToolkitAudio: Codable, Equatable, Identifiable {
     }
 }
 
+struct ToolkitRecapDrop: Codable, Equatable {
+    let at: Int
+}
+
+struct ToolkitRecap: Codable, Equatable {
+    let start: String
+    let end: String
+    let breakSeconds: Int?
+    let drops: [ToolkitRecapDrop]?
+
+    enum CodingKeys: String, CodingKey {
+        case start
+        case end
+        case breakSeconds = "break"
+        case drops
+    }
+
+    private func parse(_ value: String) -> Date? {
+        let value = value.replacing(/\.\d+/, with: "")
+        return try? Date.ISO8601FormatStyle().parse(value)
+    }
+
+    func endDate() -> Date? {
+        parse(end)
+    }
+
+    func isSameStream(start: Date) -> Bool {
+        guard let recapStart = parse(self.start) else {
+            return false
+        }
+        return abs(recapStart.timeIntervalSince(start)) < 120
+    }
+}
+
 struct ToolkitControl: Codable, Equatable {
+    let recap: ToolkitRecap?
     let obs: String
     let scene: String
     let scenes: [String]?

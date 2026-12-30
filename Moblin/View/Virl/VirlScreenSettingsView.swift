@@ -49,6 +49,14 @@ struct VirlScreenSettingsView: View {
                 """)
             }
             Section {
+                Toggle("Cool down when hot", isOn: $virl.heatProtection)
+            } footer: {
+                Text("""
+                When the phone gets hot, the screen dims and pauses by itself until it cools down. Your \
+                stream keeps running.
+                """)
+            }
+            Section {
                 Toggle("Show battery time left", isOn: $virl.batteryTime)
                     .onChange(of: virl.batteryTime) { _ in
                         model.updateBatteryTimeLeft()

@@ -555,6 +555,8 @@ final class Model: NSObject, ObservableObject {
     let toolkit = ToolkitProvider()
     let virlState = VirlState()
     let virlFollow = VirlFollowState()
+    let virlRecap = VirlRecapState()
+    var twitchStreamStartTime: Date?
     let signalMap = SignalMapProvider()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
@@ -1197,6 +1199,7 @@ final class Model: NSObject, ObservableObject {
             self.setupAudio()
         }
         startPeriodicTimers()
+        loadVirlRecaps()
         setupThermalState()
         setupMacStatusItem()
         setupMacGlobalHotkeys()
@@ -1971,6 +1974,7 @@ final class Model: NSObject, ObservableObject {
         }
         updateViewers()
         updateVirlAccounts()
+        updateVirlRecap()
         updateCurrentSsid()
         teslaGetChargeState()
         moblink.streamer?.updateStatus()
@@ -2852,9 +2856,7 @@ final class Model: NSObject, ObservableObject {
             sendThermalStateToWatch(thermalState: state)
         }
         logger.info("Thermal state: \(state.string())")
-        if statusOther.thermalState == .critical {
-            makeFlameRedToast()
-        }
+        virlThermalStateChanged(state: state)
     }
 
     func detachCamera() {

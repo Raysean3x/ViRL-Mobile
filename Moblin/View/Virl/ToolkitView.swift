@@ -269,7 +269,7 @@ struct ToolkitView: View {
             VirlPeopleView(model: model, toolkit: toolkit)
                 .virlPanel()
         } label: {
-            VirlTileLabel(title: String(localized: "People"),
+            VirlTileLabel(title: String(localized: "Shared screen"),
                           image: "person.2.fill",
                           status: String(localized: "Guest cameras"),
                           height: 74)

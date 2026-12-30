@@ -252,6 +252,11 @@ extension Model {
     }
 
     func createStreamMarker() {
+        let moment = recordRecapMoment()
+        if let moment, !stream.twitchLoggedIn {
+            makeToast(title: String(localized: "Moment marked at \(formatRecapTime(seconds: moment))"))
+            return
+        }
         createTwitchApi(stream: stream).createStreamMarker(userId: stream.twitchChannelId) { data in
             if data != nil {
                 self.makeToast(title: String(localized: "Stream marker created"))
@@ -620,6 +625,7 @@ extension Model {
             case let .success(data):
                 if let data {
                     self.twitchPlatformStatus = .live(viewerCount: data.viewer_count)
+                    self.twitchStreamStartTime = self.parseTwitchTimestamp(data.started_at)
                 } else {
                     self.twitchPlatformStatus = .offline
                 }

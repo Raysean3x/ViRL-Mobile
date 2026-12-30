@@ -211,6 +211,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var readChat: Bool = false
     @Published var speechOutput: SettingsVirlSpeechOutput = .headphones
     @Published var batteryTime: Bool = false
+    @Published var heatProtection: Bool = true
     @Published var signalMapWarnings: Bool = true
     @Published var signalMap: Bool = false
     @Published var pipEnabled: Bool = false
@@ -254,6 +255,7 @@ class SettingsVirl: Codable, ObservableObject {
         case readChat
         case speechOutput
         case batteryTime
+        case heatProtection
         case signalMapWarnings
         case signalMap
         case pipEnabled
@@ -299,6 +301,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.readChat, readChat)
         try container.encode(.speechOutput, speechOutput)
         try container.encode(.batteryTime, batteryTime)
+        try container.encode(.heatProtection, heatProtection)
         try container.encode(.signalMapWarnings, signalMapWarnings)
         try container.encode(.signalMap, signalMap)
         try container.encode(.pipEnabled, pipEnabled)
@@ -346,6 +349,7 @@ class SettingsVirl: Codable, ObservableObject {
         readActivity = container.decode(.readActivity, Bool.self, false)
         readChat = container.decode(.readChat, Bool.self, false)
         speechOutput = container.decode(.speechOutput, SettingsVirlSpeechOutput.self, .headphones)
+        heatProtection = container.decode(.heatProtection, Bool.self, true)
         batteryTime = container.decode(.batteryTime, Bool.self, false)
         signalMapWarnings = container.decode(.signalMapWarnings, Bool.self, true)
         signalMap = container.decode(.signalMap, Bool.self, false)
