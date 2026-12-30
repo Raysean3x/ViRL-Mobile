@@ -122,6 +122,27 @@ private struct ToolkitAddresses: Codable {
     let page: String?
     let homePage: String?
     let token: String?
+    let others: [ToolkitOtherPc]?
+}
+
+private struct ToolkitOtherPc: Codable {
+    let id: String
+    let name: String
+    let page: String
+}
+
+private enum ToolkitCheck {
+    case reached(ToolkitState, ToolkitAddresses)
+    case removed
+    case offline
+
+    func isReached() -> Bool {
+        if case .reached = self {
+            true
+        } else {
+            false
+        }
+    }
 }
 
 struct ToolkitError: LocalizedError {
@@ -149,6 +170,8 @@ class ToolkitProvider: ObservableObject {
     @Published var devices: [ToolkitDevice] = []
     @Published var reachable = true
     @Published var selecting: String?
+    @Published var pcStates: [String: ToolkitState] = [:]
+    var lastOtherPcTry: ContinuousClock.Instant?
     var cameraBeforeExternal: CameraId?
     var browser: NWBrowser?
     var refreshing = false
@@ -210,8 +233,8 @@ private func toolkitRequest(page: String,
 }
 
 extension Model {
-    private func toolkitKeychain() -> Keychain {
-        Keychain(streamId: "toolkit", server: "ViRL Toolkit", logPrefix: "toolkit")
+    private func toolkitKeychain(key: String? = nil) -> Keychain {
+        Keychain(streamId: key ?? database.virl.pcKey, server: "ViRL Toolkit", logPrefix: "toolkit")
     }
 
     func openToolkitUrl(url: URL) {
@@ -289,6 +312,7 @@ extension Model {
                     message = String(localized: "Update ViRL Toolkit on your PC, then try again.")
                     break
                 }
+                forgetOtherPcs()
                 toolkitKeychain().store(value: token)
                 saveToolkitAddresses(addresses: addresses, fallbackName: invite.pcName)
                 toolkit.state = page.hasPrefix("https") ? .away : .home
@@ -323,6 +347,9 @@ extension Model {
         }
         if let page = addresses.page, page.isEmpty || isToolkitPage(url: page) {
             virl.awayPage = page
+            if !page.isEmpty {
+                virl.pcLink = page
+            }
         }
         storeSettings()
     }
@@ -372,14 +399,17 @@ extension Model {
         guard !isLive else {
             return
         }
+        forgetOtherPcs()
         toolkitKeychain().remove()
         let virl = database.virl
+        virl.fixedPc = false
         virl.pcName = ""
         virl.deviceName = ""
         virl.homeUrl = ""
         virl.awayUrl = ""
         virl.homePage = ""
         virl.awayPage = ""
+        virl.pcLink = ""
         toolkit.state = .none
         toolkit.control = nil
         toolkit.people = nil
@@ -403,55 +433,244 @@ extension Model {
     }
 
     private func checkToolkit() async {
-        guard let token = toolkitKeychain().load() else {
-            toolkit.state = .offline
-            return
-        }
         if toolkit.state == .none {
             toolkit.state = .checking
         }
         let virl = database.virl
-        var state = ToolkitState.offline
+        let key = virl.pcKey
+        var check = await checkPc(pc: virl.currentPc())
+        guard virl.isPaired(), virl.pcKey == key else {
+            return
+        }
+        setPcState(key: key, check: check)
+        if !check.isReached(), !virl.fixedPc, !isLive, let (pc, other) = await findOtherPc() {
+            guard virl.isPaired(), virl.pcKey == key, !virl.fixedPc, !isLive else {
+                return
+            }
+            virl.usePc(pc: pc)
+            pcChanged()
+            check = other
+        }
+        applyCheck(check: check)
+        if case let .reached(_, addresses) = check {
+            await updateOtherPcs(others: addresses.others)
+        }
+    }
+
+    private func checkPc(pc: SettingsVirlPc) async -> ToolkitCheck {
+        guard let token = toolkitKeychain(key: pc.key).load() else {
+            return .offline
+        }
         for (page, reached, timeout) in [
-            (virl.homePage, ToolkitState.home, 2.0),
-            (virl.awayPage, ToolkitState.away, 6.0),
+            (pc.homePage, ToolkitState.home, 2.0),
+            (pc.awayPage, ToolkitState.away, 6.0),
         ] where !page.isEmpty {
             do {
                 let data = try await toolkitRequest(page: page,
                                                     path: "/mobile",
                                                     timeout: timeout,
                                                     token: token,
-                                                    install: virl.install)
-                let addresses = try JSONDecoder().decode(ToolkitAddresses.self, from: data)
-                saveToolkitAddresses(addresses: addresses, fallbackName: virl.pcName)
-                state = reached
-                break
+                                                    install: database.virl.install)
+                return try .reached(reached, JSONDecoder().decode(ToolkitAddresses.self, from: data))
             } catch let error as ToolkitError where error.status == 401 || error.status == 403
                 || error.status == 410
             {
-                toolkit.errorMessage = String(localized: """
-                This phone was removed in ViRL Toolkit. Connect it again.
-                """)
-                break
+                return .removed
             } catch {
                 logger.debug("toolkit: Check failed with error \(error)")
             }
         }
-        guard virl.isPaired() else {
-            return
+        return .offline
+    }
+
+    private func findOtherPc() async -> (SettingsVirlPc, ToolkitCheck)? {
+        for pc in database.virl.otherPcs {
+            let check = await checkPc(pc: pc)
+            setPcState(key: pc.key, check: check)
+            if check.isReached() {
+                return (pc, check)
+            }
+        }
+        return nil
+    }
+
+    private func setPcState(key: String, check: ToolkitCheck) {
+        let state = if case let .reached(state, _) = check {
+            state
+        } else {
+            ToolkitState.offline
+        }
+        if toolkit.pcStates[key] != state {
+            toolkit.pcStates[key] = state
+        }
+    }
+
+    private func applyCheck(check: ToolkitCheck) {
+        var state = ToolkitState.offline
+        switch check {
+        case let .reached(reached, addresses):
+            state = reached
+            saveToolkitAddresses(addresses: addresses, fallbackName: database.virl.pcName)
+            toolkit.errorMessage = nil
+        case .removed:
+            toolkit.control = nil
+            toolkit.errorMessage = String(localized: """
+            This phone was removed in ViRL Toolkit. Connect it again.
+            """)
+        case .offline:
+            toolkit.control = nil
         }
         if toolkit.state != state {
             toolkit.state = state
-        }
-        if state == .home || state == .away {
-            toolkit.errorMessage = nil
-        } else {
-            toolkit.control = nil
         }
         if !isLive, let stream = toolkitStream() {
             let url = toolkitStreamUrl()
             if !url.isEmpty, stream.url != url {
                 stream.url = url
+            }
+        }
+    }
+
+    private func updateOtherPcs(others: [ToolkitOtherPc]?) async {
+        guard let others else {
+            return
+        }
+        let virl = database.virl
+        let key = virl.pcKey
+        for pc in virl.otherPcs where !others.contains(where: { $0.page == pc.link }) {
+            toolkitKeychain(key: pc.key).remove()
+            virl.otherPcs.removeAll { $0.key == pc.key }
+            toolkit.pcStates[pc.key] = nil
+        }
+        if virl.otherPcs.isEmpty {
+            virl.fixedPc = false
+        }
+        let new = others.filter { other in
+            !other.page.isEmpty && !virl.otherPcs.contains { $0.link == other.page }
+        }
+        guard !new.isEmpty else {
+            return
+        }
+        if let lastTry = toolkit.lastOtherPcTry, lastTry.duration(to: .now) < .seconds(30) {
+            return
+        }
+        toolkit.lastOtherPcTry = .now
+        for other in new {
+            guard let body = try? JSONEncoder().encode(["id": other.id]),
+                  let data = try? await toolkitCall(path: "/mobile/other", timeout: 15, body: body),
+                  let addresses = try? JSONDecoder().decode(ToolkitAddresses.self, from: data),
+                  let token = addresses.token, virl.isPaired(), virl.pcKey == key
+            else {
+                continue
+            }
+            addOtherPc(other: other, addresses: addresses, token: token)
+        }
+    }
+
+    private func addOtherPc(other: ToolkitOtherPc, addresses: ToolkitAddresses, token: String) {
+        func page(_ value: String?) -> String {
+            guard let value, isToolkitPage(url: value) else {
+                return ""
+            }
+            return value
+        }
+        let name = addresses.pc ?? ""
+        let pc = SettingsVirlPc(key: "toolkit-\(UUID().uuidString)",
+                                name: name.isEmpty ? other.name : name,
+                                deviceName: addresses.device ?? "",
+                                homeUrl: addresses.home ?? "",
+                                awayUrl: addresses.away ?? "",
+                                homePage: page(addresses.homePage),
+                                awayPage: other.page,
+                                link: other.page)
+        guard isToolkitPage(url: other.page) else {
+            return
+        }
+        toolkitKeychain(key: pc.key).store(value: token)
+        database.virl.otherPcs.append(pc)
+        toolkit.pcStates[pc.key] = .away
+        storeSettings()
+        makeToast(title: String(localized: "\(pc.name) is ready too"),
+                  subTitle: String(localized: "Your camera goes to whichever PC is on."))
+    }
+
+    private func forgetOtherPcs() {
+        for pc in database.virl.otherPcs {
+            toolkitKeychain(key: pc.key).remove()
+        }
+        database.virl.otherPcs = []
+        toolkit.pcStates = [:]
+        toolkit.lastOtherPcTry = nil
+    }
+
+    private func pcChanged() {
+        toolkit.control = nil
+        toolkit.people = nil
+        toolkit.devices = []
+        toolkit.lastOtherPcTry = nil
+        storeSettings()
+    }
+
+    func chooseAutomaticPc() {
+        guard !isLive else {
+            return
+        }
+        database.virl.fixedPc = false
+        storeSettings()
+        refreshToolkit(force: true)
+    }
+
+    func choosePc(key: String) {
+        let virl = database.virl
+        guard !isLive else {
+            return
+        }
+        virl.fixedPc = true
+        if let pc = virl.otherPcs.first(where: { $0.key == key }) {
+            virl.usePc(pc: pc)
+            toolkit.state = toolkit.pcStates[key] ?? .checking
+            pcChanged()
+            useToolkitStream()
+        }
+        storeSettings()
+        toolkit.refreshing = false
+        refreshToolkit(force: true)
+    }
+
+    func keepPcReady() {
+        let virl = database.virl
+        guard isAppActive, !isLive, !virl.fixedPc, !virl.otherPcs.isEmpty else {
+            return
+        }
+        if let lastRefresh = toolkit.lastRefresh, lastRefresh.duration(to: .now) < .seconds(12) {
+            return
+        }
+        refreshToolkit()
+    }
+
+    func updatePcStates() async {
+        for pc in database.virl.otherPcs {
+            let check = await checkPc(pc: pc)
+            if database.virl.allPcs().contains(where: { $0.key == pc.key }) {
+                setPcState(key: pc.key, check: check)
+            }
+        }
+    }
+
+    func markToolkitMoment(showToast: Bool) {
+        guard database.virl.isPaired() else {
+            return
+        }
+        Task { @MainActor in
+            let data = try? await toolkitCall(path: "/mark", timeout: 6, body: Data("{}".utf8))
+            guard showToast else {
+                return
+            }
+            if data != nil {
+                makeToast(title: String(localized: "Moment marked in your recording"))
+            } else {
+                makeErrorToast(title: String(localized: "Nothing to mark"),
+                               subTitle: String(localized: "Go live or record first."))
             }
         }
     }

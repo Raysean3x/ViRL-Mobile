@@ -11,6 +11,7 @@ struct TrackedSubject {
     let box: CGRect
     let aim: FollowPoint
     let target: FollowPoint
+    let isPerson: Bool
 }
 
 enum TrackedSubjectKind {
@@ -103,6 +104,57 @@ final class SubjectTracker {
         return makeObject(box: flip(observation.boundingBox), time: time)
     }
 
+    func detectHand(imageBuffer: CVPixelBuffer, near subject: CGRect?) -> HandShape? {
+        let request = VNDetectHumanHandPoseRequest()
+        request.maximumHandCount = subject == nil ? 2 : 4
+        guard (try? VNImageRequestHandler(cvPixelBuffer: imageBuffer).perform([request])) != nil else {
+            return nil
+        }
+        let width = Double(CVPixelBufferGetWidth(imageBuffer))
+        let height = Double(CVPixelBufferGetHeight(imageBuffer))
+        let aspectRatio = width / height
+        let hands = (request.results ?? [])
+            .compactMap { makeHand(observation: $0, aspectRatio: aspectRatio) }
+            .filter { hand in
+                guard let subject else {
+                    return true
+                }
+                let wrist = CGPoint(x: hand.wrist.x / aspectRatio, y: hand.wrist.y)
+                return subject.insetBy(dx: -subject.width * 0.6, dy: -subject.height * 0.4).contains(wrist)
+            }
+        return hands.filter { $0.sign() != nil }.max { $0.size() < $1.size() }
+    }
+
+    private func makeHand(observation: VNHumanHandPoseObservation, aspectRatio: Double) -> HandShape? {
+        guard let points = try? observation.recognizedPoints(.all) else {
+            return nil
+        }
+        func point(_ name: VNHumanHandPoseObservation.JointName) -> HandPoint? {
+            guard let point = points[name], point.confidence > 0.3 else {
+                return nil
+            }
+            return HandPoint(x: point.location.x * aspectRatio, y: 1 - point.location.y)
+        }
+        func finger(_ base: VNHumanHandPoseObservation.JointName,
+                    _ middle: VNHumanHandPoseObservation.JointName,
+                    _ tip: VNHumanHandPoseObservation.JointName) -> HandFingerPoints?
+        {
+            guard let base = point(base), let middle = point(middle), let tip = point(tip) else {
+                return nil
+            }
+            return HandFingerPoints(base: base, middle: middle, tip: tip)
+        }
+        guard let wrist = point(.wrist) else {
+            return nil
+        }
+        var fingers: [HandFinger: HandFingerPoints] = [:]
+        fingers[.index] = finger(.indexMCP, .indexPIP, .indexTip)
+        fingers[.middle] = finger(.middleMCP, .middlePIP, .middleTip)
+        fingers[.ring] = finger(.ringMCP, .ringPIP, .ringTip)
+        fingers[.little] = finger(.littleMCP, .littlePIP, .littleTip)
+        return HandShape(wrist: wrist, thumbTip: point(.thumbTip), fingers: fingers)
+    }
+
     private func detectPersons(imageBuffer: CVPixelBuffer) -> [CGRect] {
         let bodyRequest = VNDetectHumanRectanglesRequest()
         bodyRequest.upperBodyOnly = true
@@ -154,7 +206,8 @@ final class SubjectTracker {
         latestTime = time
         return TrackedSubject(box: box,
                               aim: FollowPoint(x: box.midX, y: box.minY + 0.22 * box.height),
-                              target: FollowPoint(x: 0.5, y: 0.36))
+                              target: FollowPoint(x: 0.5, y: 0.36),
+                              isPerson: true)
     }
 
     private func makeObject(box: CGRect, time: Double) -> TrackedSubject {
@@ -162,7 +215,8 @@ final class SubjectTracker {
         latestTime = time
         return TrackedSubject(box: box,
                               aim: FollowPoint(x: box.midX, y: box.midY),
-                              target: FollowPoint(x: 0.5, y: 0.5))
+                              target: FollowPoint(x: 0.5, y: 0.5),
+                              isPerson: false)
     }
 
     private func flip(_ box: CGRect) -> CGRect {

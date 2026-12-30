@@ -1,6 +1,8 @@
 import Foundation
 import SwiftUI
 
+private let firstPcKey = "toolkit"
+
 enum SettingsVirlButtonSize: String, Codable, CaseIterable {
     case small = "Small"
     case medium = "Medium"
@@ -176,6 +178,21 @@ enum SettingsVirlChatColors: String, Codable, CaseIterable {
     }
 }
 
+struct SettingsVirlPc: Codable, Equatable, Identifiable {
+    var key: String
+    var name: String
+    var deviceName: String = ""
+    var homeUrl: String = ""
+    var awayUrl: String = ""
+    var homePage: String = ""
+    var awayPage: String = ""
+    var link: String = ""
+
+    var id: String {
+        key
+    }
+}
+
 private let virlLayoutVersion = 5
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
@@ -220,6 +237,9 @@ class SettingsVirl: Codable, ObservableObject {
     var pipWidgetId: UUID?
     @Published var followSpeed: FollowSpeed = .medium
     @Published var followTrigger: Bool = true
+    @Published var followFindAgain: Bool = true
+    @Published var followKeepSize: Bool = false
+    @Published var handSigns: Bool = true
     @Published var gimbalAction: SettingsVirlGimbalAction = .flipCamera
     @Published var chatColors: SettingsVirlChatColors = .different
     @Published var chatMentions: Bool = true
@@ -235,6 +255,10 @@ class SettingsVirl: Codable, ObservableObject {
     var awayUrl: String = ""
     var homePage: String = ""
     var awayPage: String = ""
+    var pcKey: String = firstPcKey
+    var pcLink: String = ""
+    @Published var otherPcs: [SettingsVirlPc] = []
+    @Published var fixedPc: Bool = false
 
     enum CodingKeys: CodingKey {
         case buttons
@@ -263,6 +287,9 @@ class SettingsVirl: Codable, ObservableObject {
         case pipWidgetId
         case followSpeed
         case followTrigger
+        case followFindAgain
+        case followKeepSize
+        case handSigns
         case gimbalAction
         case chatColors
         case chatMentions
@@ -278,6 +305,10 @@ class SettingsVirl: Codable, ObservableObject {
         case awayUrl
         case homePage
         case awayPage
+        case pcKey
+        case pcLink
+        case otherPcs
+        case fixedPc
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -308,6 +339,9 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.pipWidgetId, pipWidgetId)
         try container.encode(.followSpeed, followSpeed)
         try container.encode(.followTrigger, followTrigger)
+        try container.encode(.followFindAgain, followFindAgain)
+        try container.encode(.followKeepSize, followKeepSize)
+        try container.encode(.handSigns, handSigns)
         try container.encode(.gimbalAction, gimbalAction)
         try container.encode(.chatColors, chatColors)
         try container.encode(.chatMentions, chatMentions)
@@ -323,6 +357,10 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.awayUrl, awayUrl)
         try container.encode(.homePage, homePage)
         try container.encode(.awayPage, awayPage)
+        try container.encode(.pcKey, pcKey)
+        try container.encode(.pcLink, pcLink)
+        try container.encode(.otherPcs, otherPcs)
+        try container.encode(.fixedPc, fixedPc)
     }
 
     init() {}
@@ -356,6 +394,9 @@ class SettingsVirl: Codable, ObservableObject {
         pipWidgetId = container.decode(.pipWidgetId, UUID?.self, nil)
         followSpeed = container.decode(.followSpeed, FollowSpeed.self, .medium)
         followTrigger = container.decode(.followTrigger, Bool.self, true)
+        followFindAgain = container.decode(.followFindAgain, Bool.self, true)
+        followKeepSize = container.decode(.followKeepSize, Bool.self, false)
+        handSigns = container.decode(.handSigns, Bool.self, true)
         gimbalAction = container.decode(.gimbalAction, SettingsVirlGimbalAction.self, .flipCamera)
         chatColors = container.decode(.chatColors, SettingsVirlChatColors.self, .different)
         chatMentions = container.decode(.chatMentions, Bool.self, true)
@@ -371,6 +412,10 @@ class SettingsVirl: Codable, ObservableObject {
         awayUrl = container.decode(.awayUrl, String.self, "")
         homePage = container.decode(.homePage, String.self, "")
         awayPage = container.decode(.awayPage, String.self, "")
+        pcKey = container.decode(.pcKey, String.self, firstPcKey)
+        pcLink = container.decode(.pcLink, String.self, awayPage)
+        otherPcs = container.decode(.otherPcs, [SettingsVirlPc].self, [])
+        fixedPc = container.decode(.fixedPc, Bool.self, false)
     }
 
     func migrate() -> Bool {
@@ -386,6 +431,40 @@ class SettingsVirl: Codable, ObservableObject {
 
     func isPaired() -> Bool {
         !pcName.isEmpty
+    }
+
+    func currentPc() -> SettingsVirlPc {
+        SettingsVirlPc(key: pcKey,
+                       name: pcName,
+                       deviceName: deviceName,
+                       homeUrl: homeUrl,
+                       awayUrl: awayUrl,
+                       homePage: homePage,
+                       awayPage: awayPage,
+                       link: pcLink)
+    }
+
+    func allPcs() -> [SettingsVirlPc] {
+        ([currentPc()] + otherPcs).sorted { $0.key == firstPcKey && $1.key != firstPcKey }
+    }
+
+    func usePc(pc: SettingsVirlPc) {
+        guard pc.key != pcKey else {
+            return
+        }
+        otherPcs = otherPcs.filter { $0.key != pc.key } + [currentPc()]
+        setCurrentPc(pc: pc)
+    }
+
+    func setCurrentPc(pc: SettingsVirlPc) {
+        pcKey = pc.key
+        deviceName = pc.deviceName
+        homeUrl = pc.homeUrl
+        awayUrl = pc.awayUrl
+        homePage = pc.homePage
+        awayPage = pc.awayPage
+        pcLink = pc.link
+        pcName = pc.name
     }
 
     func resetButtons() {

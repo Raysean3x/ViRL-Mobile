@@ -15,6 +15,10 @@ private let wrongWayTurn = 15.0
 private let wrongWayGrowth = 9.0
 private let wrongWayTimes = 2
 private let historySeconds = 4.0
+private let searchSpeed = 22.0
+private let searchTurn = 75.0
+private let searchArrived = 3.0
+private let leavingSpeed = 4.0
 
 enum FollowSpeed: String, Codable, CaseIterable {
     case slow
@@ -263,6 +267,25 @@ private struct SteeringCheck {
     }
 }
 
+private struct FollowSearch {
+    private var targets: [Double]
+
+    init(turned: Double, side: Double) {
+        targets = [turned + side * searchTurn, turned - side * searchTurn, turned]
+    }
+
+    mutating func wantedSpeed(turned: Double) -> Double? {
+        while let target = targets.first {
+            let remaining = target - turned
+            if abs(remaining) > searchArrived {
+                return min(max(remaining * 2, -searchSpeed), searchSpeed)
+            }
+            targets.removeFirst()
+        }
+        return nil
+    }
+}
+
 private struct FollowAxis {
     var responseDelay = defaultDelay
     private(set) var wrongWay = 0
@@ -273,7 +296,7 @@ private struct FollowAxis {
     private var subjectSpeed = 0.0
     private var error = 0.0
     private var angleTime = 0.0
-    private var worldTurned = 0.0
+    private(set) var worldTurned = 0.0
     private var latestTime: Double?
 
     mutating func observe(time: Double, angle: Double, target: Double) {
@@ -298,10 +321,11 @@ private struct FollowAxis {
         time: Double,
         speedSetting: FollowSpeed,
         zoom: Double,
-        visible: Bool
+        visible: Bool,
+        searching: Double = 0
     ) -> Double {
         let duration = min(max(time - (latestTime ?? time), 0), 0.2)
-        var wanted = 0.0
+        var wanted = searching
         if visible {
             let turned = commands.turned(from: angleTime - responseDelay, to: time - responseDelay)
             let pending = commands.turned(from: time - responseDelay, to: time)
@@ -333,6 +357,15 @@ private struct FollowAxis {
             wrongWay += 1
             runStart = nil
         }
+    }
+
+    func leavingSide() -> Double {
+        let way = abs(subjectSpeed) > leavingSpeed ? subjectSpeed : error
+        return way < 0 ? -1 : 1
+    }
+
+    mutating func forgetRun() {
+        runStart = nil
     }
 
     mutating func forgetWrongWay() {
@@ -378,7 +411,12 @@ struct FollowController {
     }
 
     private var check = SteeringCheck()
+    var searching: Bool {
+        search != nil
+    }
+
     private var checkedAgain = false
+    private var search: FollowSearch?
     private var pan = FollowAxis()
     private var tilt = FollowAxis()
     private var view: FollowView?
@@ -396,6 +434,7 @@ struct FollowController {
             return
         }
         visible = true
+        search = nil
         let x = degrees((2 * aim.x - 1) * view.tangentX)
         let y = degrees((1 - 2 * aim.y) * view.tangentY)
         if steering == nil {
@@ -417,9 +456,19 @@ struct FollowController {
         check.interrupted()
     }
 
+    mutating func startSearch() {
+        guard steering != nil, view != nil, !visible else {
+            return
+        }
+        pan.forgetRun()
+        tilt.forgetRun()
+        search = FollowSearch(turned: pan.worldTurned, side: pan.leavingSide())
+    }
+
     mutating func stop() {
         pan.stop()
         tilt.stop()
+        search = nil
         check.interrupted()
         visible = false
     }
@@ -432,7 +481,15 @@ struct FollowController {
         guard let steering else {
             return check.command(time: time, zoom: zoom)
         }
-        let right = pan.step(time: time, speedSetting: speed, zoom: zoom, visible: visible)
+        let searchingSpeed = search?.wantedSpeed(turned: pan.worldTurned)
+        if searchingSpeed == nil {
+            search = nil
+        }
+        let right = pan.step(time: time,
+                             speedSetting: speed,
+                             zoom: zoom,
+                             visible: visible,
+                             searching: searchingSpeed ?? 0)
         let up = tilt.step(time: time, speedSetting: speed, zoom: zoom, visible: visible)
         return FollowCommand(yaw: right * steering.yaw, pitch: up * steering.pitch)
     }

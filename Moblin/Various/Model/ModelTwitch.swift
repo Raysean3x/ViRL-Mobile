@@ -253,16 +253,33 @@ extension Model {
 
     func createStreamMarker() {
         let moment = recordRecapMoment()
-        if let moment, !stream.twitchLoggedIn {
-            makeToast(title: String(localized: "Moment marked at \(formatRecapTime(seconds: moment))"))
+        if moment != nil {
+            markToolkitMoment(showToast: false)
+        }
+        guard stream.twitchLoggedIn else {
+            showMarkedMoment(moment: moment)
             return
         }
         createTwitchApi(stream: stream).createStreamMarker(userId: stream.twitchChannelId) { data in
             if data != nil {
                 self.makeToast(title: String(localized: "Stream marker created"))
+                if moment == nil {
+                    self.markToolkitMoment(showToast: false)
+                }
             } else {
-                self.makeErrorToast(title: String(localized: "Failed to create stream marker"))
+                self.showMarkedMoment(moment: moment)
             }
+        }
+    }
+
+    private func showMarkedMoment(moment: Int?) {
+        if let moment {
+            makeToast(title: String(localized: "Moment marked at \(formatRecapTime(seconds: moment))"))
+        } else if database.virl.isPaired() {
+            markToolkitMoment(showToast: true)
+        } else {
+            makeErrorToast(title: String(localized: "Nothing to mark"),
+                           subTitle: String(localized: "Go live or record first."))
         }
     }
 

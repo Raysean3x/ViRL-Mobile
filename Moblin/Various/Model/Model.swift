@@ -1975,6 +1975,8 @@ final class Model: NSObject, ObservableObject {
         updateViewers()
         updateVirlAccounts()
         updateVirlRecap()
+        keepPcReady()
+        updateHandSigns()
         updateCurrentSsid()
         teslaGetChargeState()
         moblink.streamer?.updateStatus()

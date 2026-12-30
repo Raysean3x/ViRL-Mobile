@@ -8,6 +8,8 @@ private let stepInterval = 0.04
 private let frameInterval = 1.0 / 16
 private let captureDelay = 0.03
 private let lostSeconds = 0.4
+private let searchAfterSeconds = 1.0
+private let signInterval = 0.2
 private let stickThreshold = 0.06
 private let stickReleaseSeconds = 0.4
 private let singlePressSeconds = 0.5
@@ -23,11 +25,14 @@ protocol SubjectFollowerDelegate: AnyObject, Sendable {
     func subjectFollowerModeButton()
     func subjectFollowerSteering(camera: String, steering: FollowSteering?)
     func subjectFollowerLearning(on: Bool)
+    func subjectFollowerSearching(on: Bool)
+    func subjectFollowerSign(sign: HandSign)
 }
 
 struct SubjectFollowerSettings: Equatable {
     var speed: FollowSpeed
     var steerings: [String: FollowSteering]
+    var findAgain: Bool
 }
 
 private final class GimbalButton: @unchecked Sendable {
@@ -66,8 +71,11 @@ final class SubjectFollower: @unchecked Sendable {
     private var wantsFrames = false
     private var processing = false
     private var latestFrameTime = 0.0
+    private var wantsSigns = false
+    private var latestSignTime = 0.0
 
     private let tracker = SubjectTracker()
+    private var signDetector = HandSignDetector()
 
     private lazy var gimbal = OsmoMobile(queue: followerQueue)
     private let stepTimer = SimpleTimer(queue: followerQueue)
@@ -84,6 +92,10 @@ final class SubjectFollower: @unchecked Sendable {
     private var camera: String?
     private var steerings: [String: FollowSteering] = [:]
     private var learning = false
+    private var findAgain = false
+    private var canSearch = false
+    private var searching = false
+    private var paused = false
     weak var delegate: (any SubjectFollowerDelegate)?
 
     func start(settings: SubjectFollowerSettings, gimbalId: UUID?) {
@@ -116,28 +128,63 @@ final class SubjectFollower: @unchecked Sendable {
         }
     }
 
+    func setPaused(on: Bool) {
+        followerQueue.async {
+            self.paused = on
+            self.canSearch = false
+            self.controller.stop()
+            self.stopMoving()
+        }
+    }
+
+    func setSigns(on: Bool) {
+        let changed = lock.withLock {
+            defer {
+                wantsSigns = on
+            }
+            return wantsSigns != on
+        }
+        if changed {
+            trackerQueue.async {
+                self.signDetector.reset()
+            }
+        }
+    }
+
     func select(point: CGPoint) {
         trackerQueue.async {
             self.tracker.select(point: point)
         }
         followerQueue.async {
             self.framing = nil
+            self.canSearch = false
             self.controller.stop()
         }
     }
 
     func append(imageBuffer: CVPixelBuffer) {
         let now = ProcessInfo.processInfo.systemUptime
-        guard shouldProcess(now: now) else {
+        let work = nextWork(now: now)
+        guard work.track || work.signs else {
             return
         }
         nonisolated(unsafe) let imageBuffer = imageBuffer
         trackerQueue.async {
             let subject = autoreleasepool {
-                self.tracker.process(imageBuffer: imageBuffer, time: now)
+                work.track ? self.tracker.process(imageBuffer: imageBuffer, time: now) : nil
+            }
+            if work.signs {
+                autoreleasepool {
+                    self.lookForSign(imageBuffer: imageBuffer,
+                                     time: now,
+                                     subject: subject?.isPerson == true ? subject?.box : nil)
+                }
             }
             self.lock.withLock {
                 self.processing = false
+            }
+            guard work.track else {
+                return
             }
             followerQueue.async {
                 self.handleSubject(subject: subject, time: now - captureDelay)
@@ -145,14 +192,28 @@ final class SubjectFollower: @unchecked Sendable {
         }
     }
 
-    private func shouldProcess(now: Double) -> Bool {
+    private func nextWork(now: Double) -> (track: Bool, signs: Bool) {
         lock.withLock {
-            guard wantsFrames, !processing, now - latestFrameTime >= frameInterval else {
-                return false
+            guard !processing else {
+                return (false, false)
             }
-            processing = true
-            latestFrameTime = now
-            return true
+            let track = wantsFrames && now - latestFrameTime >= frameInterval
+            let signs = wantsSigns && now - latestSignTime >= signInterval && (track || !wantsFrames)
+            if track {
+                latestFrameTime = now
+            }
+            if signs {
+                latestSignTime = now
+            }
+            processing = track || signs
+            return (track, signs)
+        }
+    }
+
+    private func lookForSign(imageBuffer: CVPixelBuffer, time: Double, subject: CGRect?) {
+        let hand = tracker.detectHand(imageBuffer: imageBuffer, near: subject)
+        if let sign = signDetector.update(time: time, hand: hand) {
+            delegate?.subjectFollowerSign(sign: sign)
         }
     }
 
@@ -169,6 +230,8 @@ final class SubjectFollower: @unchecked Sendable {
         controller.stop()
         framing = nil
         subject = nil
+        canSearch = false
+        paused = false
         following = true
         followLargestPerson()
         stepTimer.startPeriodic(interval: stepInterval) { [weak self] in
@@ -181,7 +244,9 @@ final class SubjectFollower: @unchecked Sendable {
         setWantsFrames(false)
         stepTimer.stop()
         controller.stop()
+        canSearch = false
         updateLearning()
+        updateSearching()
         stopMoving()
         subject = nil
         delegate?.subjectFollowerSubject(box: nil)
@@ -190,6 +255,7 @@ final class SubjectFollower: @unchecked Sendable {
     private func setSettingsInternal(settings: SubjectFollowerSettings) {
         controller.speed = settings.speed
         steerings = settings.steerings
+        findAgain = settings.findAgain
         updateSteering()
     }
 
@@ -201,6 +267,7 @@ final class SubjectFollower: @unchecked Sendable {
         }
         if let camera, camera != view.camera {
             framing = nil
+            canSearch = false
             followLargestPerson()
         }
         camera = view.camera
@@ -232,6 +299,14 @@ final class SubjectFollower: @unchecked Sendable {
         delegate?.subjectFollowerLearning(on: learning)
     }
 
+    private func updateSearching() {
+        guard searching != controller.searching else {
+            return
+        }
+        searching = controller.searching
+        delegate?.subjectFollowerSearching(on: searching)
+    }
+
     private func followLargestPerson() {
         trackerQueue.async {
             self.tracker.followLargestPerson()
@@ -245,9 +320,10 @@ final class SubjectFollower: @unchecked Sendable {
         self.subject = subject
         latestSubjectTime = time
         delegate?.subjectFollowerSubject(box: subject.box)
-        guard gimbal.isConnected(), stickReleaseTime == nil else {
+        guard gimbal.isConnected(), stickReleaseTime == nil, !paused else {
             return
         }
+        canSearch = subject.isPerson
         controller.observe(time: time, aim: subject.aim, target: framing ?? subject.target)
         saveSteering()
     }
@@ -264,6 +340,7 @@ final class SubjectFollower: @unchecked Sendable {
     private func step() {
         defer {
             updateLearning()
+            updateSearching()
         }
         let now = ProcessInfo.processInfo.systemUptime
         if now - latestSubjectTime > lostSeconds {
@@ -283,6 +360,14 @@ final class SubjectFollower: @unchecked Sendable {
             controller.stop()
             moving = false
             return
+        }
+        guard !paused else {
+            stopMoving()
+            return
+        }
+        if findAgain, canSearch, now - latestSubjectTime > searchAfterSeconds {
+            canSearch = false
+            controller.startSearch()
         }
         let command = controller.step(time: now)
         if command == .stop {
@@ -304,6 +389,7 @@ final class SubjectFollower: @unchecked Sendable {
             return
         }
         if abs(x) > stickThreshold || abs(y) > stickThreshold {
+            canSearch = false
             if stickReleaseTime == nil {
                 controller.stop()
                 moving = false

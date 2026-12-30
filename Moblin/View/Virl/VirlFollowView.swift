@@ -22,6 +22,7 @@ struct VirlFollowOverlayView: View {
     let model: Model
     @ObservedObject var state: VirlState
     @ObservedObject var follow: VirlFollowState
+    @ObservedObject var virl: SettingsVirl
     let size: CGSize
 
     private func text() -> LocalizedStringKey? {
@@ -36,7 +37,11 @@ struct VirlFollowOverlayView: View {
         case .notFound:
             "Can't find your gimbal. Turn it on and close DJI Mimo."
         case .connected:
-            if follow.learning {
+            if follow.paused {
+                virl.handSigns ? "Paused. Show your palm to go on." : "Paused. Tap yourself to go on."
+            } else if follow.searching {
+                "Looking for you"
+            } else if follow.learning {
                 "Learning your gimbal. Stay still for a moment."
             } else {
                 follow.subject == nil ? "Tap a person or thing to follow" : nil
@@ -131,6 +136,11 @@ struct VirlFollowSettingsView: View {
             .onChange(of: virl.followSpeed) { _ in
                 model.updateFollowSettings()
             }
+            Toggle("Find me again", isOn: $virl.followFindAgain)
+                .onChange(of: virl.followFindAgain) { _ in
+                    model.updateFollowSettings()
+                }
+            Toggle("Keep my size", isOn: $virl.followKeepSize)
             Toggle("Trigger starts and stops it", isOn: $virl.followTrigger)
                 .onChange(of: virl.followTrigger) { _ in
                     model.updateFollowSettings()
@@ -150,6 +160,21 @@ struct VirlFollowSettingsView: View {
             Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing in the \
             video to follow it. Moving the joystick changes where they sit in the picture. The trigger and M \
             button work with one short press, after the gimbal has connected.
+
+            Find me again looks left and right when it loses you. Keep my size zooms as you walk closer or \
+            farther. Zoom in a little first, so it can zoom out too.
+            """)
+        }
+        Section {
+            Toggle("Hand signals", isOn: $virl.handSigns)
+                .onChange(of: virl.handSigns) { _ in
+                    model.updateHandSigns()
+                }
+        } footer: {
+            Text("""
+            Hold your hand up to the camera for a second. An open palm pauses Follow Me, and \
+            starts it again. A peace sign marks the moment. They work while you're live, recording or using \
+            Follow Me.
             """)
         }
         Section {

@@ -253,6 +253,108 @@ private struct ToolkitHeaderView: View {
     }
 }
 
+private struct ToolkitPcRowView: View {
+    let title: String
+    let status: String
+    let state: ToolkitState?
+    let image: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: image)
+                    .font(.system(size: 17))
+                    .foregroundStyle(selected ? VirlTheme.accent : VirlTheme.soft)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        if let state {
+                            ToolkitDotView(state: state)
+                        }
+                        Text(status)
+                            .font(.system(size: 12))
+                            .foregroundStyle(VirlTheme.soft)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer()
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 19))
+                    .foregroundStyle(selected ? VirlTheme.accent : VirlTheme.soft)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct ToolkitPcsView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var toolkit: ToolkitProvider
+
+    private func state(pc: SettingsVirlPc) -> ToolkitState {
+        pc.key == virl.pcKey ? toolkit.state : toolkit.pcStates[pc.key] ?? .checking
+    }
+
+    private func status(pc: SettingsVirlPc) -> String {
+        switch state(pc: pc) {
+        case .home:
+            String(localized: "On, at home")
+        case .away:
+            String(localized: "On")
+        case .offline:
+            String(localized: "Off")
+        case .none, .checking:
+            String(localized: "Checking")
+        }
+    }
+
+    var body: some View {
+        VirlCardView {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Send my camera to")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(VirlTheme.soft)
+                ToolkitPcRowView(title: String(localized: "Automatic"),
+                                 status: String(localized: "Whichever PC is on. Now \(virl.pcName)"),
+                                 state: nil,
+                                 image: "wand.and.stars",
+                                 selected: !virl.fixedPc)
+                {
+                    model.chooseAutomaticPc()
+                }
+                ForEach(virl.allPcs()) { pc in
+                    ToolkitPcRowView(title: pc.name,
+                                     status: status(pc: pc),
+                                     state: state(pc: pc),
+                                     image: "desktopcomputer",
+                                     selected: virl.fixedPc && pc.key == virl.pcKey)
+                    {
+                        model.choosePc(key: pc.key)
+                    }
+                }
+            }
+        }
+        .disabled(model.isLive)
+        .opacity(model.isLive ? 0.5 : 1)
+        .task {
+            while !Task.isCancelled {
+                await model.updatePcStates()
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+            }
+        }
+    }
+}
+
 struct ToolkitView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
@@ -314,7 +416,9 @@ struct ToolkitView: View {
             }
             VirlTileButton(title: String(localized: "Disconnect"),
                            image: "xmark.circle",
-                           status: String(localized: "Forget this PC"),
+                           status: virl.otherPcs.isEmpty
+                               ? String(localized: "Forget this PC")
+                               : String(localized: "Forget your PCs"),
                            height: 74)
             {
                 presentingForget = true
@@ -340,6 +444,9 @@ struct ToolkitView: View {
             }
             if virl.isPaired() {
                 ToolkitHeaderView(virl: virl, toolkit: toolkit)
+                if !virl.otherPcs.isEmpty {
+                    ToolkitPcsView(model: model, virl: virl, toolkit: toolkit)
+                }
                 tiles()
             } else {
                 ToolkitConnectView(model: model, toolkit: toolkit)

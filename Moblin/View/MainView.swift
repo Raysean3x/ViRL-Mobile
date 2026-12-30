@@ -566,6 +566,7 @@ struct MainView: View {
                 VirlFollowOverlayView(model: model,
                                       state: model.virlState,
                                       follow: model.virlFollow,
+                                      virl: model.database.virl,
                                       size: layout.size)
                 VirlPausedView(model: model, state: model.virlState)
                 VirlPrivacyView(model: model, state: model.virlState)

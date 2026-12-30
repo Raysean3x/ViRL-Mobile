@@ -3,6 +3,8 @@ import SwiftUI
 
 private let followViewInterval = 0.25
 private let defaultFieldOfView = 70.0
+private let sizeZoomRate: Float = 0.6
+private let largestSizeZoom = 4.0
 
 @MainActor
 class VirlFollowState: ObservableObject {
@@ -12,6 +14,11 @@ class VirlFollowState: ObservableObject {
     @Published var batteryPercent: Int?
     @Published var cameraSupported = true
     @Published var learning = false
+    @Published var searching = false
+    @Published var paused = false
+    var size = FollowSize()
+    var sizeZoomX: Float?
+    var sizeCameraId: String?
     let viewTimer = MainTimer()
     var hintShown = false
 }
@@ -27,6 +34,9 @@ extension Model {
         }
         virlFollow.on = on
         setQuickButton(type: .followMe, isOn: on)
+        virlFollow.paused = false
+        virlFollow.searching = false
+        virlFollow.size.reset()
         if on {
             virlFollow.hintShown = false
             subjectFollower.delegate = self
@@ -44,12 +54,85 @@ extension Model {
                 subjectFollower.disconnect()
             }
         }
+        updateHandSigns()
     }
 
     func selectFollowSubject(x: Double, y: Double) {
         let x = isFrontCameraMirroredOnScreenOnly() ? 1 - x : x
+        virlFollow.size.reset()
+        if virlFollow.paused {
+            setFollowPaused(on: false)
+        }
         subjectFollower.select(point: CGPoint(x: x, y: y))
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    func updateHandSigns() {
+        let on = database.virl.handSigns && (virlFollow.on || isLive || isRecording)
+        if on {
+            subjectFollower.delegate = self
+        }
+        subjectFollower.setSigns(on: on)
+    }
+
+    private func setFollowPaused(on: Bool) {
+        virlFollow.paused = on
+        virlFollow.size.reset()
+        subjectFollower.setPaused(on: on)
+    }
+
+    private func handleHandSign(sign: HandSign) {
+        switch sign {
+        case .palm:
+            guard virlFollow.on else {
+                return
+            }
+            setFollowPaused(on: !virlFollow.paused)
+            makeToast(title: virlFollow.paused
+                ? String(localized: "Follow Me is paused")
+                : String(localized: "Following you again"))
+        case .peace:
+            createStreamMarker()
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private func keepSubjectSize(box: CGRect) {
+        guard database.virl.followKeepSize, !virlFollow.paused, zoom.hasZoom,
+              let device = cameraDevice
+        else {
+            return
+        }
+        if virlFollow.sizeZoomX != zoom.level.x || virlFollow.sizeCameraId != device.uniqueID {
+            virlFollow.size.reset()
+            virlFollow.sizeZoomX = zoom.level.x
+            virlFollow.sizeCameraId = device.uniqueID
+        }
+        let minimum = Double(cameraZoomXMinimum)
+        let maximum = max(min(Double(cameraZoomXMaximum), largestSizeZoom), minimum)
+        guard let x = virlFollow.size.update(
+            time: ProcessInfo.processInfo.systemUptime,
+            height: box.height,
+            zoom: device.videoZoomFactor * Double(cameraZoomLevelToXScale),
+            limits: minimum ... maximum
+        ) else {
+            return
+        }
+        setSizeZoom(x: Float(x))
+    }
+
+    private func setSizeZoom(x: Float) {
+        setZoomX(x: x, rate: sizeZoomRate)
+        virlFollow.sizeZoomX = zoom.level.x
+    }
+
+    private func widenForSearch() {
+        guard database.virl.followKeepSize, let startZoom = virlFollow.size.startZoom,
+              zoom.level.x > Float(startZoom)
+        else {
+            return
+        }
+        setSizeZoom(x: Float(startZoom))
     }
 
     func updateFollowSettings() {
@@ -108,7 +191,8 @@ extension Model {
 
     private func followSettings() -> SubjectFollowerSettings {
         SubjectFollowerSettings(speed: database.virl.followSpeed,
-                                steerings: database.virl.followSteerings)
+                                steerings: database.virl.followSteerings,
+                                findAgain: database.virl.followFindAgain)
     }
 
     private func updateFollowView() {
@@ -155,6 +239,9 @@ extension Model: SubjectFollowerDelegate {
     nonisolated func subjectFollowerSubject(box: CGRect?) {
         DispatchQueue.main.async {
             self.virlFollow.subject = self.virlFollow.on ? box : nil
+            if self.virlFollow.on, let box {
+                self.keepSubjectSize(box: box)
+            }
         }
     }
 
@@ -207,6 +294,21 @@ extension Model: SubjectFollowerDelegate {
     nonisolated func subjectFollowerLearning(on: Bool) {
         DispatchQueue.main.async {
             self.virlFollow.learning = on
+        }
+    }
+
+    nonisolated func subjectFollowerSearching(on: Bool) {
+        DispatchQueue.main.async {
+            self.virlFollow.searching = on
+            if on {
+                self.widenForSearch()
+            }
+        }
+    }
+
+    nonisolated func subjectFollowerSign(sign: HandSign) {
+        DispatchQueue.main.async {
+            self.handleHandSign(sign: sign)
         }
     }
 }

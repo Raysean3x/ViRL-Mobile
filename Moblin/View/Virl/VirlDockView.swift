@@ -1,6 +1,6 @@
 import SwiftUI
 
-private struct ToolkitDotView: View {
+struct ToolkitDotView: View {
     let state: ToolkitState
 
     private func color() -> Color {
