@@ -407,20 +407,25 @@ struct StreamOverlayChatView: View {
                             }
                         }
                         .overlay {
-                            if alertsHeight > 40 {
+                            if isInteractive(), alertsHeight > 40 {
                                 ChatLabelView(chat: chatActivityFeed,
                                               message: String(localized: "Activity feed"),
                                               alignment: .bottom)
                             }
                         }
                         .frame(height: alertsHeight)
-                    SeparatorView(chatSettings: chatSettings,
-                                  activityFeed: chatActivityFeed,
-                                  width: width,
-                                  height: splitHeight,
-                                  activityFeedHeight: alertsHeight,
-                                  draggedActivityFeedHeight: $draggedAlertsHeight)
-                        .zIndex(1)
+                    if isInteractive() {
+                        SeparatorView(chatSettings: chatSettings,
+                                      activityFeed: chatActivityFeed,
+                                      width: width,
+                                      height: splitHeight,
+                                      activityFeedHeight: alertsHeight,
+                                      draggedActivityFeedHeight: $draggedAlertsHeight)
+                            .zIndex(1)
+                    } else {
+                        Spacer(minLength: 0)
+                            .frame(height: separatorHeight)
+                    }
                     MessagesView(model: model,
                                  chatSettings: chatSettings,
                                  chat: chat,
@@ -432,7 +437,7 @@ struct StreamOverlayChatView: View {
                             ChatPausedView(chat: chat, alerts: false)
                         }
                         .overlay {
-                            if splitHeight - alertsHeight > 40 {
+                            if isInteractive(), splitHeight - alertsHeight > 40 {
                                 ChatLabelView(chat: chat,
                                               message: String(localized: "Chat"),
                                               alignment: .top)

@@ -10,24 +10,23 @@ private struct CameraSettingButtonView: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(title)
-                .font(.subheadline)
+                .font(.system(size: 9, weight: .medium))
+                .foregroundStyle(.white.opacity(0.7))
             HStack(spacing: 0) {
                 Text(value)
                 if locked {
                     Image(systemName: "lock")
                 }
             }
-            .font(.footnote)
-            .padding(.trailing, 7)
+            .font(.system(size: 11, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 4)
         }
         .frame(maxWidth: cameraButtonWidth, maxHeight: height)
-        .background(pickerBackgroundColor)
+        .background(on ? VirlTheme.accentStrong : .black.opacity(0.35))
         .foregroundStyle(.white)
-        .cornerRadius(7)
-        .overlay(
-            RoundedRectangle(cornerRadius: 7)
-                .stroke(on ? .white : pickerBorderColor)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -285,13 +284,13 @@ private struct ButtonsView: View {
         if database.bigButtons {
             segmentHeightBig
         } else {
-            segmentHeight
+            32
         }
     }
 
     var body: some View {
         let height = height()
-        HStack {
+        HStack(spacing: 4) {
             Button {
                 show.toggle(buttonType: .bias)
             } label: {

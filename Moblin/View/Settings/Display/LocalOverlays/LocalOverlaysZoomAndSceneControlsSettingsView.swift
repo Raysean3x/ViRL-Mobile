@@ -7,16 +7,11 @@ struct LocalOverlaysZoomAndSceneControlsSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Layout", selection: $database.zoomAndSceneButtonsLayout) {
-                    ForEach(SettingsZoomAndSceneButtonsLayout.allCases, id: \.self) {
-                        Text($0.toString())
-                    }
-                }
                 Toggle("Big buttons", isOn: $database.bigButtons)
             } header: {
                 Text("General")
             } footer: {
-                Text("The layout is only used in landscape.")
+                Text("Tap the zoom or scene on the video to see the other choices.")
             }
             Section {
                 Toggle("Buttons", isOn: $show.zoomPresets)

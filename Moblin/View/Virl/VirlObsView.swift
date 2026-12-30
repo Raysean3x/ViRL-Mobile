@@ -20,16 +20,14 @@ private struct ObsControlsView: View {
                                   playing: playing,
                                   seconds: 1)
                 .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
+                .overlay(alignment: .bottomTrailing) {
                     if !playing {
-                        ZStack {
-                            Color.black.opacity(0.35)
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 22))
-                                .foregroundStyle(.white)
-                                .frame(width: 56, height: 56)
-                                .background(Circle().fill(.black.opacity(0.55)))
-                        }
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(.black.opacity(0.45)))
+                            .padding(8)
                     }
                 }
                 .frame(maxWidth: 420)

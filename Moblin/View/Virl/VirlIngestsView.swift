@@ -113,10 +113,10 @@ private struct IngestTileView: View {
             playingId = isPlaying() ? nil : device.id
         } label: {
             Image(systemName: isPlaying() ? "pause.fill" : "play.fill")
-                .font(.system(size: 11))
+                .font(.system(size: 9))
                 .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(.black.opacity(0.55)))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(.black.opacity(0.4)))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
