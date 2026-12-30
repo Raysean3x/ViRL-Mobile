@@ -3186,7 +3186,7 @@ final class Model: NSObject, ObservableObject {
         remoteControlStateChanged(state: .init(muted: audio.muted))
     }
 
-    private func makeFlameRedToast() {
+    func makeFlameRedToast() {
         makeToast(title: flameRedMessage, subTitle: flameRedSubMessage, vibrate: true)
     }
 
