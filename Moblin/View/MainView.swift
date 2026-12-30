@@ -56,7 +56,7 @@ private struct PanelButtonsInPanelView: View {
     }
 
     var body: some View {
-        if !panelState.searching {
+        if !panelState.searching, ![.chat, .toolkit, .settings].contains(model.showingPanel) {
             CloseButtonTopRightView(onClose: close)
                 .padding(-8)
         }
@@ -71,87 +71,97 @@ private struct MenuView: View {
         case .settings:
             NavigationStack {
                 SettingsView(database: model.database)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .bitrate:
             NavigationStack {
                 QuickButtonBitrateView(model: model, database: model.database, stream: model.stream)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .mic:
             NavigationStack {
-                QuickButtonMicView(model: model, mics: model.database.mics, modelMic: model.mic)
-                    .navigationBarTitleDisplayMode(.inline)
+                VirlMicPanelView(model: model, mics: model.database.mics, modelMic: model.mic)
+                    .virlPanel()
             }
         case .streamSwitcher:
             NavigationStack {
                 QuickButtonStreamSwitcherView(database: model.database)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .luts:
             NavigationStack {
                 QuickButtonLutsView(model: model, color: model.database.color)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .obs:
             NavigationStack {
-                QuickButtonObsView(stream: model.stream, obsQuickButton: model.obsQuickButton)
-                    .navigationBarTitleDisplayMode(.inline)
+                if model.database.virl.isPaired() {
+                    VirlObsView(model: model, virl: model.database.virl, toolkit: model.toolkit)
+                        .virlPanel()
+                } else {
+                    QuickButtonObsView(stream: model.stream, obsQuickButton: model.obsQuickButton)
+                        .virlPanel()
+                }
             }
         case .sceneWidgets:
             NavigationStack {
                 QuickButtonSceneWidgetsView(sceneSelector: model.sceneSelector)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .widgetControls:
             NavigationStack {
                 QuickButtonWidgetControlsView(sceneSelector: model.sceneSelector)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .toolkit:
             NavigationStack {
                 ToolkitView(model: model, virl: model.database.virl, toolkit: model.toolkit)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .virlCamera:
             NavigationStack {
                 VirlCameraPanelView(model: model,
                                     videoSources: model.videoSources,
                                     status: model.statusTopLeft)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
+            }
+        case .virlIngests:
+            NavigationStack {
+                VirlIngestsView(model: model, virl: model.database.virl, toolkit: model.toolkit)
+                    .virlPanel()
             }
         case .virlButtons:
             NavigationStack {
                 VirlButtonsEditView(model: model, virl: model.database.virl)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .chat:
             NavigationStack {
                 QuickButtonChatView(model: model,
                                     orientation: model.orientation,
                                     quickButtonChat: model.quickButtonChatState)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .djiDevices:
             NavigationStack {
                 QuickButtonDjiDevicesView(model: model, djiDevices: model.database.djiDevices)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .sceneSettings:
             NavigationStack {
                 SceneSettingsView(database: model.database, scene: model.sceneSettingsPanelScene)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
             .id(model.sceneSettingsPanelSceneId)
         case .goPro:
             NavigationStack {
                 QuickButtonGoProView(goProState: model.goPro, goPro: model.database.goPro)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .connectionPriorities:
             NavigationStack {
                 StreamSrtConnectionPriorityView(stream: model.stream)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .autoSceneSwitcher:
             NavigationStack {
@@ -159,7 +169,7 @@ private struct MenuView: View {
                     autoSceneSwitcher: model.autoSceneSwitcher,
                     autoSceneSwitchers: model.database.autoSceneSwitchers
                 )
-                .navigationBarTitleDisplayMode(.inline)
+                .virlPanel()
             }
         case .quickButtonSettings:
             NavigationStack {
@@ -169,34 +179,34 @@ private struct MenuView: View {
                                                    quickButtonsSettings: model.database.quickButtonsGeneral,
                                                    button: button,
                                                    showAll: true)
-                        .navigationBarTitleDisplayMode(.inline)
+                        .virlPanel()
                         .id(button.id)
                 }
             }
         case .streamingButtonSettings:
             NavigationStack {
                 StreamButtonsSettingsView(database: model.database)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .live:
             NavigationStack {
                 QuickButtonLiveView(model: model, database: model.database, stream: model.stream)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .macros:
             NavigationStack {
                 QuickButtonMacrosView(model: model, macros: model.database.macros)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .soundBoard:
             NavigationStack {
                 QuickButtonSoundBoardView(model: model, gallery: model.database.alertsMediaGallery)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .reactions:
             NavigationStack {
                 QuickButtonReactionsView(model: model)
-                    .navigationBarTitleDisplayMode(.inline)
+                    .virlPanel()
             }
         case .none:
             EmptyView()
@@ -466,7 +476,7 @@ private struct VideoBorderView: View {
     var body: some View {
         let isLive = streamUptime.uptime != noValue
         RoundedRectangle(cornerRadius: VirlTheme.corner)
-            .strokeBorder(isLive ? Color.red : VirlTheme.line, lineWidth: isLive ? 2 : 1)
+            .strokeBorder(isLive ? VirlTheme.live : VirlTheme.line, lineWidth: isLive ? 2 : 1)
             .allowsHitTesting(false)
     }
 }
@@ -476,7 +486,7 @@ struct MainView: View {
     @ObservedObject var webBrowserController: WebBrowserController
     let streamView: StreamView
     @ObservedObject var createStreamWizard: CreateStreamWizard
-    @ObservedObject var toast: Toast
+    let toast: Toast
     @ObservedObject var orientation: Orientation
     @ObservedObject var quickButtons: SettingsQuickButtons
     @ObservedObject var toolkit: ToolkitProvider
@@ -619,6 +629,9 @@ struct MainView: View {
         streamArea()
             .aspectRatio(model.stream.dimensions().aspectRatio(), contentMode: .fit)
             .background(.black)
+            .overlay(alignment: .topLeading) {
+                VirlToastView(toast: toast)
+            }
             .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
             .overlay {
                 VideoBorderView(streamUptime: model.streamUptime)
@@ -653,7 +666,7 @@ struct MainView: View {
                 HStack(spacing: 8) {
                     VirlSourceBarView(model: model)
                     StreamButton(show: model.show)
-                        .frame(width: 130)
+                        .frame(width: 190)
                 }
             }
             VStack(spacing: 6) {
@@ -769,11 +782,6 @@ struct MainView: View {
                     model.pendingStreamImportCollisionAction?(true)
                     model.pendingStreamImportCollisionAction = nil
                 }
-            }
-            .toast(isPresenting: $toast.showingToast, duration: 5) {
-                toast.toast
-            } onTap: {
-                model.toast.onTapped?()
             }
             .persistentSystemOverlays(.hidden)
             #if targetEnvironment(macCatalyst)

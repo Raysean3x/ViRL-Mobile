@@ -5,7 +5,7 @@ import VideoToolbox
 
 private let lowPowerBitrate: UInt32 = 2_000_000
 
-let fffffMessage = String(localized: "😢 FFFFF 😢")
+let fffffMessage = String(localized: "Connection lost")
 let lowBatteryMessage = String(localized: "Low battery")
 
 @MainActor
@@ -64,7 +64,7 @@ enum StreamState {
 }
 
 func failedToConnectMessage(_ name: String) -> String {
-    String(localized: "😢 Failed to connect to \(name) 😢")
+    String(localized: "Can't connect to \(name)")
 }
 
 extension Model {
@@ -547,11 +547,13 @@ extension Model {
     }
 
     private func makeYouAreLiveToast() {
-        makeToast(title: String(localized: "🎉 You are LIVE at \(stream.name) 🎉"))
+        makeToast(title: isSendingToObs() ? String(localized: "Camera is on")
+            : String(localized: "You're live"))
     }
 
     func makeStreamEndedToast(subTitle: String? = nil, onTapped: (() -> Void)? = nil) {
-        makeToast(title: String(localized: "🤟 Stream ended 🤟"), subTitle: subTitle, onTapped: onTapped)
+        makeToast(title: isSendingToObs() ? String(localized: "Camera stopped")
+            : String(localized: "Stream ended"), subTitle: subTitle, onTapped: onTapped)
     }
 
     func makeNotLoggedInToToast(platform: Platform) {
@@ -570,7 +572,6 @@ extension Model {
     private func makeFffffToast(subTitle: String) {
         makeErrorToast(
             title: fffffMessage,
-            font: .system(size: 64).bold(),
             subTitle: subTitle,
             vibrate: true
         )
@@ -968,13 +969,13 @@ extension Model: MediaDelegate {
 
     nonisolated func mediaOnRtmpDestinationConnected(_ destination: String) {
         DispatchQueue.main.async {
-            self.makeToast(title: String(localized: "🎉 You are LIVE at multi stream \(destination) 🎉"))
+            self.makeToast(title: String(localized: "Live at \(destination)"))
         }
     }
 
     nonisolated func mediaOnRtmpDestinationDisconnected(_ destination: String) {
         DispatchQueue.main.async {
-            self.makeErrorToast(title: String(localized: "😢 Multi stream \(destination) failed 😢"),
+            self.makeErrorToast(title: String(localized: "\(destination) failed"),
                                 subTitle: String(localized: "Attempting again in 5 seconds."))
         }
     }

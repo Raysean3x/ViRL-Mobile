@@ -34,9 +34,87 @@ enum SettingsVirlButtonSize: String, Codable, CaseIterable {
     }
 }
 
-private let virlLayoutVersion = 3
+enum SettingsVirlSpeechOutput: String, Codable, CaseIterable {
+    case automatic
+    case headphones
+    case speaker
+
+    init(from decoder: any Decoder) throws {
+        self = try SettingsVirlSpeechOutput(
+            rawValue: decoder.singleValueContainer().decode(String.self)
+        ) ?? .headphones
+    }
+
+    func toString() -> String {
+        switch self {
+        case .automatic:
+            String(localized: "Automatic")
+        case .headphones:
+            String(localized: "AirPods or headphones")
+        case .speaker:
+            String(localized: "iPhone speaker")
+        }
+    }
+}
+
+enum SettingsVirlActivity: String, Codable, CaseIterable {
+    case follow
+    case subscription
+    case gift
+    case bits
+    case raid
+    case reward
+    case other
+
+    init(from decoder: any Decoder) throws {
+        self = try SettingsVirlActivity(rawValue: decoder.singleValueContainer().decode(String.self)) ??
+            .other
+    }
+
+    func toString() -> String {
+        switch self {
+        case .follow:
+            String(localized: "Follows")
+        case .subscription:
+            String(localized: "Subscriptions")
+        case .gift:
+            String(localized: "Gifted subscriptions")
+        case .bits:
+            String(localized: "Bits")
+        case .raid:
+            String(localized: "Raids")
+        case .reward:
+            String(localized: "Channel point rewards")
+        case .other:
+            String(localized: "Watch streaks and hype trains")
+        }
+    }
+
+    func image() -> String {
+        switch self {
+        case .follow:
+            "heart.fill"
+        case .subscription:
+            "star.fill"
+        case .gift:
+            "gift.fill"
+        case .bits:
+            "diamond.fill"
+        case .raid:
+            "person.3.fill"
+        case .reward:
+            "medal.fill"
+        case .other:
+            "flame.fill"
+        }
+    }
+}
+
+private let virlLayoutVersion = 4
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
+    .ingests,
+    .obs,
     .hideAll,
     .record,
     .snapshot,
@@ -60,6 +138,11 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var smartQuality: Bool = true
     @Published var powerSavingAuto: Bool = false
     @Published var miniWindow: Bool = true
+    @Published var videoStatus: Bool = false
+    @Published var mutedActivities: [SettingsVirlActivity] = []
+    @Published var readActivity: Bool = false
+    @Published var readChat: Bool = false
+    @Published var speechOutput: SettingsVirlSpeechOutput = .headphones
     @Published var batteryTime: Bool = false
     @Published var signalMapWarnings: Bool = true
     @Published var signalMap: Bool = false
@@ -89,6 +172,11 @@ class SettingsVirl: Codable, ObservableObject {
         case smartQuality
         case powerSavingAuto
         case miniWindow
+        case videoStatus
+        case mutedActivities
+        case readActivity
+        case readChat
+        case speechOutput
         case batteryTime
         case signalMapWarnings
         case signalMap
@@ -120,6 +208,11 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.smartQuality, smartQuality)
         try container.encode(.powerSavingAuto, powerSavingAuto)
         try container.encode(.miniWindow, miniWindow)
+        try container.encode(.videoStatus, videoStatus)
+        try container.encode(.mutedActivities, mutedActivities)
+        try container.encode(.readActivity, readActivity)
+        try container.encode(.readChat, readChat)
+        try container.encode(.speechOutput, speechOutput)
         try container.encode(.batteryTime, batteryTime)
         try container.encode(.signalMapWarnings, signalMapWarnings)
         try container.encode(.signalMap, signalMap)
@@ -154,6 +247,11 @@ class SettingsVirl: Codable, ObservableObject {
         smartQuality = container.decode(.smartQuality, Bool.self, true)
         powerSavingAuto = container.decode(.powerSavingAuto, Bool.self, false)
         miniWindow = container.decode(.miniWindow, Bool.self, true)
+        videoStatus = container.decode(.videoStatus, Bool.self, false)
+        mutedActivities = container.decode(.mutedActivities, [SettingsVirlActivity].self, [])
+        readActivity = container.decode(.readActivity, Bool.self, false)
+        readChat = container.decode(.readChat, Bool.self, false)
+        speechOutput = container.decode(.speechOutput, SettingsVirlSpeechOutput.self, .headphones)
         batteryTime = container.decode(.batteryTime, Bool.self, false)
         signalMapWarnings = container.decode(.signalMapWarnings, Bool.self, true)
         signalMap = container.decode(.signalMap, Bool.self, false)

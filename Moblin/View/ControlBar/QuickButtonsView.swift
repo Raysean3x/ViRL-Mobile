@@ -388,6 +388,10 @@ struct QuickButtonsInnerView: View {
         model.togglePhotoShoot()
     }
 
+    private func ingestsAction() {
+        model.toggleShowingPanel(type: .ingests, panel: .virlIngests)
+    }
+
     private func hideAllAction() {
         model.setHideAll(on: !model.virlState.hidden)
     }
@@ -907,6 +911,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             moblinInMouthAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .ingests:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            ingestsAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .hideAll:

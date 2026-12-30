@@ -149,6 +149,21 @@ private struct FrontTorchView: View {
     }
 }
 
+private struct VideoStatusView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+
+    var body: some View {
+        if virl.videoStatus {
+            HStack {
+                Spacer()
+                RightOverlayTopView(model: model, database: model.database)
+                    .padding(.trailing)
+            }
+        }
+    }
+}
+
 struct StreamOverlayView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var streamOverlay: StreamOverlay
@@ -196,11 +211,7 @@ struct StreamOverlayView: View {
                         .padding(.leading, leadingPadding())
                     Spacer()
                 }
-                HStack {
-                    Spacer()
-                    RightOverlayTopView(model: model, database: model.database)
-                        .padding(.trailing)
-                }
+                VideoStatusView(model: model, virl: model.database.virl)
                 HStack {
                     StreamOverlayDebugView(debugOverlay: model.debugOverlay)
                         .padding(.leading, leadingPadding())

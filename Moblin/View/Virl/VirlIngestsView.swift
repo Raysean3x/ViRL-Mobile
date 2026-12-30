@@ -1,0 +1,182 @@
+import SwiftUI
+
+struct VirlRemotePictureView: View {
+    let model: Model
+    let path: String
+    let image: String
+    var active = true
+    var seconds: UInt64 = 3
+    @State private var picture: UIImage?
+
+    var body: some View {
+        ZStack {
+            VirlTheme.tile
+            if active, let picture {
+                Image(uiImage: picture)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                Image(systemName: image)
+                    .font(.system(size: 20))
+                    .foregroundStyle(VirlTheme.soft)
+            }
+        }
+        .task(id: active) {
+            while active, !Task.isCancelled {
+                if let picture = await model.toolkitPicture(path: path) {
+                    self.picture = picture
+                }
+                try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
+            }
+        }
+    }
+}
+
+private struct IngestTileView: View {
+    let model: Model
+    let device: ToolkitDevice
+    let isThisPhone: Bool
+    let selecting: Bool
+
+    private func thumbnailPath() -> String {
+        let id = device.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        return "/people/thumb?id=\(id)"
+    }
+
+    private func image() -> String {
+        if device.guest == true {
+            "person.fill"
+        } else if device.kind == "pc" {
+            "desktopcomputer"
+        } else {
+            "iphone"
+        }
+    }
+
+    private func status() -> String {
+        if selecting {
+            String(localized: "Switching…")
+        } else if device.active, device.live {
+            String(localized: "On your stream")
+        } else if device.active {
+            String(localized: "Selected, not connected")
+        } else if device.live, let mbps = device.mbps {
+            String(localized: "Ready, \(String(format: "%.1f", mbps)) Mbps")
+        } else if device.live {
+            String(localized: "Ready")
+        } else {
+            String(localized: "Not connected")
+        }
+    }
+
+    private func border() -> Color {
+        if device.active {
+            device.live ? VirlTheme.good : .yellow
+        } else {
+            .clear
+        }
+    }
+
+    var body: some View {
+        Button {
+            model.selectToolkitDevice(device: device)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                VirlRemotePictureView(model: model,
+                                      path: thumbnailPath(),
+                                      image: image(),
+                                      active: device.live)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(device.live ? VirlTheme.good : VirlTheme.bad)
+                        .frame(width: 8, height: 8)
+                    Text(isThisPhone ? String(localized: "\(device.name) (this phone)") : device.name)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                }
+                Text(status())
+                    .font(.system(size: 11))
+                    .foregroundStyle(VirlTheme.soft)
+                    .lineLimit(1)
+            }
+            .padding(8)
+            .background(VirlTheme.tile.opacity(0.55))
+            .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+            .overlay {
+                RoundedRectangle(cornerRadius: VirlTheme.corner)
+                    .strokeBorder(border(), lineWidth: 2)
+            }
+            .opacity(device.live || device.active ? 1 : 0.6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(device.name), \(status())")
+    }
+}
+
+struct VirlNotConnectedView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+
+    var body: some View {
+        VirlCardView {
+            Text(virl.isPaired()
+                ? "Can't reach your PC. Is ViRL Toolkit open?"
+                : "Connect this phone to ViRL Toolkit first.")
+                .font(.system(size: 13))
+                .foregroundStyle(VirlTheme.soft)
+        }
+        if !virl.isPaired() {
+            VirlTileButton(title: String(localized: "Connect"), image: "qrcode.viewfinder", isOn: true) {
+                model.selectVirlTab(tab: .toolkit)
+            }
+        }
+    }
+}
+
+struct VirlIngestsView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var toolkit: ToolkitProvider
+
+    var body: some View {
+        VirlPanelView(title: "Ingests") {
+            if !virl.isPaired() || (!toolkit.reachable && toolkit.devices.isEmpty) {
+                VirlNotConnectedView(model: model, virl: virl)
+            } else {
+                Text("Tap a device to put it on your stream.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(VirlTheme.soft)
+                VirlTileGrid(columns: 2) {
+                    ForEach(toolkit.devices) { device in
+                        IngestTileView(model: model,
+                                       device: device,
+                                       isThisPhone: device.name == virl.deviceName,
+                                       selecting: toolkit.selecting == device.id)
+                    }
+                }
+                .opacity(toolkit.reachable ? 1 : 0.5)
+                NavigationLink {
+                    VirlPeopleView(model: model, toolkit: toolkit)
+                        .virlPanel()
+                } label: {
+                    VirlTileLabel(title: String(localized: "Invite someone"), image: "person.badge.plus")
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .task(id: virl.pcName) {
+            guard virl.isPaired() else {
+                return
+            }
+            model.refreshToolkit(force: true)
+            while !Task.isCancelled {
+                await model.updateToolkitDevices()
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
+        }
+    }
+}

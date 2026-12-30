@@ -476,117 +476,168 @@ struct PredefinedMessagesView: View {
     }
 }
 
-private struct MenuItemView: View {
-    let image: String
-    let text: LocalizedStringKey
-    let action: () -> Void
+private struct ControlMenuButtonView: View {
+    let model: Model
+    @ObservedObject var quickButtonChat: QuickButtonChat
 
     var body: some View {
+        Menu {
+            Button {
+                model.presentingModeration = true
+            } label: {
+                Label("Moderation", systemImage: "shield")
+            }
+            Button {
+                model.presentingPredefinedMessages = true
+            } label: {
+                Label("Predefined messages", systemImage: "list.bullet")
+            }
+            Section("Activity") {
+                Toggle("Show new followers", isOn: Binding(get: {
+                    quickButtonChat.showNewFollowerMessage
+                }, set: { on in
+                    quickButtonChat.showNewFollowerMessage = on
+                    model.database.chat.showNewFollowerMessage = on
+                }))
+                Toggle("Show first-time chatters", isOn: Binding(get: {
+                    quickButtonChat.showFirstTimeChatterMessage
+                }, set: { on in
+                    quickButtonChat.showFirstTimeChatterMessage = on
+                    model.database.chat.showFirstTimeChatterMessage = on
+                }))
+            }
+        } label: {
+            ChatBarIconView(image: "ellipsis")
+        }
+        .accessibilityLabel("More")
+    }
+}
+
+private struct ChatBarIconView: View {
+    let image: String
+    var isOn = false
+
+    var body: some View {
+        Image(systemName: image)
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(.white)
+            .frame(width: 40, height: 36)
+            .background(isOn ? VirlTheme.accentStrong : VirlTheme.tile)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+    }
+}
+
+private struct ChatTopBarView: View {
+    let model: Model
+    @ObservedObject var quickButtonChat: QuickButtonChat
+    @ObservedObject var virl: SettingsVirl
+
+    private func segment(title: LocalizedStringKey, isSelected: Bool,
+                         action: @escaping () -> Void) -> some View
+    {
         Button {
             action()
         } label: {
-            HStack {
-                IconAndTextLocalizedView(image: image, text: text)
-                Spacer()
-            }
-            .padding(11)
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isSelected ? .white : VirlTheme.soft)
+                .frame(maxWidth: .infinity, minHeight: 30)
+                .background(isSelected ? VirlTheme.accentStrong : .clear)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
-}
-
-private struct ControlMenuButtonView: View {
-    let model: Model
-    @State var presentingMenu: Bool = false
 
     var body: some View {
-        Button {
-            presentingMenu = true
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.title)
-                .rotationEffect(.degrees(90))
-                .padding(.trailing, 13)
-        }
-        .popover(isPresented: $presentingMenu) {
-            VStack(alignment: .leading, spacing: 0) {
-                MenuItemView(image: "shield", text: "Moderation") {
-                    presentingMenu = false
-                    model.presentingModeration = true
+        HStack(spacing: 8) {
+            HStack(spacing: 0) {
+                segment(title: "Chat", isSelected: quickButtonChat.showAllChatMessages) {
+                    quickButtonChat.showAllChatMessages = true
                 }
-                MenuItemView(image: "list.bullet", text: "Predefined messages") {
-                    presentingMenu = false
-                    model.presentingPredefinedMessages = true
+                segment(title: "Activity", isSelected: !quickButtonChat.showAllChatMessages) {
+                    quickButtonChat.showAllChatMessages = false
                 }
             }
-            .padding(5)
-            .presentationCompactAdaptation(.none)
+            .padding(3)
+            .background(VirlTheme.tile)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            NavigationLink {
+                VirlVoiceView(model: model, virl: virl, chat: model.database.chat)
+                    .virlPanel()
+            } label: {
+                ChatBarIconView(image: "headphones", isOn: virl.readChat || virl.readActivity)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Read aloud")
+            NavigationLink {
+                VirlTwitchView(model: model, state: model.virlState)
+                    .virlPanel()
+            } label: {
+                ChatBarIconView(image: "person.crop.circle")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Twitch account")
+            ControlMenuButtonView(model: model, quickButtonChat: quickButtonChat)
         }
+        .padding(.horizontal, 8)
     }
 }
 
-private struct ControlAlertsButtonView: View {
-    @ObservedObject var quickButtonChat: QuickButtonChat
-
-    var body: some View {
-        Button {
-            quickButtonChat.showAllChatMessages.toggle()
-        } label: {
-            Image(systemName: quickButtonChat.showAllChatMessages ? "megaphone" : "megaphone.fill")
-                .font(.title)
-                .padding(5)
-        }
-    }
-}
-
-private struct ControlView: View {
+private struct ChatMessageFieldView: View {
     let model: Model
+    @ObservedObject var state: VirlState
     @Binding var message: String
 
-    var body: some View {
-        TextField(text: $message) {
-            Text("Send message")
-                .foregroundStyle(.gray)
-        }
-        .submitLabel(.send)
-        .onSubmit {
-            if !message.isEmpty {
-                model.sendChatMessageShowToast(message: message)
-            }
-            message = ""
-        }
-        .padding(5)
-        .foregroundStyle(.white)
-        ControlAlertsButtonView(quickButtonChat: model.quickButtonChatState)
-        ControlMenuButtonView(model: model)
+    private func canSend() -> Bool {
+        state.twitchLoggedIn || model.stream.kickLoggedIn
     }
-}
 
-private struct AlertsControlView: View {
-    let model: Model
-    @ObservedObject var quickButtonChat: QuickButtonChat
-    @State var message: String = ""
+    private func send() {
+        let text = message.trim()
+        guard !text.isEmpty else {
+            return
+        }
+        model.sendChatMessageShowToast(message: text)
+        message = ""
+    }
 
     var body: some View {
-        Button {
-            quickButtonChat.showFirstTimeChatterMessage.toggle()
-            model.database.chat.showFirstTimeChatterMessage = quickButtonChat.showFirstTimeChatterMessage
-        } label: {
-            Image(systemName: quickButtonChat
-                .showFirstTimeChatterMessage ? "bubble.left.fill" : "bubble.left")
-                .font(.title)
-                .padding(5)
+        if canSend() {
+            HStack(spacing: 8) {
+                TextField(text: $message) {
+                    Text(state.twitchLoggedIn ? "Message as \(state.twitchName)" : "Send a message")
+                        .foregroundStyle(VirlTheme.soft)
+                }
+                .submitLabel(.send)
+                .onSubmit {
+                    send()
+                }
+                .font(.system(size: 15))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .frame(height: 40)
+                .background(VirlTheme.tile)
+                .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+                Button {
+                    send()
+                } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(message.trim().isEmpty ? VirlTheme.tile : VirlTheme.accentStrong)
+                        .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+                }
+                .buttonStyle(.plain)
+                .disabled(message.trim().isEmpty)
+                .accessibilityLabel("Send")
+            }
+            .padding(.horizontal, 8)
+        } else {
+            VirlTwitchBannerView(model: model, state: state)
         }
-        Button {
-            quickButtonChat.showNewFollowerMessage.toggle()
-            model.database.chat.showNewFollowerMessage = quickButtonChat.showNewFollowerMessage
-        } label: {
-            Image(systemName: quickButtonChat.showNewFollowerMessage ? "medal.fill" : "medal")
-                .font(.title)
-                .padding(5)
-        }
-        Spacer()
-        ControlAlertsButtonView(quickButtonChat: quickButtonChat)
-        ControlMenuButtonView(model: model)
     }
 }
 
@@ -600,7 +651,8 @@ struct QuickButtonChatView: View {
 
     var body: some View {
         ZStack {
-            VStack {
+            VStack(spacing: 8) {
+                ChatTopBarView(model: model, quickButtonChat: quickButtonChat, virl: model.database.virl)
                 if quickButtonChat.showAllChatMessages {
                     ChatView(model: model,
                              chat: model.quickButtonChat,
@@ -615,25 +667,16 @@ struct QuickButtonChatView: View {
                         linkUrl: $linkUrl
                     )
                 }
-                HStack {
-                    if quickButtonChat.showAllChatMessages {
-                        ControlView(model: model, message: $message)
-                    } else {
-                        AlertsControlView(model: model, quickButtonChat: quickButtonChat)
-                    }
-                }
-                .frame(height: 50)
-                .border(.gray)
-                .padding(.horizontal, 5)
+                ChatMessageFieldView(model: model, state: model.virlState, message: $message)
             }
+            .padding(.vertical, 8)
             ChatActionButtonsView(model: model,
                                   style: makeChatLineStyle(chat: model.database.chat),
                                   selectedPost: $selectedPost,
                                   linkUrl: $linkUrl)
         }
-        .padding(.bottom, orientation.isPortrait ? 5 : 0)
-        .background(.black)
-        .navigationTitle("Chat")
+        .background(VirlTheme.background)
+        .toolbar(.hidden, for: .navigationBar)
         .quickButtonChatLinkConfirmation(url: $linkUrl)
     }
 }

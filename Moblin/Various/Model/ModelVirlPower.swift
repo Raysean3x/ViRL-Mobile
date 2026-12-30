@@ -4,6 +4,7 @@ import SwiftUI
 private let powerSavingBrightness = 0.1
 private let powerSavingBatteryLevel = 0.2
 private let signalChangeSeconds = 5
+private let fullSignalBitrate: Int64 = 4_000_000
 private let weakSignalBitrate: Int64 = 900_000
 private let poorSignalBitrate: Int64 = 400_000
 
@@ -33,6 +34,11 @@ class VirlState: ObservableObject {
     var batteryTime = BatteryTimeEstimator()
     let startTime = ContinuousClock.now
     @Published var signal: VirlSignal = .good
+    @Published var signalQuality = 1.0
+    @Published var connection: StreamState = .disconnected
+    @Published var twitchLoggedIn = false
+    @Published var twitchName = ""
+    var speakerForced = false
     var pendingSignal: VirlSignal = .good
     var pendingSignalCount = 0
     var savedBrightness: CGFloat?
@@ -49,9 +55,8 @@ extension Model {
             stream.backgroundStreaming = true
             stream.backgroundStreamingPiP = true
         }
-        if !database.chat.textToSpeechEnabled {
-            database.chat.textToSpeechBluetoothSpeakerOnly = true
-        }
+        database.virl.readChat = database.chat.textToSpeechEnabled
+        database.chat.textToSpeechBluetoothSpeakerOnly = true
     }
 
     func currentVirlTab() -> VirlTab {
@@ -207,6 +212,11 @@ extension Model {
 
     func updateVirlSignal(speed: Int64) {
         let target = Int64(stream.bitrate)
+        let quality = Double(speed) / Double(max(min(target, fullSignalBitrate), 1))
+        let roundedQuality = (min(max(quality, 0), 1) * 20).rounded() / 20
+        if virlState.signalQuality != roundedQuality {
+            virlState.signalQuality = roundedQuality
+        }
         let signal: VirlSignal = if speed < min(poorSignalBitrate, target / 3) {
             .poor
         } else if speed < min(weakSignalBitrate, target / 2) {

@@ -46,46 +46,6 @@ private struct ChatSettingsGeneralView: View {
     }
 }
 
-private struct ReadAloudView: View {
-    let model: Model
-    @ObservedObject var chat: SettingsChat
-
-    var body: some View {
-        Section {
-            Toggle("Read chat aloud", isOn: Binding(get: {
-                chat.textToSpeechEnabled
-            }, set: { value in
-                chat.textToSpeechEnabled = value
-                chat.objectWillChange.send()
-                if !value {
-                    model.chatTextToSpeech.reset(running: true)
-                }
-            }))
-            if chat.textToSpeechEnabled {
-                Toggle("Only in my earbuds", isOn: $chat.textToSpeechBluetoothSpeakerOnly)
-                    .onChange(of: chat.textToSpeechBluetoothSpeakerOnly) { _ in
-                        model.stopTextToSpeechIfOutputNotAllowed()
-                    }
-                NavigationLink {
-                    ChatTextToSpeechSettingsView(
-                        model: model,
-                        chat: chat,
-                        ttsMonster: chat.ttsMonster,
-                        elevenLabs: chat.elevenLabs
-                    )
-                } label: {
-                    Text("Voice, speed and filters")
-                }
-            }
-        } footer: {
-            Text("""
-            The voice is never sent to your stream. If it plays out loud, your microphone can still hear \
-            it, so earbuds are best.
-            """)
-        }
-    }
-}
-
 struct ChatSettingsView: View {
     let model: Model
     @ObservedObject var database: Database
@@ -100,7 +60,18 @@ struct ChatSettingsView: View {
                         model.reloadChats()
                     }
             }
-            ReadAloudView(model: model, chat: chat)
+            Section {
+                NavigationLink {
+                    VirlVoiceView(model: model, virl: database.virl, chat: chat)
+                } label: {
+                    Label("Read aloud", systemImage: "headphones")
+                }
+                NavigationLink {
+                    VirlTwitchView(model: model, state: model.virlState)
+                } label: {
+                    Label("Twitch account", systemImage: "person.crop.circle")
+                }
+            }
             Section {
                 Toggle("Activity feed", isOn: $chat.activityFeed)
                 ChatSettingsAppearanceView(model: model, chat: chat)

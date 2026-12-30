@@ -78,7 +78,7 @@ struct SignalMapView: View {
             }
             Section {
                 if signalMap.spots.isEmpty {
-                    Text("Nothing here yet. Go live while you're out and the map fills in.")
+                    Text("Nothing here yet. Start your camera while you're out and the map fills in.")
                         .foregroundStyle(.secondary)
                 } else if #available(iOS 17.0, *) {
                     SignalMapMapView(spots: signalMap.spots)

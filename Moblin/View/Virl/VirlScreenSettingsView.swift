@@ -13,11 +13,6 @@ struct VirlScreenSettingsView: View {
                 } label: {
                     Text("Buttons")
                 }
-                NavigationLink {
-                    StreamButtonsSettingsView(database: database)
-                } label: {
-                    Text("Go Live button color")
-                }
             }
             if !isMac() {
                 Section {
@@ -59,14 +54,13 @@ struct VirlScreenSettingsView: View {
                         model.updateBatteryTimeLeft()
                     }
             } footer: {
-                Text(
-                    "Shows next to the battery once your phone has used enough to tell, often 10 to 20 minutes."
-                )
+                Text("Takes 10 to 20 minutes of use before it can show a time.")
             }
             Section {
                 Toggle("Opening animation", isOn: $virl.openingAnimation)
             }
             Section {
+                Toggle("Status icons on the video", isOn: $virl.videoStatus)
                 NavigationLink {
                     DisplaySettingsView(database: database)
                 } label: {

@@ -1,51 +1,42 @@
 import SwiftUI
 
-private struct CameraRowView: View {
-    let name: String
-    let selected: Bool
-    let onSelect: () -> Void
-
-    var body: some View {
-        Button {
-            onSelect()
-        } label: {
-            HStack {
-                Text(name)
-                    .foregroundStyle(Color.primary)
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(VirlTheme.accent)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-    }
-}
-
 private struct SecondCameraView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
 
+    private func corner(title: String, image: String, corner: SettingsAlignment) -> some View {
+        VirlTileButton(title: title, image: image, isOn: virl.pipCorner == corner, height: 54) {
+            virl.pipCorner = corner
+            model.pipLayoutChanged()
+        }
+    }
+
     var body: some View {
-        Section {
-            Toggle("Show the other camera too", isOn: Binding(get: {
-                virl.pipEnabled
-            }, set: { on in
-                model.setPipCamera(on: on)
-            }))
+        VirlSectionView(title: "Two cameras at once") {
+            VirlTileButton(title: String(localized: "Front and back together"),
+                           image: "pip",
+                           status: virl.pipEnabled ? String(localized: "On") : String(localized: "Off"),
+                           isOn: virl.pipEnabled)
+            {
+                model.setPipCamera(on: !virl.pipEnabled)
+            }
             if virl.pipEnabled {
-                Picker("Corner", selection: $virl.pipCorner) {
-                    Text("Top left").tag(SettingsAlignment.topLeft)
-                    Text("Top right").tag(SettingsAlignment.topRight)
-                    Text("Bottom left").tag(SettingsAlignment.bottomLeft)
-                    Text("Bottom right").tag(SettingsAlignment.bottomRight)
-                }
-                .onChange(of: virl.pipCorner) { _ in
-                    model.pipLayoutChanged()
+                VirlTileGrid(columns: 4) {
+                    corner(title: String(localized: "Top left"), image: "arrow.up.left", corner: .topLeft)
+                    corner(title: String(localized: "Top right"), image: "arrow.up.right", corner: .topRight)
+                    corner(
+                        title: String(localized: "Low left"),
+                        image: "arrow.down.left",
+                        corner: .bottomLeft
+                    )
+                    corner(title: String(localized: "Low right"),
+                           image: "arrow.down.right",
+                           corner: .bottomRight)
                 }
                 HStack {
                     Text("Size")
+                        .font(.system(size: 13))
+                        .foregroundStyle(VirlTheme.soft)
                     Slider(value: $virl.pipSize, in: 15 ... 50, step: 1, onEditingChanged: { editing in
                         if !editing {
                             model.pipLayoutChanged()
@@ -53,13 +44,6 @@ private struct SecondCameraView: View {
                     })
                 }
             }
-        } header: {
-            Text("Picture in picture")
-        } footer: {
-            Text("""
-            Puts the front camera in a corner of the back camera, or the other way around. \
-            Your viewers see both. Two cameras use more battery.
-            """)
         }
     }
 }
@@ -80,39 +64,39 @@ struct VirlCameraPanelView: View {
     }
 
     @ViewBuilder
-    private func section(title: LocalizedStringKey, cameras: [Camera]) -> some View {
+    private func section(title: LocalizedStringKey, image: String, cameras: [Camera]) -> some View {
         if !cameras.isEmpty {
-            Section {
-                ForEach(cameras, id: \.id) { camera in
-                    CameraRowView(name: camera.name, selected: camera.id == currentCameraId) {
-                        select(camera: camera)
+            VirlSectionView(title: title) {
+                VirlTileGrid(columns: 3) {
+                    ForEach(cameras, id: \.id) { camera in
+                        VirlTileButton(title: camera.name, image: image, isOn: camera.id == currentCameraId) {
+                            select(camera: camera)
+                        }
                     }
                 }
-            } header: {
-                Text(title)
             }
         }
     }
 
     var body: some View {
-        Form {
-            section(title: "Back", cameras: videoSources.back)
-            section(title: "Front", cameras: videoSources.front)
-            section(title: "USB", cameras: videoSources.external)
-            section(title: "External camera", cameras: videoSources.rtmp)
+        VirlPanelView(title: "Camera") {
+            section(title: "Back", image: "camera.fill", cameras: videoSources.back)
+            section(title: "Front", image: "person.crop.square", cameras: videoSources.front)
+            section(title: "USB", image: "cable.connector", cameras: videoSources.external)
+            section(title: "External camera", image: "video.fill", cameras: videoSources.rtmp)
             SecondCameraView(model: model, virl: model.database.virl)
-            Section {
-                NavigationLink {
-                    VirlPeopleView(model: model, toolkit: model.toolkit)
-                } label: {
-                    Label("Someone else's camera", systemImage: "person.2.fill")
-                }
-            }
-            Section {
-                Button {
-                    model.toolkit.presentingExternalCamera = true
-                } label: {
-                    Label("Set up an external camera", systemImage: "cable.connector")
+            VirlSectionView(title: "Other cameras") {
+                VirlTileGrid(columns: 2) {
+                    NavigationLink {
+                        VirlPeopleView(model: model, toolkit: model.toolkit)
+                            .virlPanel()
+                    } label: {
+                        VirlTileLabel(title: String(localized: "Someone else's"), image: "person.2.fill")
+                    }
+                    .buttonStyle(.plain)
+                    VirlTileButton(title: String(localized: "Set up external"), image: "cable.connector") {
+                        model.toolkit.presentingExternalCamera = true
+                    }
                 }
             }
         }
@@ -122,6 +106,5 @@ struct VirlCameraPanelView: View {
         .onChange(of: status.statusCameraText) { _ in
             updateCurrentCamera()
         }
-        .navigationTitle("Camera")
     }
 }

@@ -3,30 +3,15 @@ import SwiftUI
 private struct PersonPictureView: View {
     let model: Model
     let person: ToolkitPerson
-    @State private var image: UIImage?
+
+    private func path() -> String {
+        "/people/thumb?id=\(person.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")"
+    }
 
     var body: some View {
-        ZStack {
-            VirlTheme.tile
-            if person.live, let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-            } else {
-                Image(systemName: "video.slash")
-                    .foregroundStyle(VirlTheme.soft)
-            }
-        }
-        .frame(width: 88, height: 50)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .task(id: person.live) {
-            while person.live, !Task.isCancelled {
-                if let image = await model.toolkitPersonPicture(id: person.id) {
-                    self.image = image
-                }
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-            }
-        }
+        VirlRemotePictureView(model: model, path: path(), image: "video.slash", active: person.live)
+            .frame(width: 88, height: 50)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }
 

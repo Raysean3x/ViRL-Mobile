@@ -60,6 +60,7 @@ extension Model {
     }
 
     func reloadTwitchEventSub() {
+        updateVirlTwitch()
         twitchEventSub?.stop()
         twitchEventSub = nil
         if isTwitchEventSubConfigured() {
@@ -609,6 +610,7 @@ extension Model {
             return
         }
         stream.twitchLoggedIn = false
+        updateVirlTwitch()
         makeNotLoggedInToToast(platform: .twitch)
     }
 
@@ -812,6 +814,7 @@ extension Model: TwitchEventSubDelegate {
         if stream.twitchToastAlerts.follows {
             makeToast(title: "\(event.user_name) \(text)")
         }
+        sayActivity(.follow, user: event.user_name, text: text)
         playAlert(alert: .twitchFollow(event))
         if stream.twitchChatAlerts.follows {
             appendTwitchChatAlertMessage(
@@ -847,6 +850,7 @@ extension Model: TwitchEventSubDelegate {
         guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
             return
         }
+        sayActivity(.subscription, user: event.user_name, text: textWithMessage)
         playAlert(alert: .twitchSubscribe(event))
         if stream.twitchChatAlerts.subscriptions {
             appendTwitchChatAlertMessage(
@@ -879,6 +883,7 @@ extension Model: TwitchEventSubDelegate {
         guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
             return
         }
+        sayActivity(.gift, user: user, text: textWithMessage)
         playAlert(alert: .twitchSubscrptionGift(event))
         if stream.twitchChatAlerts.giftSubscriptions {
             appendTwitchChatAlertMessage(
@@ -921,6 +926,7 @@ extension Model: TwitchEventSubDelegate {
         guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
             return
         }
+        sayActivity(.subscription, user: event.user_name, text: textWithMessage)
         playAlert(alert: .twitchResubscribe(event))
         if stream.twitchChatAlerts.resubscriptions {
             appendTwitchChatAlertMessage(
@@ -958,6 +964,7 @@ extension Model: TwitchEventSubDelegate {
         guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
             return
         }
+        sayActivity(.subscription, user: event.user_name, text: textWithMessage)
         playAlert(alert: .twitchSubscriptionUpgrade(event))
         if stream.twitchChatAlerts.subscriptions {
             appendTwitchChatAlertMessage(
@@ -988,6 +995,9 @@ extension Model: TwitchEventSubDelegate {
             return
         }
         if stream.twitchChatAlerts.isWatchStreakEnabled(count: event.streak_count) {
+            sayActivity(.other, user: event.user_name, text: text)
+        }
+        if stream.twitchChatAlerts.isWatchStreakEnabled(count: event.streak_count) {
             appendTwitchChatAlertMessage(
                 user: event.user_name,
                 segments: makeTwitchAlertSegments(text: text, fragments: event.message.fragments),
@@ -1011,6 +1021,7 @@ extension Model: TwitchEventSubDelegate {
         if stream.twitchToastAlerts.rewards {
             makeToast(title: "\(event.user_name) \(text)")
         }
+        sayActivity(.reward, user: event.user_name, text: text)
         if false {
             playAlert(alert: .twitchRedemption(event))
         }
@@ -1047,6 +1058,7 @@ extension Model: TwitchEventSubDelegate {
             guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
                 return
             }
+            sayActivity(.raid, user: event.from_broadcaster_user_name, text: text)
             playAlert(alert: .twitchRaid(event))
             if stream.twitchChatAlerts.raids {
                 appendTwitchChatAlertMessage(
@@ -1083,6 +1095,7 @@ extension Model: TwitchEventSubDelegate {
         if stream.twitchToastAlerts.isBitsEnabled(amount: event.bits) {
             makeToast(title: "\(user) \(text)", subTitle: event.message)
         }
+        sayActivity(.bits, user: user, text: "\(text) \(event.message)")
         playAlert(alert: .twitchCheer(event))
         if stream.twitchChatAlerts.isBitsEnabled(amount: event.bits) {
             appendTwitchChatAlertMessage(
@@ -1109,6 +1122,7 @@ extension Model: TwitchEventSubDelegate {
         hypeTrain.progress?.goal = Float(event.goal)
         hypeTrain.expiresAt = parseTwitchTimestamp(event.expires_at)
         updateHypeTrainCountdown()
+        sayActivity(.other, user: "", text: String(localized: "A hype train started!"))
         appendTwitchChatAlertMessage(
             user: stream.twitchChannelName,
             segments: makeTwitchAlertSegments(text: String(localized: "started a hype train!")),

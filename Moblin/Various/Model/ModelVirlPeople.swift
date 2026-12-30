@@ -73,13 +73,4 @@ extension Model {
         }
         toolkit.sendingPeople = false
     }
-
-    func toolkitPersonPicture(id: String) async -> UIImage? {
-        guard let id = id.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
-              let data = try? await toolkitCall(path: "/people/thumb?id=\(id)", timeout: 5)
-        else {
-            return nil
-        }
-        return UIImage(data: data)
-    }
 }

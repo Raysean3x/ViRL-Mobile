@@ -1,5 +1,4 @@
 import ActivityKit
-import AlertToast
 import AVKit
 import Collections
 import CoreBluetooth
@@ -47,6 +46,7 @@ enum ShowingPanel {
     case toolkit
     case virlButtons
     case virlCamera
+    case virlIngests
 
     func buttonsBackgroundColor() -> Color {
         if self == .chat {
@@ -314,14 +314,29 @@ class StatusTopRight: ObservableObject {
 
 @MainActor
 class Toast: ObservableObject {
-    @Published var showingToast = false
-    @Published var toast = AlertToast(type: .regular, title: "") {
-        didSet {
-            showingToast.toggle()
+    @Published private(set) var current: VirlToast?
+    private var nextId = 0
+    private var onTapped: (() -> Void)?
+
+    func show(kind: VirlToast.Kind, title: String, subTitle: String?, onTapped: (() -> Void)?) {
+        nextId += 1
+        let id = nextId
+        self.onTapped = onTapped
+        current = VirlToast(id: id, kind: kind, title: title, subTitle: subTitle)
+        let seconds = subTitle == nil && kind == .info ? 2.2 : 4.0
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            if self.current?.id == id {
+                self.current = nil
+            }
         }
     }
 
-    var onTapped: (() -> Void)?
+    func tapped() {
+        let onTapped = onTapped
+        self.onTapped = nil
+        current = nil
+        onTapped?()
+    }
 }
 
 @MainActor
@@ -517,6 +532,7 @@ final class Model: NSObject, ObservableObject {
     var streamState = StreamState.disconnected {
         didSet {
             logger.info("stream: State \(oldValue) -> \(streamState)")
+            virlState.connection = streamState
         }
     }
 
@@ -970,6 +986,7 @@ final class Model: NSObject, ObservableObject {
             .soundBoard,
             .reactions,
             .toolkit,
+            .ingests,
         ].contains(type)
     }
 
@@ -1020,58 +1037,33 @@ final class Model: NSObject, ObservableObject {
         vibrate: Bool = false,
         onTapped: (() -> Void)? = nil
     ) {
-        toast.toast = AlertToast(type: .regular,
-                                 title: title,
-                                 subTitle: subTitle,
-                                 style: .style(subTitleFont: .body))
-        toast.onTapped = onTapped
-        showToast()
-        logger.debug("toast: Info: \(title): \(subTitle ?? "-")")
-        if vibrate {
-            UIDevice.vibrate()
-        }
+        showToast(kind: .info, title: title, subTitle: subTitle, vibrate: vibrate, onTapped: onTapped)
     }
 
     func makeWarningToast(title: String, subTitle: String? = nil, vibrate: Bool = false) {
-        toast.toast = AlertToast(type: .regular,
-                                 title: formatWarning(title),
-                                 subTitle: subTitle,
-                                 style: .style(subTitleFont: .body))
-        showToast()
-        logger.debug("toast: Warning: \(title): \(subTitle ?? "-")")
-        if vibrate {
-            UIDevice.vibrate()
+        showToast(kind: .warning, title: title, subTitle: subTitle, vibrate: vibrate)
+    }
+
+    func makeErrorToast(title: String, subTitle: String? = nil, vibrate: Bool = false) {
+        showToast(kind: .error, title: title, subTitle: subTitle, vibrate: vibrate)
+    }
+
+    nonisolated func makeErrorToastMain(title: String, subTitle: String? = nil, vibrate: Bool = false) {
+        DispatchQueue.main.async {
+            self.makeErrorToast(title: title, subTitle: subTitle, vibrate: vibrate)
         }
     }
 
-    func makeErrorToast(title: String, font: Font? = nil, subTitle: String? = nil, vibrate: Bool = false) {
-        toast.toast = AlertToast(
-            type: .regular,
-            title: title,
-            subTitle: subTitle,
-            style: .style(titleColor: .red, titleFont: font, subTitleFont: .body)
-        )
-        showToast()
-        logger.debug("toast: Error: \(title): \(subTitle ?? "-")")
-        if vibrate {
-            UIDevice.vibrate()
-        }
-    }
-
-    nonisolated func makeErrorToastMain(title: String,
-                                        font: Font? = nil,
-                                        subTitle: String? = nil,
-                                        vibrate: Bool = false)
+    private func showToast(kind: VirlToast.Kind,
+                           title: String,
+                           subTitle: String?,
+                           vibrate: Bool,
+                           onTapped: (() -> Void)? = nil)
     {
-        DispatchQueue.main.async {
-            self.makeErrorToast(title: title, font: font, subTitle: subTitle, vibrate: vibrate)
-        }
-    }
-
-    private func showToast() {
-        toast.showingToast = false
-        DispatchQueue.main.async {
-            self.toast.showingToast = true
+        toast.show(kind: kind, title: title, subTitle: subTitle, onTapped: onTapped)
+        logger.debug("toast: \(kind): \(title): \(subTitle ?? "-")")
+        if vibrate {
+            UIDevice.vibrate()
         }
     }
 

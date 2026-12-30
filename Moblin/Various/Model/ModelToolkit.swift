@@ -111,6 +111,9 @@ class ToolkitProvider: ObservableObject {
     @Published var peopleError: String?
     @Published var sendingPeople = false
     @Published var newGuest: ToolkitPerson?
+    @Published var devices: [ToolkitDevice] = []
+    @Published var reachable = true
+    @Published var selecting: String?
     var cameraBeforeExternal: CameraId?
     var browser: NWBrowser?
     var refreshing = false
@@ -256,7 +259,7 @@ extension Model {
                 toolkit.state = page.hasPrefix("https") ? .away : .home
                 useToolkitStream()
                 makeToast(title: String(localized: "Connected to \(database.virl.pcName)"),
-                          subTitle: String(localized: "Tap Go Live when you're ready."))
+                          subTitle: String(localized: "Tap Start Camera when you're ready."))
                 return true
             } catch let error as ToolkitError {
                 message = error.message
@@ -345,6 +348,7 @@ extension Model {
         toolkit.state = .none
         toolkit.control = nil
         toolkit.people = nil
+        toolkit.devices = []
         storeSettings()
     }
 

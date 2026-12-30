@@ -121,58 +121,70 @@ private struct ToolkitConnectView: View {
         }
     }
 
+    private func isSelected(_ pc: ToolkitFound) -> Bool {
+        pc.name == selected || (selected.isEmpty && pc == toolkit.found.first)
+    }
+
     var body: some View {
-        Section {
-            Button {
-                presentingScanner = true
-            } label: {
-                Label("Scan the code", systemImage: "qrcode.viewfinder")
-                    .font(.headline)
-            }
-            .disabled(model.isLive || model.isRecording)
-            .fullScreenCover(isPresented: $presentingScanner) {
-                ToolkitScannerView(model: model, presenting: $presentingScanner)
-            }
-        } footer: {
-            Text("On your PC: ViRL Toolkit, Devices, Connect ViRL Mobile.")
+        VirlTileButton(title: String(localized: "Scan the code"),
+                       image: "qrcode.viewfinder",
+                       status: String(localized: "On your PC: Devices, Connect ViRL Mobile"),
+                       isOn: true,
+                       height: 92)
+        {
+            presentingScanner = true
         }
-        Section {
+        .disabled(model.isLive || model.isRecording)
+        .fullScreenCover(isPresented: $presentingScanner) {
+            ToolkitScannerView(model: model, presenting: $presentingScanner)
+        }
+        VirlSectionView(title: "Or type the code") {
             if toolkit.found.isEmpty {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text("Looking for your PC on this Wi-Fi")
-                        .foregroundStyle(.secondary)
+                VirlCardView {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Looking for your PC on this Wi-Fi")
+                            .font(.system(size: 13))
+                            .foregroundStyle(VirlTheme.soft)
+                    }
                 }
             } else {
-                if toolkit.found.count > 1 {
-                    Picker("PC", selection: $selected) {
-                        ForEach(toolkit.found) { pc in
-                            Text(pc.name)
-                                .tag(pc.name)
+                VirlTileGrid(columns: 2) {
+                    ForEach(toolkit.found) { pc in
+                        VirlTileButton(title: pc.name, image: "desktopcomputer", isOn: isSelected(pc)) {
+                            selected = pc.name
                         }
                     }
-                } else {
-                    Label(toolkit.found[0].name, systemImage: "desktopcomputer")
                 }
-                TextField("6-digit code", text: $code)
-                    .keyboardType(.numberPad)
-                    .onChange(of: code) { value in
-                        let digits = String(value.filter(\.isNumber).prefix(6))
-                        if digits != value {
-                            code = digits
+                HStack(spacing: 8) {
+                    TextField("6-digit code", text: $code)
+                        .keyboardType(.numberPad)
+                        .font(.system(size: 18, weight: .semibold))
+                        .monospacedDigit()
+                        .padding(.horizontal, 12)
+                        .frame(height: 48)
+                        .background(VirlTheme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
+                        .onChange(of: code) { value in
+                            let digits = String(value.filter(\.isNumber).prefix(6))
+                            if digits != value {
+                                code = digits
+                            }
                         }
+                    Button {
+                        connect()
+                    } label: {
+                        Text("Connect")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 100, height: 48)
+                            .background(VirlTheme.accentStrong)
+                            .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
                     }
-                TextButtonView("Connect") {
-                    connect()
+                    .buttonStyle(.plain)
+                    .disabled(code.count != 6 || toolkit.connecting || model.isLive)
+                    .opacity(code.count == 6 ? 1 : 0.5)
                 }
-                .disabled(code.count != 6 || toolkit.connecting || model.isLive)
-            }
-        } header: {
-            Text("Or type the code")
-        }
-        .onChange(of: toolkit.found) { found in
-            if !found.contains(where: { $0.name == selected }) {
-                selected = found.first?.name ?? ""
             }
         }
         .onAppear {
@@ -184,73 +196,58 @@ private struct ToolkitConnectView: View {
     }
 }
 
-private struct ToolkitControlsView: View {
-    let model: Model
-    let control: ToolkitControl
-    @State private var presentingStream = false
+private struct ToolkitHeaderView: View {
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var toolkit: ToolkitProvider
+
+    private func stateText() -> String {
+        switch toolkit.state {
+        case .home:
+            String(localized: "Connected at home")
+        case .away:
+            String(localized: "Connected from away")
+        case .offline:
+            String(localized: "Can't reach your PC. Is ViRL Toolkit open?")
+        case .none, .checking:
+            String(localized: "Checking")
+        }
+    }
+
+    private func color() -> Color {
+        switch toolkit.state {
+        case .home, .away:
+            VirlTheme.good
+        case .offline:
+            VirlTheme.bad
+        case .none, .checking:
+            .yellow
+        }
+    }
 
     var body: some View {
-        if control.isObsConnected() {
-            Section {
-                Button {
-                    presentingStream = true
-                } label: {
-                    Label(control.streaming ? "End the OBS stream" : "Start the OBS stream",
-                          systemImage: control.streaming ? "stop.circle.fill" : "play.circle.fill")
-                        .foregroundStyle(control.streaming ? .red : Color.accentColor)
-                }
-                .confirmationDialog("", isPresented: $presentingStream) {
-                    Button(control.streaming ? "End the OBS stream" : "Start the OBS stream") {
-                        model.sendToolkitOrder(["do": "stream", "on": control.streaming ? "no" : "yes"])
+        VirlCardView {
+            HStack(spacing: 12) {
+                Image(systemName: "desktopcomputer")
+                    .font(.system(size: 24))
+                    .foregroundStyle(VirlTheme.accent)
+                    .frame(width: 34)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(virl.pcName)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(color())
+                            .frame(width: 8, height: 8)
+                        Text(stateText())
+                            .font(.system(size: 12))
+                            .foregroundStyle(VirlTheme.soft)
                     }
+                    Text("This phone is \(virl.deviceName)")
+                        .font(.system(size: 12))
+                        .foregroundStyle(VirlTheme.soft)
                 }
-                Toggle("Record in OBS", isOn: Binding(get: {
-                    control.recording
-                }, set: {
-                    model.sendToolkitOrder(["do": "record", "on": $0 ? "yes" : "no"])
-                }))
-            } header: {
-                Text("OBS")
-            }
-            Section {
-                ForEach(control.scenes ?? [], id: \.self) { scene in
-                    Button {
-                        model.sendToolkitOrder(["do": "scene", "scene": scene])
-                    } label: {
-                        HStack {
-                            Text(scene)
-                                .foregroundStyle(Color.primary)
-                            Spacer()
-                            if scene == control.scene {
-                                Image(systemName: "checkmark")
-                                    .bold()
-                            }
-                        }
-                    }
-                }
-            } header: {
-                Text("Scenes")
-            }
-            if let audio = control.audio, !audio.isEmpty {
-                Section {
-                    ForEach(audio) { input in
-                        Toggle(input.name, isOn: Binding(get: {
-                            !input.muted
-                        }, set: {
-                            model.sendToolkitOrder([
-                                "do": "mute",
-                                "name": input.name,
-                                "on": $0 ? "no" : "yes",
-                            ])
-                        }))
-                    }
-                } header: {
-                    Text("Sound")
-                }
-            }
-        } else {
-            Section {
-                Text("OBS isn't open on your PC, or isn't connected to ViRL Toolkit yet.")
             }
         }
     }
@@ -262,83 +259,100 @@ struct ToolkitView: View {
     @ObservedObject var toolkit: ToolkitProvider
     @State private var presentingForget = false
 
-    private func stateText() -> String {
-        switch toolkit.state {
-        case .home:
-            String(localized: "Connected at home")
-        case .away:
-            String(localized: "Connected from away")
-        case .offline:
-            String(localized: "Can't reach your PC")
-        case .none, .checking:
-            String(localized: "Checking")
+    private func ingestsStatus() -> String {
+        let connected = toolkit.devices.count(where: { $0.live })
+        return String(localized: "\(connected) connected")
+    }
+
+    private func peopleTile() -> some View {
+        NavigationLink {
+            VirlPeopleView(model: model, toolkit: toolkit)
+                .virlPanel()
+        } label: {
+            VirlTileLabel(title: String(localized: "People"),
+                          image: "person.2.fill",
+                          status: String(localized: "Guest cameras"),
+                          height: 74)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func tiles() -> some View {
+        VirlTileGrid(columns: 2) {
+            VirlTileButton(title: String(localized: "Ingests"),
+                           image: "square.stack.3d.up.fill",
+                           status: ingestsStatus(),
+                           height: 74)
+            {
+                model.toggleShowingPanel(type: .ingests, panel: .virlIngests)
+            }
+            VirlTileButton(title: String(localized: "OBS"),
+                           image: "slider.horizontal.below.rectangle",
+                           status: String(localized: "Scenes and sound"),
+                           height: 74)
+            {
+                model.toggleShowingPanel(type: .obs, panel: .obs)
+            }
+            peopleTile()
+            VirlTileButton(title: String(localized: "Check again"),
+                           image: "arrow.clockwise",
+                           status: String(localized: "Connection"),
+                           height: 74)
+            {
+                model.refreshToolkit(force: true)
+            }
+            if model.stream.id != virl.streamId {
+                VirlTileButton(title: String(localized: "Send here"),
+                               image: "video.fill",
+                               status: String(localized: "Use this PC"),
+                               isOn: true,
+                               height: 74)
+                {
+                    model.useToolkitStream()
+                }
+                .disabled(model.isLive)
+            }
+            VirlTileButton(title: String(localized: "Disconnect"),
+                           image: "xmark.circle",
+                           status: String(localized: "Forget this PC"),
+                           height: 74)
+            {
+                presentingForget = true
+            }
+            .disabled(model.isLive)
+            .opacity(model.isLive ? 0.5 : 1)
+            .confirmationDialog("", isPresented: $presentingForget) {
+                Button("Disconnect", role: .destructive) {
+                    model.forgetToolkit()
+                }
+            }
         }
     }
 
     var body: some View {
-        Form {
+        VirlPanelView(title: "ViRL Toolkit") {
             if let errorMessage = toolkit.errorMessage {
-                Section {
+                VirlCardView {
                     Text(errorMessage)
-                        .foregroundStyle(.red)
+                        .font(.system(size: 13))
+                        .foregroundStyle(VirlTheme.bad)
                 }
             }
             if virl.isPaired() {
-                Section {
-                    TextItemLocalizedView(name: "PC", value: virl.pcName)
-                    TextItemLocalizedView(name: "Status", value: stateText())
-                    TextItemLocalizedView(name: "This phone is", value: virl.deviceName)
-                } footer: {
-                    if toolkit.state == .offline {
-                        Text("""
-                        Is ViRL Toolkit open? To see your PC and control OBS away from home, turn on Use it \
-                        away from home in ViRL Toolkit.
-                        """)
-                    }
-                }
-                if model.stream.id != virl.streamId {
-                    Section {
-                        TextButtonView("Stream to this PC") {
-                            model.useToolkitStream()
-                        }
-                        .disabled(model.isLive)
-                    }
-                }
-                Section {
-                    NavigationLink {
-                        VirlPeopleView(model: model, toolkit: toolkit)
-                    } label: {
-                        Label("People on your stream", systemImage: "person.2.fill")
-                    }
-                }
-                if let control = toolkit.control {
-                    ToolkitControlsView(model: model, control: control)
-                }
-                Section {
-                    TextButtonView("Disconnect") {
-                        presentingForget = true
-                    }
-                    .tint(.red)
-                    .disabled(model.isLive)
-                    .confirmationDialog("", isPresented: $presentingForget) {
-                        Button("Disconnect", role: .destructive) {
-                            model.forgetToolkit()
-                        }
-                    }
-                }
+                ToolkitHeaderView(virl: virl, toolkit: toolkit)
+                tiles()
             } else {
                 ToolkitConnectView(model: model, toolkit: toolkit)
             }
         }
-        .navigationTitle("ViRL Toolkit")
         .task(id: virl.pcName) {
             guard virl.isPaired() else {
                 return
             }
             model.refreshToolkit(force: true)
             while !Task.isCancelled {
-                await model.updateToolkitControl()
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                await model.updateToolkitDevices()
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
             }
         }
     }

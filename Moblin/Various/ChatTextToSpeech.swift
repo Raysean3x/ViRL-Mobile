@@ -11,6 +11,7 @@ private struct TextToSpeechMessage {
     let message: String
     let isRedemption: Bool
     let isPreview: Bool
+    var isActivity = false
 }
 
 private let saysByLanguage = [
@@ -109,6 +110,27 @@ final class ChatTextToSpeech: NSObject, @unchecked Sendable {
                 message: message,
                 isRedemption: false,
                 isPreview: false
+            ))
+            self.trySayNextMessage()
+        }
+    }
+
+    func sayActivity(user: String, message: String) {
+        textToSpeechDispatchQueue.async {
+            guard self.running else {
+                return
+            }
+            if self.prioritizedMessageQueue.count > 20 {
+                self.prioritizedMessageQueue.removeFirst()
+            }
+            self.prioritizedMessageQueue.append(.init(
+                messageId: nil,
+                userId: nil,
+                user: user,
+                message: message,
+                isRedemption: true,
+                isPreview: false,
+                isActivity: true
             ))
             self.trySayNextMessage()
         }
@@ -341,10 +363,10 @@ final class ChatTextToSpeech: NSObject, @unchecked Sendable {
         saysByLanguage[language] ?? ""
     }
 
-    private func getVoice(message: String) -> (TextToSpeechVoice, String)? {
+    private func getVoice(message: String, isActivity: Bool) -> (TextToSpeechVoice, String)? {
         recognizer.reset()
         recognizer.processString(message)
-        guard !isFilteredOut(message: message) else {
+        guard isActivity || !isFilteredOut(message: message) else {
             return nil
         }
         var language = recognizer.dominantLanguage?.rawValue
@@ -389,7 +411,8 @@ final class ChatTextToSpeech: NSObject, @unchecked Sendable {
 
     private func findNextMessageToSay() -> (TextToSpeechMessage, TextToSpeechVoice, String)? {
         while let message = prioritizedMessageQueue.popFirst() ?? messageQueue.popFirst() {
-            guard let (voice, says) = getVoice(message: message.message) else {
+            guard let (voice, says) = getVoice(message: message.message, isActivity: message.isActivity)
+            else {
                 continue
             }
             return (message, voice, says)

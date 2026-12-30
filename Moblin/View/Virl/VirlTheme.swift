@@ -10,6 +10,10 @@ enum VirlTheme {
     static let accentStrong = Color(red: 0.380, green: 0.176, blue: 0.753)
     static let good = Color(red: 0.435, green: 0.863, blue: 0.647)
     static let bad = Color(red: 1.0, green: 0.612, blue: 0.580)
+    static let live = Color(red: 0.098, green: 0.478, blue: 0.294)
+    static let stop = Color(red: 0.757, green: 0.176, blue: 0.200)
+    static let waiting = Color(red: 0.557, green: 0.373, blue: 0.082)
+    static let twitch = Color(red: 0.569, green: 0.275, blue: 1.0)
     static let corner = 12.0
 }
 

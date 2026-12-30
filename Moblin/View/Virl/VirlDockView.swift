@@ -116,28 +116,6 @@ struct VirlHeaderView: View {
     }
 }
 
-private struct MicMeterView: View {
-    @ObservedObject var level: AudioLevel
-
-    private func amount() -> CGFloat {
-        guard level.level.isFinite else {
-            return 0
-        }
-        return CGFloat((level.level + 60) / 60).clamped(to: 0 ... 1)
-    }
-
-    var body: some View {
-        Capsule()
-            .fill(VirlTheme.line)
-            .frame(height: 3)
-            .overlay(alignment: .leading) {
-                Capsule()
-                    .fill(level.level > -8 ? VirlTheme.bad : VirlTheme.good)
-                    .scaleEffect(x: amount(), y: 1, anchor: .leading)
-            }
-    }
-}
-
 struct VirlMicView: View {
     let model: Model
     @ObservedObject var mic: Mic
@@ -164,7 +142,10 @@ struct VirlMicView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     VirlChipTextView(title: "Mic", value: name())
                     if !state.powerSaving {
-                        MicMeterView(level: audio.level)
+                        VirlMeterView(getLevel: {
+                            model.audio.muted ? -.infinity : model.media.getAudioLevel()
+                        })
+                        .frame(height: 4)
                     }
                 }
             }
@@ -233,7 +214,6 @@ struct VirlCameraView: View {
 
 private struct LiveInfoView: View {
     @ObservedObject var uptime: StreamUptimeProvider
-    @ObservedObject var bitrate: Bitrate
     @ObservedObject var recording: RecordingProvider
     @ObservedObject var state: VirlState
 
@@ -244,9 +224,7 @@ private struct LiveInfoView: View {
     var body: some View {
         HStack(spacing: 10) {
             if uptime.uptime != noValue {
-                Label(uptime.uptime, systemImage: "dot.radiowaves.left.and.right")
-                Label("\(bitrate.speedMbpsOneDecimal) Mbps", systemImage: "speedometer")
-                    .foregroundStyle(bitrate.statusColor)
+                Label(uptime.uptime, systemImage: "clock")
             }
             if state.signal != .good {
                 Label(signalText(), systemImage: "wifi.exclamationmark")
@@ -331,7 +309,6 @@ struct VirlDockView: View {
     var body: some View {
         VStack(spacing: 8) {
             LiveInfoView(uptime: model.streamUptime,
-                         bitrate: model.bitrate,
                          recording: model.recording,
                          state: model.virlState)
             VirlButtonsView(model: model, virl: model.database.virl, quickButtons: model.quickButtons)

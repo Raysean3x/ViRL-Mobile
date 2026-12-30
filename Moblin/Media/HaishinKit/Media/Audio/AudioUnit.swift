@@ -111,7 +111,7 @@ private class AudioMeasurement {
     private var currentPeak: Float = 0.0
     private var windowStart: Double = .nan
     private let windowDuration = 0.05
-    private let windowInterval = 0.2
+    private let windowInterval = 0.05
 
     func input(sampleBuffer: CMSampleBuffer) -> Float? {
         let now = sampleBuffer.presentationTimeStamp.seconds

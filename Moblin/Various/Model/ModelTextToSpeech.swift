@@ -20,6 +20,9 @@ extension Model {
                 return false
             }
         }
+        if post.platform == .twitch, post.highlight != nil, post.messageId == nil {
+            return false
+        }
         if post.bits != nil {
             return false
         }

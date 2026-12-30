@@ -384,7 +384,19 @@ extension Model {
 
     @objc nonisolated func handleAudioAvailableInputsChange(notification _: Notification) {
         DispatchQueue.main.async {
-            self.updateAudioSessionMicsAsync()
+            self.updateAudioSessionMicsAsync {
+                self.revertToBuiltInMicIfDisconnected()
+            }
+        }
+    }
+
+    private func recheckMics() {
+        for seconds in [0.6, 2.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                self.updateAudioSessionMicsAsync {
+                    self.revertToBuiltInMicIfDisconnected()
+                }
+            }
         }
     }
 
@@ -461,6 +473,9 @@ extension Model {
             } else {
                 self.manualSwitchMicIfNeededAfterRouteChange()
             }
+            self.revertToBuiltInMicIfDisconnected()
+            self.recheckMics()
+            self.applySpeechOutput()
         }
     }
 
@@ -521,7 +536,7 @@ extension Model {
     }
 
     func makeMicChangeToast(name: String) {
-        makeToast(title: String(localized: "Switched mic to '\(name)'"))
+        makeToast(title: String(localized: "Mic: \(name)"))
     }
 
     private func listRtmpMics() -> [SettingsMicsMic] {
@@ -663,6 +678,7 @@ extension Model {
         updateMacScreenCaptureMics()
         updateMicDelay()
         updateAudioGain()
+        applySpeechOutput()
         self.mic.isSwitchTimerRunning = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             self.mic.isSwitchTimerRunning = false
