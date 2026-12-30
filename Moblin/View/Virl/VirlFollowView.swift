@@ -36,7 +36,11 @@ struct VirlFollowOverlayView: View {
         case .notFound:
             "Can't find your gimbal. Turn it on and close DJI Mimo."
         case .connected:
-            follow.subject == nil ? "Tap a person or thing to follow" : nil
+            if follow.learning {
+                "Learning your gimbal. Stay still for a moment."
+            } else {
+                follow.subject == nil ? "Tap a person or thing to follow" : nil
+            }
         }
     }
 
@@ -108,15 +112,6 @@ struct VirlFollowSettingsView: View {
         }
     }
 
-    private func tiltReversed() -> Binding<Bool> {
-        Binding(get: {
-            virl.followTiltReversed ?? false
-        }, set: { on in
-            virl.followTiltReversed = on
-            model.updateFollowSettings()
-        })
-    }
-
     var body: some View {
         Section {
             Toggle("Follow Me", isOn: Binding(get: {
@@ -158,18 +153,17 @@ struct VirlFollowSettingsView: View {
             """)
         }
         Section {
-            Toggle("Reverse left and right", isOn: $virl.followPanReversed)
-                .onChange(of: virl.followPanReversed) { _ in
-                    model.updateFollowSettings()
-                }
-            Toggle("Reverse up and down", isOn: tiltReversed())
+            TextButtonView("Learn directions again") {
+                model.learnGimbalDirections()
+            }
             TextButtonView("Forget this gimbal") {
                 model.forgetGimbal()
             }
         } footer: {
             Text("""
-            Only if it turns away from you. The first time, the gimbal nods once to learn up and down. \
-            Forget it to do that again.
+            The first time you use each camera, the gimbal makes two small moves to learn which \
+            way is which. Stand still in the picture for about 6 seconds. Do it again if it ever turns away \
+            from you.
             """)
         }
     }

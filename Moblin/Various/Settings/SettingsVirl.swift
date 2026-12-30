@@ -224,8 +224,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var chatColors: SettingsVirlChatColors = .different
     @Published var chatMentions: Bool = true
     @Published var chatQuestions: Bool = true
-    @Published var followPanReversed: Bool = false
-    @Published var followTiltReversed: Bool?
+    var followSteerings: [String: FollowSteering] = [:]
     var followGimbalId: UUID?
     var lastBackCameraId: String = ""
     var lastFrontCameraId: String = ""
@@ -268,8 +267,7 @@ class SettingsVirl: Codable, ObservableObject {
         case chatColors
         case chatMentions
         case chatQuestions
-        case followPanReversed
-        case followTiltReversed
+        case followSteerings
         case followGimbalId
         case lastBackCameraId
         case lastFrontCameraId
@@ -314,8 +312,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.chatColors, chatColors)
         try container.encode(.chatMentions, chatMentions)
         try container.encode(.chatQuestions, chatQuestions)
-        try container.encode(.followPanReversed, followPanReversed)
-        try container.encode(.followTiltReversed, followTiltReversed)
+        try container.encode(.followSteerings, followSteerings)
         try container.encode(.followGimbalId, followGimbalId)
         try container.encode(.lastBackCameraId, lastBackCameraId)
         try container.encode(.lastFrontCameraId, lastFrontCameraId)
@@ -363,8 +360,7 @@ class SettingsVirl: Codable, ObservableObject {
         chatColors = container.decode(.chatColors, SettingsVirlChatColors.self, .different)
         chatMentions = container.decode(.chatMentions, Bool.self, true)
         chatQuestions = container.decode(.chatQuestions, Bool.self, true)
-        followPanReversed = container.decode(.followPanReversed, Bool.self, false)
-        followTiltReversed = container.decode(.followTiltReversed, Bool?.self, nil)
+        followSteerings = container.decode(.followSteerings, [String: FollowSteering].self, [:])
         followGimbalId = container.decode(.followGimbalId, UUID?.self, nil)
         lastBackCameraId = container.decode(.lastBackCameraId, String.self, "")
         lastFrontCameraId = container.decode(.lastFrontCameraId, String.self, "")

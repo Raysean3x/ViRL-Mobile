@@ -21,13 +21,13 @@ protocol SubjectFollowerDelegate: AnyObject, Sendable {
     func subjectFollowerBattery(percent: Int)
     func subjectFollowerTrigger()
     func subjectFollowerModeButton()
-    func subjectFollowerTiltReversed(reversed: Bool)
+    func subjectFollowerSteering(camera: String, steering: FollowSteering?)
+    func subjectFollowerLearning(on: Bool)
 }
 
 struct SubjectFollowerSettings: Equatable {
     var speed: FollowSpeed
-    var panReversed: Bool
-    var tiltReversed: Bool?
+    var steerings: [String: FollowSteering]
 }
 
 private final class GimbalButton: @unchecked Sendable {
@@ -81,7 +81,9 @@ final class SubjectFollower: @unchecked Sendable {
     private var stickReleaseTime: Double?
     private var moving = false
     private var batteryPercent: Int?
-    private var frontCamera: Bool?
+    private var camera: String?
+    private var steerings: [String: FollowSteering] = [:]
+    private var learning = false
     weak var delegate: (any SubjectFollowerDelegate)?
 
     func start(settings: SubjectFollowerSettings, gimbalId: UUID?) {
@@ -179,6 +181,7 @@ final class SubjectFollower: @unchecked Sendable {
         setWantsFrames(false)
         stepTimer.stop()
         controller.stop()
+        updateLearning()
         stopMoving()
         subject = nil
         delegate?.subjectFollowerSubject(box: nil)
@@ -186,10 +189,8 @@ final class SubjectFollower: @unchecked Sendable {
 
     private func setSettingsInternal(settings: SubjectFollowerSettings) {
         controller.speed = settings.speed
-        controller.panReversed = settings.panReversed
-        if controller.tiltReversed != settings.tiltReversed {
-            controller.tiltReversed = settings.tiltReversed
-        }
+        steerings = settings.steerings
+        updateSteering()
     }
 
     private func setViewInternal(view: FollowView?) {
@@ -198,12 +199,37 @@ final class SubjectFollower: @unchecked Sendable {
             lose()
             return
         }
-        if let frontCamera, frontCamera != view.front {
+        if let camera, camera != view.camera {
             framing = nil
             followLargestPerson()
         }
-        frontCamera = view.front
+        camera = view.camera
         controller.setView(view)
+        updateSteering()
+    }
+
+    private func updateSteering() {
+        guard let camera, controller.steering != steerings[camera] else {
+            return
+        }
+        controller.steering = steerings[camera]
+    }
+
+    private func saveSteering() {
+        guard let camera, controller.steering != steerings[camera] else {
+            return
+        }
+        steerings[camera] = controller.steering
+        logger.info("subject-follower: Steering for \(camera) is \(String(describing: controller.steering))")
+        delegate?.subjectFollowerSteering(camera: camera, steering: controller.steering)
+    }
+
+    private func updateLearning() {
+        guard learning != controller.learning else {
+            return
+        }
+        learning = controller.learning
+        delegate?.subjectFollowerLearning(on: learning)
     }
 
     private func followLargestPerson() {
@@ -222,12 +248,8 @@ final class SubjectFollower: @unchecked Sendable {
         guard gimbal.isConnected(), stickReleaseTime == nil else {
             return
         }
-        let tiltReversed = controller.tiltReversed
         controller.observe(time: time, aim: subject.aim, target: framing ?? subject.target)
-        if tiltReversed == nil, let reversed = controller.tiltReversed {
-            logger.info("subject-follower: Tilt reversed: \(reversed)")
-            delegate?.subjectFollowerTiltReversed(reversed: reversed)
-        }
+        saveSteering()
     }
 
     private func lose() {
@@ -240,6 +262,9 @@ final class SubjectFollower: @unchecked Sendable {
     }
 
     private func step() {
+        defer {
+            updateLearning()
+        }
         let now = ProcessInfo.processInfo.systemUptime
         if now - latestSubjectTime > lostSeconds {
             lose()

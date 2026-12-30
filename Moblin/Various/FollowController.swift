@@ -1,13 +1,19 @@
 import Foundation
 
-private let responseDelay = 0.15
+private let defaultDelay = 0.15
 private let lookAhead = 0.1
 private let deadZone = 2.0
 private let normalTangent = 0.73
 private let jumpDegrees = 6.0
-private let tiltCheckSpeed = 10.0
-private let tiltCheckPhase = 0.45
-private let tiltCheckAttempts = 3
+private let nudgeYawSpeed = 16.0
+private let nudgePitchSpeed = 12.0
+private let nudgeSeconds = 0.5
+private let nudgePeriod = 2.3
+private let nudgeRest = 0.4
+private let longestWait = 3.0
+private let wrongWayTurn = 15.0
+private let wrongWayGrowth = 9.0
+private let wrongWayTimes = 2
 private let historySeconds = 4.0
 
 enum FollowSpeed: String, Codable, CaseIterable {
@@ -72,8 +78,7 @@ struct FollowPoint: Equatable {
 struct FollowView: Equatable {
     var tangentX: Double
     var tangentY: Double
-    var mirrored: Bool
-    var front: Bool
+    var camera: String
 }
 
 struct FollowCommand: Equatable {
@@ -113,66 +118,155 @@ private struct FollowHistory {
     }
 }
 
-private struct TiltCheck {
+struct FollowSteering: Codable, Equatable {
+    var yaw: Double
+    var pitch: Double
+    var delay: Double
+}
+
+private struct SteeringSample {
+    let age: Double
+    let x: Double
+    let y: Double
+}
+
+private struct SteeringNudge {
+    let x: Double
+    let y: Double
+    let delay: Double?
+}
+
+private struct SteeringCheck {
     private var visibleSince: Double?
     private var startTime: Double?
-    private var nextTime = 0.0
+    private var samples: [SteeringSample] = []
+    private var nudges: [SteeringNudge] = []
     private var attempts = 0
-    private var angles: [Double?] = [nil, nil, nil]
+
+    var running: Bool {
+        startTime != nil
+    }
 
     mutating func reset() {
-        self = TiltCheck()
+        self = SteeringCheck()
     }
 
     mutating func interrupted() {
         visibleSince = nil
         startTime = nil
+        samples = []
+        nudges = []
     }
 
-    func speed(time: Double, zoom: Double) -> Double {
+    func command(time: Double, zoom: Double) -> FollowCommand {
         guard let startTime else {
-            return 0
+            return .stop
         }
         let age = time - startTime
-        let speed = tiltCheckSpeed * max(zoom, 0.3)
-        if age < tiltCheckPhase {
-            return speed
-        } else if age < 2 * tiltCheckPhase {
-            return -speed
+        let direction = if age >= 0, age < nudgeSeconds {
+            1.0
+        } else if age >= 2 * nudgeSeconds, age < 3 * nudgeSeconds {
+            -1.0
         } else {
-            return 0
+            0.0
         }
+        let speed = direction * nudgeDirection() * max(zoom, 0.3)
+        return FollowCommand(yaw: speed * nudgeYawSpeed, pitch: speed * nudgePitchSpeed)
     }
 
-    mutating func update(time: Double, angle: Double, zoom: Double) -> Bool? {
+    mutating func update(time: Double, x: Double, y: Double, zoom: Double) -> FollowSteering? {
         guard let startTime else {
             visibleSince = visibleSince ?? time
-            if time - visibleSince! > 0.5, time > nextTime, attempts < tiltCheckAttempts {
-                startTime = time
-                attempts += 1
-                angles = [nil, nil, nil]
+            if time - visibleSince! > min(nudgeRest * Double(attempts + 1), longestWait) {
+                start(time: time)
             }
             return nil
         }
-        let age = time - startTime - responseDelay
-        for index in angles.indices where angles[index] == nil && age >= Double(index) * tiltCheckPhase {
-            angles[index] = angle
-        }
-        guard let first = angles[0], let second = angles[1], let third = angles[2] else {
+        let age = time - startTime
+        samples.append(SteeringSample(age: age, x: x, y: y))
+        guard age >= nudgePeriod else {
             return nil
         }
-        self.startTime = nil
-        nextTime = time + 3
-        let response = (second - first) - (third - second)
-        let expected = 2 * tiltCheckSpeed * max(zoom, 0.3) * tiltCheckPhase
-        guard abs(response) > expected * 0.35 else {
+        guard let nudge = measure(zoom: max(zoom, 0.3)) else {
+            interrupted()
             return nil
         }
-        return response > 0
+        nudges.append(nudge)
+        guard nudges.count == 2 else {
+            samples = []
+            self.startTime = time + nudgeRest
+            return nil
+        }
+        defer {
+            interrupted()
+        }
+        return conclude()
+    }
+
+    private mutating func start(time: Double) {
+        startTime = time + nudgeRest
+        attempts += 1
+        samples = []
+        nudges = []
+    }
+
+    private func nudgeDirection() -> Double {
+        nudges.isEmpty ? 1 : -1
+    }
+
+    private func average(_ from: Double, _ to: Double) -> SteeringSample? {
+        let selected = samples.filter { $0.age >= from && $0.age <= to }
+        guard !selected.isEmpty else {
+            return nil
+        }
+        let count = Double(selected.count)
+        return SteeringSample(age: selected.map(\.age).reduce(0, +) / count,
+                              x: selected.map(\.x).reduce(0, +) / count,
+                              y: selected.map(\.y).reduce(0, +) / count)
+    }
+
+    private func measure(zoom: Double) -> SteeringNudge? {
+        guard let before = average(-nudgeRest, 0.05),
+              let middle = average(1.8 * nudgeSeconds, 2.2 * nudgeSeconds),
+              let after = average(nudgePeriod - 0.3, nudgePeriod + 1)
+        else {
+            return nil
+        }
+        let driftX = (after.x - before.x) / (after.age - before.age)
+        let driftY = (after.y - before.y) / (after.age - before.age)
+        let movedX = middle.x - before.x - driftX * (middle.age - before.age)
+        let movedY = middle.y - before.y - driftY * (middle.age - before.age)
+        let scale = nudgeDirection() * nudgeSeconds * zoom
+        let half = samples.first {
+            $0.age > 0 && ($0.x - before.x - driftX * ($0.age - before.age)) / movedX > 0.5
+        }
+        return SteeringNudge(x: movedX / (scale * nudgeYawSpeed),
+                             y: movedY / (scale * nudgePitchSpeed),
+                             delay: half.map { $0.age - nudgeSeconds / 2 })
+    }
+
+    private func conclude() -> FollowSteering? {
+        guard let yaw = agree(nudges[0].x, nudges[1].x), let pitch = agree(nudges[0].y, nudges[1].y) else {
+            return nil
+        }
+        let delays = nudges.compactMap(\.delay)
+        let delay = delays.isEmpty ? defaultDelay : delays.reduce(0, +) / Double(delays.count)
+        return FollowSteering(yaw: -yaw, pitch: -pitch, delay: min(max(delay, 0.08), 0.45))
+    }
+
+    private func agree(_ first: Double, _ second: Double) -> Double? {
+        guard first * second > 0, min(abs(first), abs(second)) > 0.3 else {
+            return nil
+        }
+        let size = min(max((abs(first) + abs(second)) / 2, 0.6), 1.7)
+        return first > 0 ? 1 / size : -1 / size
     }
 }
 
 private struct FollowAxis {
+    var responseDelay = defaultDelay
+    private(set) var wrongWay = 0
+    private var runStart: (error: Double, turned: Double)?
     private var speed = 0.0
     private var commands = FollowHistory()
     private var latestWorldAngle: FollowSample?
@@ -185,6 +279,7 @@ private struct FollowAxis {
     mutating func observe(time: Double, angle: Double, target: Double) {
         error = angle - target
         angleTime = time
+        checkWay()
         let turnedSince = commands.turned(from: time - responseDelay, to: latestTime ?? time)
         let world = worldTurned - turnedSince + angle
         if let latest = latestWorldAngle, time > latest.time {
@@ -203,14 +298,11 @@ private struct FollowAxis {
         time: Double,
         speedSetting: FollowSpeed,
         zoom: Double,
-        visible: Bool,
-        fixedSpeed: Double? = nil
+        visible: Bool
     ) -> Double {
         let duration = min(max(time - (latestTime ?? time), 0), 0.2)
         var wanted = 0.0
-        if let fixedSpeed {
-            wanted = fixedSpeed
-        } else if visible {
+        if visible {
             let turned = commands.turned(from: angleTime - responseDelay, to: time - responseDelay)
             let pending = commands.turned(from: time - responseDelay, to: time)
             let age = time - angleTime + lookAhead
@@ -230,7 +322,25 @@ private struct FollowAxis {
         return speed
     }
 
+    private mutating func checkWay() {
+        guard let start = runStart, error * start.error > 0, speed * error > 0 else {
+            runStart = (error, worldTurned)
+            return
+        }
+        if abs(error) < abs(start.error) {
+            runStart = (error, worldTurned)
+        } else if abs(worldTurned - start.turned) > wrongWayTurn, abs(error - start.error) > wrongWayGrowth {
+            wrongWay += 1
+            runStart = nil
+        }
+    }
+
+    mutating func forgetWrongWay() {
+        wrongWay = 0
+    }
+
     mutating func stop() {
+        runStart = nil
         speed = 0
         subjectSpeed = 0
         latestWorldAngle = nil
@@ -251,21 +361,31 @@ private struct FollowAxis {
 
 struct FollowController {
     var speed: FollowSpeed = .medium
-    var panReversed = false
-    var tiltReversed: Bool? {
+    var steering: FollowSteering? {
         didSet {
-            tiltCheck.reset()
+            check.reset()
+            pan.stop()
+            tilt.stop()
+            pan.forgetWrongWay()
+            tilt.forgetWrongWay()
+            pan.responseDelay = steering?.delay ?? defaultDelay
+            tilt.responseDelay = steering?.delay ?? defaultDelay
         }
     }
 
-    private var tiltCheck = TiltCheck()
+    var learning: Bool {
+        check.running
+    }
+
+    private var check = SteeringCheck()
+    private var checkedAgain = false
     private var pan = FollowAxis()
     private var tilt = FollowAxis()
     private var view: FollowView?
     private var visible = false
 
     mutating func setView(_ view: FollowView) {
-        if let current = self.view, current.front != view.front || current.mirrored != view.mirrored {
+        if let current = self.view, current.camera != view.camera {
             stop()
         }
         self.view = view
@@ -276,29 +396,31 @@ struct FollowController {
             return
         }
         visible = true
-        let side = view.mirrored ? -1.0 : 1.0
-        pan.observe(time: time,
-                    angle: side * degrees((2 * aim.x - 1) * view.tangentX),
-                    target: side * degrees((2 * target.x - 1) * view.tangentX))
-        let angle = degrees((1 - 2 * aim.y) * view.tangentY)
-        tilt.observe(time: time,
-                     angle: angle,
-                     target: degrees((1 - 2 * target.y) * view.tangentY))
-        if tiltReversed == nil, let reversed = tiltCheck.update(time: time, angle: angle, zoom: zoom(view)) {
-            tilt.stop()
-            tiltReversed = reversed
+        let x = degrees((2 * aim.x - 1) * view.tangentX)
+        let y = degrees((1 - 2 * aim.y) * view.tangentY)
+        if steering == nil {
+            if let learned = check.update(time: time, x: x, y: y, zoom: zoom(view)) {
+                steering = learned
+            }
+            return
+        }
+        pan.observe(time: time, angle: x, target: degrees((2 * target.x - 1) * view.tangentX))
+        tilt.observe(time: time, angle: y, target: degrees((1 - 2 * target.y) * view.tangentY))
+        if !checkedAgain, max(pan.wrongWay, tilt.wrongWay) >= wrongWayTimes {
+            checkedAgain = true
+            steering = nil
         }
     }
 
     mutating func lost() {
         visible = false
-        tiltCheck.interrupted()
+        check.interrupted()
     }
 
     mutating func stop() {
         pan.stop()
         tilt.stop()
-        tiltCheck.interrupted()
+        check.interrupted()
         visible = false
     }
 
@@ -307,15 +429,12 @@ struct FollowController {
             return .stop
         }
         let zoom = zoom(view)
+        guard let steering else {
+            return check.command(time: time, zoom: zoom)
+        }
         let right = pan.step(time: time, speedSetting: speed, zoom: zoom, visible: visible)
-        let fixedSpeed = tiltReversed == nil ? tiltCheck.speed(time: time, zoom: zoom) : nil
-        let up = tilt.step(time: time,
-                           speedSetting: speed,
-                           zoom: zoom,
-                           visible: visible,
-                           fixedSpeed: fixedSpeed)
-        let isTiltReversed = (tiltReversed ?? false) != view.front
-        return FollowCommand(yaw: panReversed ? right : -right, pitch: isTiltReversed ? -up : up)
+        let up = tilt.step(time: time, speedSetting: speed, zoom: zoom, visible: visible)
+        return FollowCommand(yaw: right * steering.yaw, pitch: up * steering.pitch)
     }
 
     private func zoom(_ view: FollowView) -> Double {

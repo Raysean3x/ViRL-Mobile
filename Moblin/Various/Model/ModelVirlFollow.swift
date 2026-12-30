@@ -11,6 +11,7 @@ class VirlFollowState: ObservableObject {
     @Published var gimbal: OsmoMobileState = .off
     @Published var batteryPercent: Int?
     @Published var cameraSupported = true
+    @Published var learning = false
     let viewTimer = MainTimer()
     var hintShown = false
 }
@@ -58,9 +59,15 @@ extension Model {
         }
     }
 
+    func learnGimbalDirections() {
+        database.virl.followSteerings = [:]
+        updateFollowSettings()
+        setFollowMe(on: true)
+    }
+
     func forgetGimbal() {
         database.virl.followGimbalId = nil
-        database.virl.followTiltReversed = nil
+        database.virl.followSteerings = [:]
         setFollowMe(on: false)
         subjectFollower.disconnect()
         updateFollowSettings()
@@ -101,8 +108,7 @@ extension Model {
 
     private func followSettings() -> SubjectFollowerSettings {
         SubjectFollowerSettings(speed: database.virl.followSpeed,
-                                panReversed: database.virl.followPanReversed,
-                                tiltReversed: database.virl.followTiltReversed)
+                                steerings: database.virl.followSteerings)
     }
 
     private func updateFollowView() {
@@ -129,10 +135,10 @@ extension Model {
         } else {
             longSide
         }
+        let camera = device.position == .front ? "front" : "back"
         return FollowView(tangentX: tangentX,
                           tangentY: tangentX / aspectRatio,
-                          mirrored: getVideoMirroredOnStream(device: device),
-                          front: device.position == .front)
+                          camera: getVideoMirroredOnStream(device: device) ? camera + "Mirrored" : camera)
     }
 
     private func showFollowHint() {
@@ -192,9 +198,15 @@ extension Model: SubjectFollowerDelegate {
         }
     }
 
-    nonisolated func subjectFollowerTiltReversed(reversed: Bool) {
+    nonisolated func subjectFollowerSteering(camera: String, steering: FollowSteering?) {
         DispatchQueue.main.async {
-            self.database.virl.followTiltReversed = reversed
+            self.database.virl.followSteerings[camera] = steering
+        }
+    }
+
+    nonisolated func subjectFollowerLearning(on: Bool) {
+        DispatchQueue.main.async {
+            self.virlFollow.learning = on
         }
     }
 }
