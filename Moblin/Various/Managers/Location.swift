@@ -65,6 +65,11 @@ class Location: NSObject, ObservableObject {
         backgroundActivity.start()
     }
 
+    func requestAuthorization() {
+        manager.delegate = self
+        manager.requestWhenInUseAuthorization()
+    }
+
     func stop() {
         logger.debug("location: Stop")
         onUpdate = nil

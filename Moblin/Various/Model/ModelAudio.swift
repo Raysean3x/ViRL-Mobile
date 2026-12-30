@@ -404,7 +404,7 @@ extension Model {
 
     func updateIsBluetoothAudioOutput() {
         isBluetoothAudioOutput = AVAudioSession.sharedInstance().currentRoute.outputs.contains {
-            [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE].contains($0.portType)
+            [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE, .headphones, .usbAudio].contains($0.portType)
         }
     }
 

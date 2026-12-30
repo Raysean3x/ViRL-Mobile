@@ -89,7 +89,7 @@ private struct ToolkitAddresses: Codable {
     let token: String?
 }
 
-private struct ToolkitError: LocalizedError {
+struct ToolkitError: LocalizedError {
     let message: String
     let status: Int
 
@@ -107,6 +107,10 @@ class ToolkitProvider: ObservableObject {
     @Published var control: ToolkitControl?
     @Published var invite: ToolkitInvite?
     @Published var presentingExternalCamera = false
+    @Published var people: ToolkitPeople?
+    @Published var peopleError: String?
+    @Published var sendingPeople = false
+    @Published var newGuest: ToolkitPerson?
     var cameraBeforeExternal: CameraId?
     var browser: NWBrowser?
     var refreshing = false
@@ -141,7 +145,7 @@ private func toolkitRequest(page: String,
                             timeout: Double,
                             token: String? = nil,
                             install: String,
-                            body: [String: String]? = nil) async throws -> Data
+                            body: Data? = nil) async throws -> Data
 {
     guard isToolkitPage(url: page), let url = URL(string: page + path) else {
         throw ToolkitError(message: String(localized: "That address isn't a ViRL Toolkit."), status: 0)
@@ -154,7 +158,7 @@ private func toolkitRequest(page: String,
     if let body {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(body)
+        request.httpBody = body
     }
     let (data, response) = try await URLSession.shared.data(for: request)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -241,7 +245,7 @@ extension Model {
                                                     path: "/pair",
                                                     timeout: 6,
                                                     install: database.virl.install,
-                                                    body: body)
+                                                    body: JSONEncoder().encode(body))
                 let addresses = try JSONDecoder().decode(ToolkitAddresses.self, from: data)
                 guard let token = addresses.token, addresses.home != nil || addresses.away != nil else {
                     message = String(localized: "Update ViRL Toolkit on your PC, then try again.")
@@ -340,6 +344,7 @@ extension Model {
         virl.awayPage = ""
         toolkit.state = .none
         toolkit.control = nil
+        toolkit.people = nil
         storeSettings()
     }
 
@@ -423,6 +428,18 @@ extension Model {
         }
     }
 
+    func toolkitCall(path: String, timeout: Double, body: Data? = nil) async throws -> Data {
+        guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
+            throw ToolkitError(message: String(localized: "ViRL Toolkit isn't connected"), status: 0)
+        }
+        return try await toolkitRequest(page: page,
+                                        path: path,
+                                        timeout: timeout,
+                                        token: token,
+                                        install: database.virl.install,
+                                        body: body)
+    }
+
     func updateToolkitControl() async {
         guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
             refreshToolkit()
@@ -455,7 +472,7 @@ extension Model {
                                              timeout: 12,
                                              token: token,
                                              install: database.virl.install,
-                                             body: order)
+                                             body: JSONEncoder().encode(order))
             } catch {
                 makeErrorToast(title: String(localized: "That didn't work"),
                                subTitle: error.localizedDescription)

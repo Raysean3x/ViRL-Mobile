@@ -318,6 +318,14 @@ private struct SettingsContentView: View {
                 Label("Weak signal", systemImage: "wifi.exclamationmark")
             }
             NavigationLink {
+                SignalMapView(model: model,
+                              virl: database.virl,
+                              signalMap: model.signalMap,
+                              location: model.signalMap.location)
+            } label: {
+                Label("Signal map", systemImage: "map")
+            }
+            NavigationLink {
                 CameraSettingsView(database: database, stream: model.stream, color: database.color)
             } label: {
                 Label("Camera", systemImage: "camera")

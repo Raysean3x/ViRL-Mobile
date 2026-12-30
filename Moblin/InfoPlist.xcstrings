@@ -618,7 +618,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "ViRL Mobile can display your location and/or speed on screen and stream."
+            "value" : "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak."
           }
         },
         "zh-Hant-TW" : {
@@ -642,7 +642,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "ViRL Mobile can display your location and/or speed on screen and stream."
+            "value" : "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak."
           }
         },
         "fr" : {

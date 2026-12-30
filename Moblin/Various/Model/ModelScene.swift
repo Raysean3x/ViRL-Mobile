@@ -1424,6 +1424,9 @@ extension Model {
             effects.append(drawOnStreamEffect)
         }
         effects += registerGlobalVideoEffectsOnTop()
+        if virlState.hidden {
+            effects.append(virlState.privacyEffect)
+        }
         media.setPendingAfterAttachEffects(effects: effects,
                                            rotation: scene.videoSourceRotation,
                                            mirror: scene.mirror)

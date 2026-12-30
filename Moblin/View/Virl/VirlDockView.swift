@@ -86,6 +86,21 @@ private struct ClockView: View {
     }
 }
 
+private struct BatteryTimeView: View {
+    @ObservedObject var state: VirlState
+
+    var body: some View {
+        if let batteryTimeLeft = state.batteryTimeLeft {
+            Text(batteryTimeLeft)
+                .font(.system(size: 12))
+                .foregroundStyle(VirlTheme.soft)
+                .monospacedDigit()
+                .fixedSize()
+                .accessibilityLabel("Battery left: \(batteryTimeLeft)")
+        }
+    }
+}
+
 struct VirlHeaderView: View {
     let model: Model
 
@@ -95,6 +110,7 @@ struct VirlHeaderView: View {
             ClockView(status: model.statusOther)
             if isPhone() {
                 BatteryView(model: model, battery: model.battery)
+                BatteryTimeView(state: model.virlState)
             }
         }
     }

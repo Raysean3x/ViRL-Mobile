@@ -648,6 +648,7 @@ extension Model {
             let speed = Int64(media.getVideoStreamBitrate(bitrate: stream.bitrate))
             bitrate.bitsPerSecond = speed
             updateVirlSignal(speed: speed)
+            updateSignalMap(speed: speed)
             streamingHistoryStream?.updateBitrate(bitrate: speed)
             let speedMbpsOneDecimal = String(format: "%.1f", Double(speed) / 1_000_000)
             if speedMbpsOneDecimal != bitrate.speedMbpsOneDecimal {
@@ -679,6 +680,7 @@ extension Model {
             }
         } else if bitrate.speedAndTotal != noValue {
             resetVirlSignal()
+            updateSignalMap(speed: nil)
             bitrate.bitsPerSecond = nil
             bitrate.speedMbpsOneDecimal = noValue
             bitrate.speedAndTotal = noValue

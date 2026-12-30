@@ -221,12 +221,12 @@ struct ChatTextToSpeechSettingsView: View {
                 Text("Do not say messages that contains mentions, except when you are mentioned.")
             }
             Section {
-                Toggle("Bluetooth speaker only", isOn: $chat.textToSpeechBluetoothSpeakerOnly)
+                Toggle("Only in my earbuds", isOn: $chat.textToSpeechBluetoothSpeakerOnly)
                     .onChange(of: chat.textToSpeechBluetoothSpeakerOnly) { _ in
                         model.stopTextToSpeechIfOutputNotAllowed()
                     }
             } footer: {
-                Text("Only say messages when a Bluetooth speaker or headset is the audio output.")
+                Text("Only say messages when earbuds or a headset are connected.")
             }
         }
         .onAppear {

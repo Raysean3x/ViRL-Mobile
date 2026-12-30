@@ -1107,8 +1107,8 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds and connects to ViRL Toolkit on your PC.";
-				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can display your location and/or speed on screen and stream.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can display your location and/or speed on screen and stream.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile live streams audio from the microphone.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile shows selected images as overlays.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ViRL Mobile shows selected images as overlays.";
@@ -1175,8 +1175,8 @@
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds and connects to ViRL Toolkit on your PC.";
-				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can display your location and/or speed on screen and stream.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can display your location and/or speed on screen and stream.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile live streams audio from the microphone.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile shows selected images as overlays.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ViRL Mobile shows selected images as overlays.";

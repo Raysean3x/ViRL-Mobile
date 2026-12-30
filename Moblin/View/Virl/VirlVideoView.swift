@@ -36,6 +36,30 @@ struct VirlPausedView: View {
     }
 }
 
+struct VirlPrivacyView: View {
+    let model: Model
+    @ObservedObject var state: VirlState
+
+    var body: some View {
+        if state.hidden {
+            VStack {
+                Button {
+                    model.setHideAll(on: false)
+                } label: {
+                    Label("Hidden and muted. Tap to show again", systemImage: "eye.slash.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(10)
+                        .background(Capsule().fill(.black.opacity(0.6)))
+                }
+                .buttonStyle(.plain)
+                .padding(10)
+                Spacer()
+            }
+        }
+    }
+}
+
 struct VirlTabBarView: View {
     let model: Model
     let selected: VirlTab

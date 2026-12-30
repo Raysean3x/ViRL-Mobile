@@ -102,6 +102,13 @@ struct VirlCameraPanelView: View {
             section(title: "External camera", cameras: videoSources.rtmp)
             SecondCameraView(model: model, virl: model.database.virl)
             Section {
+                NavigationLink {
+                    VirlPeopleView(model: model, toolkit: model.toolkit)
+                } label: {
+                    Label("Someone else's camera", systemImage: "person.2.fill")
+                }
+            }
+            Section {
                 Button {
                     model.toolkit.presentingExternalCamera = true
                 } label: {

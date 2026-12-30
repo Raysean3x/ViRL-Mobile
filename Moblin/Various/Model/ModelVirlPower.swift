@@ -26,6 +26,12 @@ enum VirlTab: CaseIterable {
 class VirlState: ObservableObject {
     @Published var previewPaused = false
     @Published var powerSaving = false
+    @Published var hidden = false
+    @Published var batteryTimeLeft: String?
+    let privacyEffect = PrivacyEffect()
+    var mutedBeforeHidden = false
+    var batteryTime = BatteryTimeEstimator()
+    let startTime = ContinuousClock.now
     @Published var signal: VirlSignal = .good
     var pendingSignal: VirlSignal = .good
     var pendingSignalCount = 0
@@ -42,6 +48,9 @@ extension Model {
         for stream in database.streams {
             stream.backgroundStreaming = true
             stream.backgroundStreamingPiP = true
+        }
+        if !database.chat.textToSpeechEnabled {
+            database.chat.textToSpeechBluetoothSpeakerOnly = true
         }
     }
 
@@ -108,6 +117,41 @@ extension Model {
         } else {
             restoreScreenBrightness()
             makeToast(title: String(localized: "Power saving off"))
+        }
+    }
+
+    func setHideAll(on: Bool) {
+        guard on != virlState.hidden else {
+            return
+        }
+        virlState.hidden = on
+        if on {
+            virlState.mutedBeforeHidden = audio.muted
+            setMuted(value: true)
+        } else {
+            setMuted(value: virlState.mutedBeforeHidden)
+        }
+        setQuickButton(type: .mute, isOn: audio.muted)
+        setFilterQuickButton(type: .hideAll, on: on)
+        UINotificationFeedbackGenerator().notificationOccurred(on ? .warning : .success)
+    }
+
+    func updateBatteryTimeLeft() {
+        let seconds = virlState.startTime.duration(to: .now).seconds
+        if isBatteryCharging() {
+            virlState.batteryTime.reset()
+        } else {
+            virlState.batteryTime.update(level: battery.level, seconds: seconds)
+        }
+        var text: String?
+        if database.virl.batteryTime, let left = virlState.batteryTime.secondsLeft(seconds: seconds) {
+            let minutes = Int(left / 60)
+            text = minutes >= 60
+                ? String(localized: "\(minutes / 60)h \(minutes % 60)m")
+                : String(localized: "\(minutes)m")
+        }
+        if virlState.batteryTimeLeft != text {
+            virlState.batteryTimeLeft = text
         }
     }
 

@@ -806,7 +806,7 @@ class SettingsChat: Codable, ObservableObject {
     @Published var textToSpeechFilter: Bool = true
     @Published var textToSpeechFilterMentions: Bool = true
     @Published var textToSpeechFilterMentionsOnlyAtStart: Bool = false
-    @Published var textToSpeechBluetoothSpeakerOnly: Bool = false
+    @Published var textToSpeechBluetoothSpeakerOnly: Bool = true
     @Published var ttsMonster: SettingsTtsMonster = .init()
     @Published var elevenLabs: SettingsElevenLabs = .init()
     @Published var mirrored: Bool = false

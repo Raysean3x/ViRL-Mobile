@@ -54,6 +54,16 @@ struct VirlScreenSettingsView: View {
                 """)
             }
             Section {
+                Toggle("Show battery time left", isOn: $virl.batteryTime)
+                    .onChange(of: virl.batteryTime) { _ in
+                        model.updateBatteryTimeLeft()
+                    }
+            } footer: {
+                Text(
+                    "Shows next to the battery once your phone has used enough to tell, often 10 to 20 minutes."
+                )
+            }
+            Section {
                 Toggle("Opening animation", isOn: $virl.openingAnimation)
             }
             Section {

@@ -304,6 +304,13 @@ struct ToolkitView: View {
                         .disabled(model.isLive)
                     }
                 }
+                Section {
+                    NavigationLink {
+                        VirlPeopleView(model: model, toolkit: toolkit)
+                    } label: {
+                        Label("People on your stream", systemImage: "person.2.fill")
+                    }
+                }
                 if let control = toolkit.control {
                     ToolkitControlsView(model: model, control: control)
                 }

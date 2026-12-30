@@ -538,6 +538,7 @@ final class Model: NSObject, ObservableObject {
     let quickButtons = QuickButtons()
     let toolkit = ToolkitProvider()
     let virlState = VirlState()
+    let signalMap = SignalMapProvider()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
     let mic = Mic()
@@ -2636,6 +2637,7 @@ final class Model: NSObject, ObservableObject {
         }
         streamingHistoryStream?.updateLowestBatteryLevel(level: battery.level)
         updatePowerSavingFromBattery()
+        updateBatteryTimeLeft()
         if battery.level <= 0.07, !isBatteryCharging(), !isMac(), battery.level != -1 {
             makeWarningToast(title: lowBatteryMessage, vibrate: true)
             if database.chat.botEnabled, database.chat.botSendLowBatteryWarning {

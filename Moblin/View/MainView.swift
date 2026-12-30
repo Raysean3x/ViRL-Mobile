@@ -550,6 +550,7 @@ struct MainView: View {
                 browserWidgets(streamSize: layout.size)
                 TallyView(tally: model.tally)
                 VirlPausedView(model: model, state: model.virlState)
+                VirlPrivacyView(model: model, state: model.virlState)
             }
             .frame(width: layout.size.width, height: layout.size.height)
             .offset(layout.offset)

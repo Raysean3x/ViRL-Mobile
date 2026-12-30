@@ -388,6 +388,10 @@ struct QuickButtonsInnerView: View {
         model.togglePhotoShoot()
     }
 
+    private func hideAllAction() {
+        model.setHideAll(on: !model.virlState.hidden)
+    }
+
     private func powerSavingAction() {
         model.setPowerSaving(on: !model.virlState.powerSaving)
     }
@@ -905,12 +909,12 @@ struct QuickButtonsInnerView: View {
                             moblinInMouthAction()
                             stopFilteringUnlessPresentingDialog()
                         }
-                    case .privacy:
+                    case .hideAll:
                         QuickButtonImage(model: model,
                                          button: button,
                                          buttonSize: size)
                         {
-                            privacyAction()
+                            hideAllAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .beauty:
@@ -972,6 +976,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             photoShootAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .privacy:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            privacyAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .powerSaving:

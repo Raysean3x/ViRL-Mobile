@@ -34,9 +34,10 @@ enum SettingsVirlButtonSize: String, Codable, CaseIterable {
     }
 }
 
-private let virlLayoutVersion = 2
+private let virlLayoutVersion = 3
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
+    .hideAll,
     .record,
     .snapshot,
     .widgets,
@@ -59,6 +60,9 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var smartQuality: Bool = true
     @Published var powerSavingAuto: Bool = false
     @Published var miniWindow: Bool = true
+    @Published var batteryTime: Bool = false
+    @Published var signalMapWarnings: Bool = true
+    @Published var signalMap: Bool = false
     @Published var pipEnabled: Bool = false
     @Published var pipCorner: SettingsAlignment = .bottomRight
     @Published var pipSize: Double = 28
@@ -85,6 +89,9 @@ class SettingsVirl: Codable, ObservableObject {
         case smartQuality
         case powerSavingAuto
         case miniWindow
+        case batteryTime
+        case signalMapWarnings
+        case signalMap
         case pipEnabled
         case pipCorner
         case pipSize
@@ -113,6 +120,9 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.smartQuality, smartQuality)
         try container.encode(.powerSavingAuto, powerSavingAuto)
         try container.encode(.miniWindow, miniWindow)
+        try container.encode(.batteryTime, batteryTime)
+        try container.encode(.signalMapWarnings, signalMapWarnings)
+        try container.encode(.signalMap, signalMap)
         try container.encode(.pipEnabled, pipEnabled)
         try container.encode(.pipCorner, pipCorner)
         try container.encode(.pipSize, pipSize)
@@ -144,6 +154,9 @@ class SettingsVirl: Codable, ObservableObject {
         smartQuality = container.decode(.smartQuality, Bool.self, true)
         powerSavingAuto = container.decode(.powerSavingAuto, Bool.self, false)
         miniWindow = container.decode(.miniWindow, Bool.self, true)
+        batteryTime = container.decode(.batteryTime, Bool.self, false)
+        signalMapWarnings = container.decode(.signalMapWarnings, Bool.self, true)
+        signalMap = container.decode(.signalMap, Bool.self, false)
         pipEnabled = container.decode(.pipEnabled, Bool.self, false)
         pipCorner = container.decode(.pipCorner, SettingsAlignment.self, .bottomRight)
         pipSize = container.decode(.pipSize, Double.self, 28)
