@@ -151,8 +151,15 @@ struct VirlMicView: View {
             }
         }
         .overlay {
-            RoundedRectangle(cornerRadius: VirlTheme.corner)
-                .strokeBorder(VirlTheme.bad, lineWidth: audio.muted ? 1.5 : 0)
+            if audio.muted {
+                RoundedRectangle(cornerRadius: VirlTheme.corner)
+                    .strokeBorder(VirlTheme.bad, lineWidth: 1.5)
+            } else if !state.powerSaving {
+                VirlMicRingView(getLevel: {
+                    model.media.getAudioLevel()
+                })
+                .allowsHitTesting(false)
+            }
         }
         .onTapGesture(count: 2) {
             toggleMute()

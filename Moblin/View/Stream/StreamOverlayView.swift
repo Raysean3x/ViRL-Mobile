@@ -37,6 +37,13 @@ struct ChatOverlayView: View {
     let fullSize: Bool
 
     var body: some View {
+        if fullSize || show.chatPhone {
+            chatView()
+        }
+    }
+
+    @ViewBuilder
+    private func chatView() -> some View {
         if orientation.isPortrait {
             VStack {
                 StreamOverlayChatView(
@@ -47,14 +54,7 @@ struct ChatOverlayView: View {
                     chatActivityFeed: chatActivityFeed,
                     fullSize: fullSize
                 )
-                if !fullSize {
-                    if !show.chatPhone {
-                        Rectangle()
-                            .foregroundStyle(.clear)
-                            .frame(height: 85)
-                            .allowsHitTesting(false)
-                    }
-                } else {
+                if fullSize {
                     Divider()
                         .background(.gray)
                         .allowsHitTesting(false)
@@ -79,12 +79,6 @@ struct ChatOverlayView: View {
                             )
                             .frame(width: metrics.size.width * 0.95)
                         }
-                    }
-                    if !fullSize, !show.chatPhone {
-                        Rectangle()
-                            .foregroundStyle(.clear)
-                            .frame(height: chatSettings.bottomPoints)
-                            .allowsHitTesting(false)
                     }
                 }
                 if fullSize {
