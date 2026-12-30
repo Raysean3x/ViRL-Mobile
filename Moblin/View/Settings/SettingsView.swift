@@ -360,5 +360,11 @@ private struct SettingsContentView: View {
         VirlSectionView(title: "App") {
             app()
         }
+        Text("ViRL Mobile, version \(appVersionAndBuild())")
+            .font(.system(size: 13))
+            .foregroundStyle(VirlTheme.soft)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .textSelection(.enabled)
     }
 }

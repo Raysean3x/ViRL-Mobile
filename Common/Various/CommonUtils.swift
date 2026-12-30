@@ -267,6 +267,13 @@ func appVersion() -> String {
     Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
 }
 
+func appVersionAndBuild() -> String {
+    guard let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String else {
+        return appVersion()
+    }
+    return "\(appVersion()).\(build)"
+}
+
 func formatOneDecimal(_ value: some BinaryFloatingPoint) -> String {
     String(format: "%.01f", Double(value))
 }

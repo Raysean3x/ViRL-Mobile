@@ -46,7 +46,7 @@ struct AboutSettingsView: View {
                 Text("Quick help")
             }
             Section {
-                TextItemLocalizedView(name: "Version", value: appVersion())
+                TextItemLocalizedView(name: "Version", value: appVersionAndBuild())
                 NavigationLink {
                     AboutAttributionsSettingsView()
                 } label: {

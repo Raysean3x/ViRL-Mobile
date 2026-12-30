@@ -6,7 +6,7 @@ private let maximumFileLogLines = 100
 func createFileLog() -> [String] {
     var log = [
         "",
-        "Version: \(appVersion())",
+        "Version: \(appVersionAndBuild())",
         "Date: \(formatDate(.now))",
         "",
     ]
@@ -25,7 +25,7 @@ extension Model {
     }
 
     func formatLog(log: Deque<LogEntry>) -> URL {
-        var data = "Version: \(appVersion())\n"
+        var data = "Version: \(appVersionAndBuild())\n"
         data += "Debug: \(logger.debugEnabled)\n\n"
         data += log.map { e in e.message }.joined(separator: "\n")
         let url = FileManager.default.temporaryDirectory
