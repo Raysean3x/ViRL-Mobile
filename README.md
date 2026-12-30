@@ -7,10 +7,15 @@ The iPhone app for IRL streaming with ViRL Toolkit.
 - Buttons you arrange yourself, with the camera and mic in use always in view.
 - Takes an external camera, like a Sony A7S III with an HDMI encoder, as its video source.
 
+## Privacy and support
+
+- [Privacy policy](docs/privacy-policy.md)
+- [Help and support](docs/support.md)
+
 ## Building
 
 Builds run on GitHub Actions (`.github/workflows/virl.yml`) and Codemagic (`codemagic.yaml`). The result is
-an unsigned `ViRL-Mobile.ipa` for sideloading.
+an unsigned `ViRL-Mobile.ipa` for sideloading. The second Codemagic build signs the app and sends it to TestFlight.
 
 ## License
 

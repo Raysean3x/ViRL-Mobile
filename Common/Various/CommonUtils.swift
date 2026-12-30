@@ -665,7 +665,7 @@ func sleep(milliSeconds: Int) async throws {
     try await Task.sleep(nanoseconds: UInt64(milliSeconds) * 1_000_000)
 }
 
-let moblinAppGroup = "group.com.eerimoq.Moblin"
+let moblinAppGroup = "group.com.raysean3x.virlmobile"
 
 extension Duration {
     var microseconds: Int64 {

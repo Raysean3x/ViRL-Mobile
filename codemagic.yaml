@@ -38,3 +38,54 @@ workflows:
     artifacts:
       - ViRL-Mobile.ipa
       - build.log
+
+  virl-mobile-store:
+    name: ViRL Mobile for TestFlight and the App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: ViRL Mobile
+    environment:
+      xcode: latest
+      groups:
+        - app_signing
+      vars:
+        BUNDLE_ID: com.raysean3x.virlmobile
+    triggering:
+      events: []
+    scripts:
+      - name: Settings for this build
+        script: |
+          cat > Config/User.xcconfig <<'X'
+          BASE_PRODUCT_BUNDLE_IDENTIFIER = com.raysean3x.virlmobile
+          CAPABILITIES = store
+          X
+          sed -i '' "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = ${PROJECT_BUILD_NUMBER:-1}/" Config/Base.xcconfig
+          grep VERSION Config/Base.xcconfig
+          xcodebuild -version
+      - name: Leave out the watch app
+        script: python3 utils/leave_out_watch.py
+      - name: Get signing files from Apple
+        script: |
+          set -e
+          keychain initialize
+          for id in "$BUNDLE_ID" "$BUNDLE_ID.LiveActivity" "$BUNDLE_ID.ScreenRecording"; do
+            app-store-connect fetch-signing-files "$id" --type IOS_APP_STORE \
+              --strict-match-identifier --create
+          done
+          keychain add-certificates
+          xcode-project use-profiles --project Moblin.xcodeproj
+      - name: Build
+        script: |
+          xcodebuild -downloadComponent MetalToolchain || echo "Metal toolchain download failed"
+          xcode-project build-ipa --project Moblin.xcodeproj --scheme Moblin --config Release \
+            --archive-flags="-destination 'generic/platform=iOS' -skipPackagePluginValidation -skipMacroValidation"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

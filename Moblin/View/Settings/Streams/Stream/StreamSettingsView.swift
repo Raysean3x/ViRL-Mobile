@@ -173,17 +173,6 @@ struct StreamPlatformsSettingsView: View {
         } label: {
             OpenStreamingPlatformLogoAndNameView()
         }
-        NavigationLink {
-            StreamDoinkSettingsView(stream: stream)
-        } label: {
-            HStack {
-                DoinkLogoAndNameView()
-                Spacer()
-                if !stream.doinkAccessToken.isEmpty {
-                    GrayTextView(text: stream.doinkChannelName)
-                }
-            }
-        }
     }
 }
 

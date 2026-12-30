@@ -7,7 +7,6 @@ import GameController
 import HealthKit
 import MediaPlayer
 import PhotosUI
-import StoreKit
 import SwiftUI
 import TrueTime
 import WatchConnectivity
@@ -368,14 +367,6 @@ class StreamOverlay: ObservableObject {
 }
 
 @MainActor
-class Store: ObservableObject {
-    @Published var myIcons: [Icon] = []
-    @Published var iconsInStore: [Icon] = []
-    @Published var iconImage: String = plainIcon.id
-    var hasBoughtSomething: Bool = true
-}
-
-@MainActor
 class DrawOnStream: ObservableObject {
     @Published var lines: [DrawOnStreamLine] = []
     @Published var selectedColor: Color = .pink
@@ -576,7 +567,6 @@ final class Model: NSObject, ObservableObject {
     let controlBar = ControlBar()
     var faceBackgroundImage: CIImage?
     let drawOnStream = DrawOnStream()
-    let store = Store()
     let show = Show()
     let streamOverlay = StreamOverlay()
     let tally = Tally()
@@ -843,7 +833,6 @@ final class Model: NSObject, ObservableObject {
     var latestSetVolumeTime = ContinuousClock.now
     var isBluetoothAudioOutput = false
     private var appStoreUpdateListenerTask: Task<Void, any Error>?
-    var products: [String: Product] = [:]
     var streamTotalBytes: UInt64 = 0
     var fileLog = createFileLog()
     private var ipMonitor = IPMonitor()

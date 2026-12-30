@@ -33,7 +33,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.eerimoq.Moblin</string>
+		<string>group.com.raysean3x.virlmobile</string>
 	</array>
 </dict>
 </plist>

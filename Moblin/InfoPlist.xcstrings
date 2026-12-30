@@ -171,70 +171,10 @@
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kommuniziert mit DJI-Kameras über Bluetooth."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile communicates with DJI cameras using Bluetooth."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile communique avec les caméras DJI par Bluetooth"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile comunica con le fotocamere DJI tramite Bluetooth."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile communiceert met DJI-camera's via Bluetooth."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile komunikuje się z kamerami DJI przez Bluetooth"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile использует Bluetooth для подключения к камерам DJI"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile Bluetooth'u DJI kameraları için kullanır."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 使用藍芽與 DJI 設備進行連線"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 需使用藍牙與 DJI 相機進行通訊。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin使用藍牙和DJI裝置進行通訊"
+            "value" : "ViRL Mobile connects to your gimbal, cameras and heart rate monitor."
           }
         }
       }
@@ -243,82 +183,10 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile streamt live Videos von der Kamera."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile live streams video from the camera."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile transmite vídeo en directo desde la cámara"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile utilise la caméra pour capter et diffuser de la vidéo."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile trasmette in diretta il video della fotocamera."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin은 카메라에서 비디오를 실시간 스트리밍합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile streamt live video van de camera."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile stremuje live z kamery"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile транслирует видео с камеры"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yayın yaparken kameranızı kullanır."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 串流影像來自相機。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 實況畫面來自相機。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin直播畫面來自鏡頭"
+            "value" : "ViRL Mobile uses the camera for your live stream and recordings."
           }
         }
       }
@@ -393,64 +261,10 @@
       "comment" : "Privacy - Health Share Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kann deine Herzfrequenz im Stream anzeigen."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile can show your heart rate on stream."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile peut afficher votre fréquence cardiaque sur le stream"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile può mostrare la tua frequenza cardiaca in diretta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kan je hartslag weergeven in de stream."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile może pokazać twoje tętno podczas streamu."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yayınınızda kalp atış hızınızı gösterebilir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以把你的心率顯示在實況上"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以在實況時顯示您的心率。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠在直播顯示你的心跳率"
+            "value" : "ViRL Mobile can show your heart rate and workout on your stream."
           }
         }
       }
@@ -459,64 +273,10 @@
       "comment" : "Privacy - Health Update Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kann deine Herzfrequenz im Stream anzeigen."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile can show your heart rate on stream."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile peut afficher votre fréquence cardiaque sur le stream"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile può mostrare la tua frequenza cardiaca in diretta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kan je hartslag weergeven in de stream."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile może pokazać twoje tętno podczas streamu."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yayınınızda kalp atış hızınızı gösterebilir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以把你的心率顯示在實況上"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以在實況時顯示您的心率。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠在直播顯示你的心跳率"
+            "value" : "ViRL Mobile can save the workout you record while streaming."
           }
         }
       }
@@ -525,82 +285,10 @@
       "comment" : "Privacy - Local Network Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile verwendet Localhost als Eingabe und Ausgabe für die SRT-Bibliothek."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile uses localhost as input and output to SRT library."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile utiliza localhost como entrada y salida a la librería SRT"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile doit devenir un serveur local pour la réception et l'envoi SRT."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile utilizza localhost come input e output per la libreria SRT."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin은 SRT 라이브러리에 대한 입력 및 출력으로 localhost를 사용합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile gebruikt localhost als invoer en uitvoer naar de SRT-bibliotheek."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile używa localhost jako wejście i wyjście użyte w połączeniach SRT"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile использует localhost для ввода и вывода в библиотеке SRT"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yerel ağı SRT kütüphanesi için kullanır."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 使用本地端作為 SRT 函式庫的輸入與輸出。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 使用本機作為輸入與輸出，連接到 SRT 函式庫。\nMoblin 將使用本機進行影音串流傳輸。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin使用localhost作為輸入及輸出到SRT程式庫"
+            "value" : "ViRL Mobile finds ViRL Toolkit, cameras and other gear on your Wi-Fi."
           }
         }
       }
@@ -609,22 +297,10 @@
       "comment" : "Privacy - Location Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kann deinen Standort und/oder deine Geschwindigkeit auf dem Bildschirm anzeigen und streamen."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak."
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile 可以在螢幕和串流畫面上顯示您的定位和/或速度。"
+            "value" : "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak."
           }
         }
       }
@@ -633,70 +309,10 @@
       "comment" : "Privacy - Location When In Use Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kann deinen Standort und/oder deine Geschwindigkeit auf dem Bildschirm anzeigen und streamen."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile can show your location or speed on your stream, and remember where your signal is weak."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile peut afficher votre position et/ou votre vitesse sur l’écran et sur le stream."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile può mostrare la tua posizione e/o velocità sullo schermo e in diretta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kan uw locatie en/of snelheid op het scherm weergeven en streamen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile może pokazać twoją lokalizacje i/lub prędkość na ekranie i podczas streamu"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile может отображать ваше местоположение и/или скорость на экране и на стриме."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile konumunuzu ve hızınızı yayınınızda gösterebilir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以顯示你的位置、時速等資訊於實況畫面上。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以在實況及畫面上顯示您的定位和移動速度。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠在畫面及直播中顯示你的定位或速度"
+            "value" : "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak."
           }
         }
       }
@@ -705,82 +321,10 @@
       "comment" : "Privacy - Microphone Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile streamt live den Ton vom Mikrofon."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile live streams audio from the microphone."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile transmite en directo el audio del micrófono"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile utilise le microphone pour capter l'audio à diffuser."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile trasmette in diretta l'audio del microfono."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin은 마이크에서 오디오를 실시간 스트리밍합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile streamt live audio via de microfoon."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile może przekazywać dźwięk z milkrofonu"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile транслирует аудио с микрофона."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yayın yaparken mikrofonunuzu kullanır."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 串流音源來自麥克風。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 透過麥克風音訊進行實況。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin直播音訊來自麥克風"
+            "value" : "ViRL Mobile uses the microphone for your live stream and recordings, and to talk with friends."
           }
         }
       }
@@ -789,82 +333,10 @@
       "comment" : "Privacy - Photo Library Additions Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile zeigt ausgewählte Bilder als Overlays an."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile shows selected images as overlays."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile muestra las imágenes seleccionadas en el overlay"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile accède à la bibliothèque pour afficher des images stockées localement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile mostra le immagini selezionate come overlay."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin은 선택한 이미지를 오버레이로 표시합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile toont geselecteerde afbeeldingen als overlays."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile pokazuje wybrane obrazy jako warstwy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile отображает выбранные изображения как оверлеи."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile seçilen görüntüleri üst üste yerleştirir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 顯示所選圖片為圖層。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 將選定圖片用懸浮顯示。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠將圖片作為圖層顯示"
+            "value" : "ViRL Mobile saves your recordings and snapshots to Photos."
           }
         }
       }
@@ -873,82 +345,10 @@
       "comment" : "Privacy - Photo Library Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile zeigt ausgewählte Bilder als Overlays an."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile shows selected images as overlays."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile muestra las imágenes seleccionadas en el overlay"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile affiche les images sélectionnés en calques dans la vue."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile mostra le immagini selezionate come overlay."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin은 선택한 이미지를 오버레이로 표시합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile toont geselecteerde afbeeldingen als overlays."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile pokazuje wybrane obrazy jako warstwy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile отображает выбранные изображения как оверлеи."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile seçilen görüntüleri üst üste yerleştirir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 顯示所選圖片為圖層。"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 將選定圖片用懸浮顯示。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠將圖片作為圖層顯示"
+            "value" : "ViRL Mobile lets you pick images and videos to show on your stream."
           }
         }
       }
@@ -957,64 +357,10 @@
       "comment" : "Privacy - Speech Recognition Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kann dem Stream eine Transkription hinzufügen."
-          }
-        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "ViRL Mobile can add transcription to the stream."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "ViRL Mobile peut ajouter la transcription au stream"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile può aggiungere la trascrizione allo stream."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile kan transcriptie aan de stream toevoegen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile może transkrybować stream"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile yayınınızda altyazı ekleyebilir."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以增加轉場到實況中"
-          }
-        },
-        "zh-Hant-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ViRL Mobile 可以將語音自動轉成文字顯示於實況。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moblin能夠在直播加入文字轉錄"
+            "value" : "ViRL Mobile turns what you say into subtitles on your stream."
           }
         }
       }

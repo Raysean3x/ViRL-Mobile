@@ -1,5 +1,7 @@
 import SwiftUI
 
+private let virlMobileDocsUrl = "https://github.com/Raysean3x/ViRL-Mobile/blob/main/docs"
+
 private struct MacUpdateView: View {
     let model: Model
     @ObservedObject var macUpdate: MacUpdate
@@ -51,6 +53,14 @@ struct AboutSettingsView: View {
                     AboutAttributionsSettingsView()
                 } label: {
                     Text("Attributions")
+                }
+            }
+            Section {
+                ExternalUrlButtonView(url: "\(virlMobileDocsUrl)/privacy-policy.md") {
+                    Text("Privacy policy")
+                }
+                ExternalUrlButtonView(url: "\(virlMobileDocsUrl)/support.md") {
+                    Text("Help and support")
                 }
             }
             if isMac() {

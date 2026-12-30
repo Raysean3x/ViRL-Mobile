@@ -87,7 +87,6 @@ extension Model {
         setExternalCameraVideoRange()
         setPhotosImageQuality()
         setCurrentStream()
-        updateIconImageFromDatabase()
         updateMics()
         updateVideoSources()
         show.chatPhone = isChatPhone()
