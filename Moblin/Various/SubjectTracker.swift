@@ -1,8 +1,12 @@
 import CoreGraphics
+import CoreImage
 import Foundation
 import Vision
 
-private let relockSeconds = 2.0
+private let sameSubjectOverlap = 0.4
+private let traceSeconds = 4.0
+private let smallHeight = 0.22
+private let wholePictureInterval = 4
 private let objectLostConfidence: Float = 0.3
 private let objectLostSeconds = 1.5
 private let largestObjectSize = 0.8
@@ -26,12 +30,19 @@ final class SubjectTracker {
     private var latestTime = 0.0
     private var sequenceHandler = VNSequenceRequestHandler()
     private var objectObservation: VNDetectedObjectObservation?
+    private var matcher = SubjectMatcher()
+    private var traceHandler = VNSequenceRequestHandler()
+    private var traceObservation: VNDetectedObjectObservation?
+    private var traceStartTime = 0.0
+    private var frameCount = 0
 
     func followLargestPerson() {
         kind = .person
         pick = nil
         latestBox = nil
         objectObservation = nil
+        matcher.reset()
+        traceObservation = nil
     }
 
     func select(point: CGPoint) {
@@ -52,12 +63,15 @@ final class SubjectTracker {
     }
 
     private func handlePick(imageBuffer: CVPixelBuffer, time: Double, point: CGPoint) -> TrackedSubject? {
-        let person = detectPersons(imageBuffer: imageBuffer)
+        let person = detectPersons(imageBuffer: imageBuffer, wholeBodies: true)
             .filter { $0.insetBy(dx: -0.02, dy: -0.02).contains(point) }
             .min { area($0) < area($1) }
         if let person {
             kind = .person
             objectObservation = nil
+            let look = makeLooks(imageBuffer: imageBuffer, boxes: [person]).first ?? nil
+            matcher.start(candidate: SubjectCandidate(box: person, look: look), time: time)
+            startTrace(box: person, time: time)
             return makePerson(box: person, time: time)
         }
         kind = .object
@@ -68,21 +82,112 @@ final class SubjectTracker {
     }
 
     private func trackPerson(imageBuffer: CVPixelBuffer, time: Double) -> TrackedSubject? {
-        let persons = detectPersons(imageBuffer: imageBuffer)
-        guard let latestBox, time - latestTime < relockSeconds else {
-            guard let person = persons.max(by: { area($0) < area($1) }) else {
-                return nil
-            }
-            return makePerson(box: person, time: time)
+        let traced = trace(imageBuffer: imageBuffer)
+        let persons = findPersons(imageBuffer: imageBuffer, traced: traced?.box, time: time)
+        let looks = makeLooks(imageBuffer: imageBuffer, boxes: persons + (traced.map { [$0.box] } ?? []))
+        let candidates = persons.enumerated()
+            .map { SubjectCandidate(box: $0.element, look: looks[$0.offset]) }
+        let subjectTrace = traced.map {
+            SubjectTrace(box: $0.box, confidence: $0.confidence, look: looks[persons.count])
         }
-        let reach = max(latestBox.width, 0.05) * (1 + 1.5 * (time - latestTime))
-        let person = persons
-            .filter { distance($0, latestBox) < reach && isSimilarSize($0, latestBox) }
-            .min { distance($0, latestBox) < distance($1, latestBox) }
-        guard let person else {
+        switch matcher.update(time: time, candidates: candidates, trace: subjectTrace) {
+        case let .found(index):
+            let box = persons[index]
+            if traced.map({ overlap($0.box, box) < sameSubjectOverlap }) ?? true
+                || time - traceStartTime > traceSeconds
+            {
+                startTrace(box: box, time: time)
+            }
+            return makePerson(box: box, time: time)
+        case .bridged:
+            return traced.map { makePerson(box: $0.box, time: time) }
+        case .none:
             return nil
         }
-        return makePerson(box: person, time: time)
+    }
+
+    private func startTrace(box: CGRect, time: Double) {
+        let box = box.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard box.width > 0.01, box.height > 0.01 else {
+            traceObservation = nil
+            return
+        }
+        traceHandler = VNSequenceRequestHandler()
+        traceObservation = VNDetectedObjectObservation(boundingBox: flip(box))
+        traceStartTime = time
+    }
+
+    private func trace(imageBuffer: CVPixelBuffer) -> (box: CGRect, confidence: Double)? {
+        guard let traceObservation else {
+            return nil
+        }
+        let request = VNTrackObjectRequest(detectedObjectObservation: traceObservation)
+        request.trackingLevel = .fast
+        try? traceHandler.perform([request], on: imageBuffer)
+        guard let observation = request.results?.first as? VNDetectedObjectObservation,
+              observation.confidence > 0.1
+        else {
+            self.traceObservation = nil
+            return nil
+        }
+        self.traceObservation = observation
+        return (flip(observation.boundingBox), Double(observation.confidence))
+    }
+
+    private func findPersons(imageBuffer: CVPixelBuffer, traced: CGRect?, time: Double) -> [CGRect] {
+        frameCount += 1
+        guard let expected = matcher.expectedBox(time: time) else {
+            return detectPersons(imageBuffer: imageBuffer, wholeBodies: true)
+        }
+        var persons: [CGRect] = []
+        let isSmall = expected.height < smallHeight
+        if !isSmall || frameCount % wholePictureInterval == 0 {
+            persons = detectPersons(imageBuffer: imageBuffer, wholeBodies: false)
+        }
+        if persons.contains(where: { overlap($0, traced ?? expected) > sameSubjectOverlap }) {
+            return persons
+        }
+        let closer = detectPersons(imageBuffer: imageBuffer,
+                                   region: makeRegion(around: traced ?? expected),
+                                   wholeBodies: true)
+        return persons + closer.filter { person in
+            !persons.contains { overlap($0, person) > sameSubjectOverlap }
+        }
+    }
+
+    private func makeRegion(around box: CGRect) -> CGRect {
+        box.insetBy(dx: -max(box.width * 1.2, 0.08), dy: -max(box.height * 0.8, 0.1))
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
+    private func makeLooks(imageBuffer: CVPixelBuffer, boxes: [CGRect]) -> [SubjectLook?] {
+        let nothing = [SubjectLook?](repeating: nil, count: boxes.count)
+        let format = CVPixelBufferGetPixelFormatType(imageBuffer)
+        guard !boxes.isEmpty,
+              format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+              || format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+              CVPixelBufferLockBaseAddress(imageBuffer, .readOnly) == kCVReturnSuccess
+        else {
+            return nothing
+        }
+        defer {
+            CVPixelBufferUnlockBaseAddress(imageBuffer, .readOnly)
+        }
+        guard let brightness = CVPixelBufferGetBaseAddressOfPlane(imageBuffer, 0),
+              let chroma = CVPixelBufferGetBaseAddressOfPlane(imageBuffer, 1)
+        else {
+            return nothing
+        }
+        let picture = SubjectPicture(
+            brightness: UnsafePointer(brightness.assumingMemoryBound(to: UInt8.self)),
+            brightnessStride: CVPixelBufferGetBytesPerRowOfPlane(imageBuffer, 0),
+            chroma: UnsafePointer(chroma.assumingMemoryBound(to: UInt8.self)),
+            chromaStride: CVPixelBufferGetBytesPerRowOfPlane(imageBuffer, 1),
+            width: CVPixelBufferGetWidth(imageBuffer) & ~1,
+            height: CVPixelBufferGetHeight(imageBuffer) & ~1
+        )
+        let average = picture.averageBrightness()
+        return boxes.map { picture.look(box: $0, average: average) }
     }
 
     private func trackObject(imageBuffer: CVPixelBuffer, time: Double) -> TrackedSubject? {
@@ -155,22 +260,82 @@ final class SubjectTracker {
         return HandShape(wrist: wrist, thumbTip: point(.thumbTip), fingers: fingers)
     }
 
-    private func detectPersons(imageBuffer: CVPixelBuffer) -> [CGRect] {
-        let bodyRequest = VNDetectHumanRectanglesRequest()
-        bodyRequest.upperBodyOnly = true
-        let faceRequest = VNDetectFaceRectanglesRequest()
-        let handler = VNImageRequestHandler(cvPixelBuffer: imageBuffer)
-        guard (try? handler.perform([bodyRequest, faceRequest])) != nil else {
+    private func detectPersons(imageBuffer: CVPixelBuffer, region: CGRect, wholeBodies: Bool) -> [CGRect] {
+        let image = CIImage(cvPixelBuffer: imageBuffer)
+        let imageWidth = Double(image.extent.width)
+        let imageHeight = Double(image.extent.height)
+        let wanted = CGRect(x: Double(region.minX) * imageWidth,
+                            y: (1 - Double(region.maxY)) * imageHeight,
+                            width: Double(region.width) * imageWidth,
+                            height: Double(region.height) * imageHeight)
+        let area = wanted.integral.intersection(image.extent)
+        guard area.width >= 32, area.height >= 32 else {
             return []
         }
-        let bodies = (bodyRequest.results ?? [])
+        let part = image
+            .cropped(to: area)
+            .transformed(by: CGAffineTransform(translationX: -area.minX, y: -area.minY))
+        let persons = detectPersons(handler: VNImageRequestHandler(ciImage: part),
+                                    aspectRatio: area.width / area.height,
+                                    wholeBodies: wholeBodies)
+        let left = Double(area.minX) / imageWidth
+        let top = 1 - Double(area.maxY) / imageHeight
+        let width = Double(area.width) / imageWidth
+        let height = Double(area.height) / imageHeight
+        return persons.map { person in
+            CGRect(x: left + Double(person.minX) * width,
+                   y: top + Double(person.minY) * height,
+                   width: Double(person.width) * width,
+                   height: Double(person.height) * height)
+        }
+    }
+
+    private func detectPersons(imageBuffer: CVPixelBuffer, wholeBodies: Bool) -> [CGRect] {
+        let width = Double(CVPixelBufferGetWidth(imageBuffer))
+        let height = Double(CVPixelBufferGetHeight(imageBuffer))
+        return detectPersons(handler: VNImageRequestHandler(cvPixelBuffer: imageBuffer),
+                             aspectRatio: width / height,
+                             wholeBodies: wholeBodies)
+    }
+
+    private func detectPersons(handler: VNImageRequestHandler,
+                               aspectRatio: Double,
+                               wholeBodies: Bool) -> [CGRect]
+    {
+        let upperRequest = VNDetectHumanRectanglesRequest()
+        upperRequest.upperBodyOnly = true
+        let wholeRequest = VNDetectHumanRectanglesRequest()
+        wholeRequest.upperBodyOnly = false
+        let faceRequest = VNDetectFaceRectanglesRequest()
+        let requests: [VNRequest] = wholeBodies
+            ? [upperRequest, wholeRequest, faceRequest]
+            : [upperRequest, faceRequest]
+        guard (try? handler.perform(requests)) != nil else {
+            return []
+        }
+        var persons = (upperRequest.results ?? [])
             .filter { $0.confidence > 0.4 }
             .map { flip($0.boundingBox) }
+        if wholeBodies {
+            for observation in wholeRequest.results ?? [] where observation.confidence > 0.4 {
+                let person = upperHalf(flip(observation.boundingBox), aspectRatio: aspectRatio)
+                if !persons.contains(where: { overlap($0, person) > sameSubjectOverlap }) {
+                    persons.append(person)
+                }
+            }
+        }
         let faces = (faceRequest.results ?? [])
             .map { flip($0.boundingBox) }
-            .filter { face in !bodies.contains { $0.contains(CGPoint(x: face.midX, y: face.midY)) } }
+            .filter { face in !persons.contains { $0.contains(CGPoint(x: face.midX, y: face.midY)) } }
             .map(expandFace)
-        return bodies + faces
+        return persons + faces
+    }
+
+    private func upperHalf(_ box: CGRect, aspectRatio: Double) -> CGRect {
+        guard box.height > 2 * box.width * aspectRatio else {
+            return box
+        }
+        return CGRect(x: box.minX, y: box.minY, width: box.width, height: box.height * 0.52)
     }
 
     private func expandFace(_ face: CGRect) -> CGRect {
@@ -227,12 +392,11 @@ final class SubjectTracker {
         box.width * box.height
     }
 
-    private func distance(_ first: CGRect, _ second: CGRect) -> Double {
-        hypot(first.midX - second.midX, first.midY - second.midY)
-    }
-
-    private func isSimilarSize(_ first: CGRect, _ second: CGRect) -> Bool {
-        let ratio = first.width / max(second.width, 0.001)
-        return ratio > 0.4 && ratio < 2.5
+    private func overlap(_ first: CGRect, _ second: CGRect) -> Double {
+        let both = first.intersection(second)
+        guard !both.isNull else {
+            return 0
+        }
+        return area(both) / max(area(first) + area(second) - area(both), 0.0001)
     }
 }
