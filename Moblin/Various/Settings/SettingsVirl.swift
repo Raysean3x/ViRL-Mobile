@@ -110,11 +110,12 @@ enum SettingsVirlActivity: String, Codable, CaseIterable {
     }
 }
 
-private let virlLayoutVersion = 4
+private let virlLayoutVersion = 5
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
     .ingests,
     .obs,
+    .followMe,
     .hideAll,
     .record,
     .snapshot,
@@ -150,6 +151,11 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var pipCorner: SettingsAlignment = .bottomRight
     @Published var pipSize: Double = 28
     var pipWidgetId: UUID?
+    @Published var followSpeed: FollowSpeed = .medium
+    @Published var followTrigger: Bool = true
+    @Published var followPanReversed: Bool = false
+    @Published var followTiltReversed: Bool?
+    var followGimbalId: UUID?
     var lastBackCameraId: String = ""
     var lastFrontCameraId: String = ""
     var layoutVersion: Int = virlLayoutVersion
@@ -184,6 +190,11 @@ class SettingsVirl: Codable, ObservableObject {
         case pipCorner
         case pipSize
         case pipWidgetId
+        case followSpeed
+        case followTrigger
+        case followPanReversed
+        case followTiltReversed
+        case followGimbalId
         case lastBackCameraId
         case lastFrontCameraId
         case layoutVersion
@@ -220,6 +231,11 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.pipCorner, pipCorner)
         try container.encode(.pipSize, pipSize)
         try container.encode(.pipWidgetId, pipWidgetId)
+        try container.encode(.followSpeed, followSpeed)
+        try container.encode(.followTrigger, followTrigger)
+        try container.encode(.followPanReversed, followPanReversed)
+        try container.encode(.followTiltReversed, followTiltReversed)
+        try container.encode(.followGimbalId, followGimbalId)
         try container.encode(.lastBackCameraId, lastBackCameraId)
         try container.encode(.lastFrontCameraId, lastFrontCameraId)
         try container.encode(.layoutVersion, layoutVersion)
@@ -259,6 +275,11 @@ class SettingsVirl: Codable, ObservableObject {
         pipCorner = container.decode(.pipCorner, SettingsAlignment.self, .bottomRight)
         pipSize = container.decode(.pipSize, Double.self, 28)
         pipWidgetId = container.decode(.pipWidgetId, UUID?.self, nil)
+        followSpeed = container.decode(.followSpeed, FollowSpeed.self, .medium)
+        followTrigger = container.decode(.followTrigger, Bool.self, true)
+        followPanReversed = container.decode(.followPanReversed, Bool.self, false)
+        followTiltReversed = container.decode(.followTiltReversed, Bool?.self, nil)
+        followGimbalId = container.decode(.followGimbalId, UUID?.self, nil)
         lastBackCameraId = container.decode(.lastBackCameraId, String.self, "")
         lastFrontCameraId = container.decode(.lastFrontCameraId, String.self, "")
         layoutVersion = container.decode(.layoutVersion, Int.self, 1)

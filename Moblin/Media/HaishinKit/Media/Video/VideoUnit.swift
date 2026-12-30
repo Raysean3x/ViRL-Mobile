@@ -935,6 +935,7 @@ final class VideoUnit: NSObject, @unchecked Sendable {
         )
         let presentationTimeStamp = sampleBuffer.presentationTimeStamp.seconds
         lowFpsImage.handleImageBuffer(modImageBuffer, presentationTimeStamp)
+        subjectFollower.append(imageBuffer: modImageBuffer)
         snapshots.handleTakeSnapshot(
             sampleBuffer,
             modSampleBuffer,

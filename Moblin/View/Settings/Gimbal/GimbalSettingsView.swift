@@ -151,6 +151,7 @@ struct GimbalSettingsView: View {
 
     var body: some View {
         Form {
+            VirlFollowSettingsView(model: model, virl: model.database.virl, follow: model.virlFollow)
             Section {
                 Text("Control ViRL Mobile with gimbals that supports DockKit.")
             }

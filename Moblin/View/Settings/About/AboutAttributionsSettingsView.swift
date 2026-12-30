@@ -190,6 +190,44 @@ private struct AboutAttributionsImagesSettingsView: View {
     }
 }
 
+private let codeAttributions: [Attribution] = [
+    Attribution(
+        name: "om6-ble-protocol",
+        text: [
+            "Osmo Mobile 6 Bluetooth protocol",
+            "Copyright (c) 2026 BlushTTV",
+            "-- https://github.com/BlushTTV/om6-ble-protocol",
+            "-- License: MIT",
+        ]
+    ),
+    Attribution(
+        name: "om7-tracker",
+        text: [
+            "Gimbal speed command and follow tuning",
+            "Copyright (c) 2026 K. Lochan",
+            "-- https://github.com/lochan28/om7-tracker",
+            "-- License: MIT",
+        ]
+    ),
+]
+
+private struct AboutAttributionsCodeSettingsView: View {
+    var body: some View {
+        Form {
+            ForEach(codeAttributions, id: \.name) { attribution in
+                Section {
+                    ForEach(attribution.text, id: \.self) { line in
+                        Text(line)
+                    }
+                } header: {
+                    Text(attribution.name)
+                }
+            }
+        }
+        .navigationTitle("Code")
+    }
+}
+
 struct AboutAttributionsSettingsView: View {
     var body: some View {
         Form {
@@ -202,6 +240,11 @@ struct AboutAttributionsSettingsView: View {
                 AboutAttributionsImagesSettingsView()
             } label: {
                 Text("Images")
+            }
+            NavigationLink {
+                AboutAttributionsCodeSettingsView()
+            } label: {
+                Text("Code")
             }
         }
         .navigationTitle("Attributions")

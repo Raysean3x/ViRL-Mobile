@@ -554,6 +554,7 @@ final class Model: NSObject, ObservableObject {
     let quickButtons = QuickButtons()
     let toolkit = ToolkitProvider()
     let virlState = VirlState()
+    let virlFollow = VirlFollowState()
     let signalMap = SignalMapProvider()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()

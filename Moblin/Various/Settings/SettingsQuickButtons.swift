@@ -72,6 +72,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
     case powerSaving = "Power saving"
     case hideAll = "Hide all"
     case ingests = "Ingests"
+    case followMe = "Follow Me"
 
     init(from decoder: any Decoder) throws {
         var value = try decoder.singleValueContainer().decode(RawValue.self)
@@ -221,8 +222,10 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
             String(localized: "ViRL Toolkit")
         case .ingests:
             String(localized: "Ingests")
+        case .followMe:
+            String(localized: "Follow Me")
         case .hideAll:
-            String(localized: "Blur background")
+            String(localized: "Privacy")
         case .powerSaving:
             String(localized: "Power saving")
         }

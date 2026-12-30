@@ -512,12 +512,16 @@ struct MainView: View {
     }
 
     private func handleVideoTap(size: CGSize, location: CGPoint) {
+        let x = (location.x / size.width).clamped(to: 0 ... 1)
+        let y = (location.y / size.height).clamped(to: 0 ... 1)
+        if model.virlFollow.on {
+            model.selectFollowSubject(x: x, y: y)
+            return
+        }
         guard model.database.tapToFocus else {
             model.setPreviewPaused(on: true)
             return
         }
-        let x = (location.x / size.width).clamped(to: 0 ... 1)
-        let y = (location.y / size.height).clamped(to: 0 ... 1)
         model.setFocusPointOfInterest(focusPoint: CGPoint(x: x, y: y))
     }
 
@@ -559,6 +563,10 @@ struct MainView: View {
                 StreamOverlayTapGridView(camera: model.camera, size: layout.size)
                 browserWidgets(streamSize: layout.size)
                 TallyView(tally: model.tally)
+                VirlFollowOverlayView(model: model,
+                                      state: model.virlState,
+                                      follow: model.virlFollow,
+                                      size: layout.size)
                 VirlPausedView(model: model, state: model.virlState)
                 VirlPrivacyView(model: model, state: model.virlState)
             }

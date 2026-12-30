@@ -396,6 +396,10 @@ struct QuickButtonsInnerView: View {
         model.setHideAll(on: !model.virlState.hidden)
     }
 
+    private func followMeAction() {
+        model.toggleFollowMe()
+    }
+
     private func powerSavingAction() {
         model.setPowerSaving(on: !model.virlState.powerSaving)
     }
@@ -919,6 +923,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             ingestsAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .followMe:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            followMeAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .hideAll:
