@@ -30,6 +30,8 @@ extension Model {
                           subTitle: String(localized: "It turns off by itself when it's bright again."))
             } else {
                 restoreCamera(device: device)
+                makeToast(title: String(localized: "Night mode is off"),
+                          subTitle: String(localized: "It's bright enough again."))
             }
         }
         if isNight {
@@ -45,6 +47,10 @@ extension Model {
         virlNight.on = false
         if let device = cameraDevice {
             restoreCamera(device: device)
+        }
+        if database.virl.nightMode, camera.isExposureAndIsoLocked {
+            makeToast(title: String(localized: "Night mode is off"),
+                      subTitle: String(localized: "You set the ISO or exposure yourself."))
         }
     }
 

@@ -30,6 +30,7 @@ private struct ViewerCountView: View {
 
 struct VirlInfoRowView: View {
     @ObservedObject var state: VirlState
+    @ObservedObject var night: VirlNightState
     @ObservedObject var status: StatusTopLeft
     @ObservedObject var uptime: StreamUptimeProvider
     @ObservedObject var recording: RecordingProvider
@@ -40,7 +41,7 @@ struct VirlInfoRowView: View {
 
     private func isEmpty() -> Bool {
         state.accounts.isEmpty && uptime.uptime == noValue && recording.length == noValue
-            && state.signal == .good && !state.voiceFirst
+            && state.signal == .good && !state.voiceFirst && !night.on
     }
 
     var body: some View {
@@ -51,6 +52,11 @@ struct VirlInfoRowView: View {
                                     status: platformStatus(platform: account.platform))
                 }
                 Spacer(minLength: 0)
+                if night.on {
+                    Image(systemName: "moon.fill")
+                        .foregroundStyle(VirlTheme.accent)
+                        .accessibilityLabel("Night mode is on")
+                }
                 if state.voiceFirst {
                     Label("Voice only", systemImage: "waveform")
                         .foregroundStyle(VirlTheme.bad)

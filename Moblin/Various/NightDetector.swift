@@ -1,7 +1,7 @@
 import Foundation
 
 private let nightLevel = 4.6
-private let dayLevel = 6.0
+private let dayLevel = 5.5
 private let persistSeconds = 4.0
 
 struct NightDetector {

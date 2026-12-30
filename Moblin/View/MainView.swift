@@ -649,6 +649,7 @@ struct MainView: View {
 
     private func infoRow() -> some View {
         VirlInfoRowView(state: model.virlState,
+                        night: model.virlNight,
                         status: model.statusTopLeft,
                         uptime: model.streamUptime,
                         recording: model.recording)
