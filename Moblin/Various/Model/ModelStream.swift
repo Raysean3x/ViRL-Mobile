@@ -3,8 +3,6 @@ import Foundation
 import SwiftUI
 import VideoToolbox
 
-private let lowPowerBitrate: UInt32 = 2_000_000
-
 let fffffMessage = String(localized: "Connection lost")
 let lowBatteryMessage = String(localized: "Low battery")
 
@@ -220,7 +218,7 @@ extension Model {
     private func startNetStreamRtmp() {
         let rtmp = stream.rtmp
         media.rtmpStartStream(url: stream.url,
-                              targetBitrate: getBitrate(),
+                              targetBitrate: stream.bitrate,
                               adaptiveBitrate: rtmp.adaptiveBitrateEnabled)
         updateAdaptiveBitrateRtmpIfEnabled()
     }
@@ -233,7 +231,7 @@ extension Model {
             isSrtla: stream.isSrtla(),
             url: stream.url,
             reconnectTime: 5,
-            targetBitrate: getBitrate(),
+            targetBitrate: stream.bitrate,
             adaptiveBitrateAlgorithm: srt.adaptiveBitrateEnabled
                 ? srt.adaptiveBitrate.algorithm
                 : nil,
@@ -255,7 +253,7 @@ extension Model {
         let rist = stream.rist
         media.ristStartStream(url: stream.url,
                               bonding: rist.bonding,
-                              targetBitrate: getBitrate(),
+                              targetBitrate: stream.bitrate,
                               adaptiveBitrate: rist.adaptiveBitrateEnabled)
         updateAdaptiveBitrateRistIfEnabled()
     }
@@ -856,10 +854,6 @@ extension Model {
             return
         }
         remoteControlStateChanged(state: RemoteControlState(bitrate: preset.id))
-    }
-
-    private func getBitrate() -> UInt32 {
-        statusTopRight.isLowPowerMode ? lowPowerBitrate : stream.bitrate
     }
 
     func setAudioStreamBitrate(stream: SettingsStream) {

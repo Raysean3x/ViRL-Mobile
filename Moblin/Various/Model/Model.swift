@@ -309,7 +309,6 @@ class StatusTopRight: ObservableObject {
     @Published var catPrinterState: CatPrinterState?
     @Published var workoutDeviceState: WorkoutDeviceState?
     @Published var location = noValue
-    @Published var isLowPowerMode = false
 }
 
 @MainActor
