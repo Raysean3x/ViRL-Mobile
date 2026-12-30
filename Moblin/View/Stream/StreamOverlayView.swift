@@ -152,10 +152,13 @@ private struct FrontTorchView: View {
 private struct VideoStatusView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
+    let leadingPadding: CGFloat
 
     var body: some View {
         if virl.videoStatus {
             HStack {
+                LeftOverlayView(model: model, database: model.database)
+                    .padding(.leading, leadingPadding)
                 Spacer()
                 RightOverlayTopView(model: model, database: model.database)
                     .padding(.trailing)
@@ -206,12 +209,9 @@ struct StreamOverlayView: View {
                                        orientation: orientation,
                                        width: width)
                     .padding(.trailing)
-                HStack {
-                    LeftOverlayView(model: model, database: model.database)
-                        .padding(.leading, leadingPadding())
-                    Spacer()
-                }
-                VideoStatusView(model: model, virl: model.database.virl)
+                VideoStatusView(model: model,
+                                virl: model.database.virl,
+                                leadingPadding: leadingPadding())
                 HStack {
                     StreamOverlayDebugView(debugOverlay: model.debugOverlay)
                         .padding(.leading, leadingPadding())

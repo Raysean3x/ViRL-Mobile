@@ -639,6 +639,7 @@ final class Model: NSObject, ObservableObject {
     var soopPlatformStatus: SoopPlatformStatus?
     private var openStreamingPlatformChat: OpenStreamingPlatformChat!
     var youTubeFetchVideoIdStartTime: ContinuousClock.Instant?
+    var youTubeVideoIdSearchTime: ContinuousClock.Instant?
     var youTubePlatformStatus: PlatformStatus = .unknown
     var youTubeStreamUpdateTimePollDelta: ContinuousClock.Duration = .seconds(15)
     var youTubeStreamUpdateTime = ContinuousClock.now
@@ -1968,6 +1969,7 @@ final class Model: NSObject, ObservableObject {
             media.updateVideoStreamBitrate(bitrate: stream.bitrate)
         }
         updateViewers()
+        updateVirlAccounts()
         updateCurrentSsid()
         teslaGetChargeState()
         moblink.streamer?.updateStatus()

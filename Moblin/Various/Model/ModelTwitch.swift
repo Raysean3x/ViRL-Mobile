@@ -60,7 +60,7 @@ extension Model {
     }
 
     func reloadTwitchEventSub() {
-        updateVirlTwitch()
+        updateVirlAccounts()
         twitchEventSub?.stop()
         twitchEventSub = nil
         if isTwitchEventSubConfigured() {
@@ -610,7 +610,7 @@ extension Model {
             return
         }
         stream.twitchLoggedIn = false
-        updateVirlTwitch()
+        updateVirlAccounts()
         makeNotLoggedInToToast(platform: .twitch)
     }
 

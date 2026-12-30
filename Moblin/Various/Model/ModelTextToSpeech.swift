@@ -20,7 +20,10 @@ extension Model {
                 return false
             }
         }
-        if post.platform == .twitch, post.highlight != nil, post.messageId == nil {
+        if [.twitch, .kick].contains(post.platform), post.highlight != nil, post.messageId == nil {
+            return false
+        }
+        if post.platform == .youTube, post.highlight?.kind == .other {
             return false
         }
         if post.bits != nil {

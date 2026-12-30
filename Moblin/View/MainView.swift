@@ -646,12 +646,20 @@ struct MainView: View {
             }
     }
 
+    private func infoRow() -> some View {
+        VirlInfoRowView(state: model.virlState,
+                        status: model.statusTopLeft,
+                        uptime: model.streamUptime,
+                        recording: model.recording)
+    }
+
     private func portrait() -> some View {
         VStack(spacing: 8) {
             VirlHeaderView(model: model)
             video()
                 .frame(maxWidth: .infinity)
                 .layoutPriority(1)
+            infoRow()
             if model.showingPanel != .none {
                 panel()
                     .frame(minHeight: 300, maxHeight: .infinity)
@@ -671,6 +679,7 @@ struct MainView: View {
             VStack(spacing: 8) {
                 video()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                infoRow()
                 HStack(spacing: 8) {
                     VirlSourceBarView(model: model)
                     StreamButton(show: model.show)

@@ -36,14 +36,17 @@ class VirlState: ObservableObject {
     @Published var signal: VirlSignal = .good
     @Published var signalQuality = 1.0
     @Published var connection: StreamState = .disconnected
-    @Published var twitchLoggedIn = false
-    @Published var twitchName = ""
+    @Published var accounts: [VirlAccount] = []
     var speakerForced = false
     var pendingSignal: VirlSignal = .good
     var pendingSignalCount = 0
     var savedBrightness: CGFloat?
     var powerSavingSuggested = false
     var stoppedInBackground = false
+
+    func account(platform: Platform) -> VirlAccount? {
+        accounts.first { $0.platform == platform }
+    }
 }
 
 extension Model {

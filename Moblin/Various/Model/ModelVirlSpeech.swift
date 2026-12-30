@@ -6,29 +6,6 @@ extension Model {
         stream.id == database.virl.streamId
     }
 
-    func logInToTwitch() {
-        guard isStreamConfigured() else {
-            makeWarningToast(title: String(localized: "Connect ViRL Toolkit first"))
-            return
-        }
-        twitchLogin(stream: stream, onComplete: {
-            self.updateVirlTwitch()
-            self.storeSettings()
-            self.makeToast(title: String(localized: "Logged in to Twitch"))
-        }, showWebBrowser: {
-            self.showTwitchAuth = true
-        })
-    }
-
-    func updateVirlTwitch() {
-        if virlState.twitchLoggedIn != stream.twitchLoggedIn {
-            virlState.twitchLoggedIn = stream.twitchLoggedIn
-        }
-        if virlState.twitchName != stream.twitchChannelName {
-            virlState.twitchName = stream.twitchChannelName
-        }
-    }
-
     func setReadChat(on: Bool) {
         database.virl.readChat = on
         database.chat.textToSpeechEnabled = on

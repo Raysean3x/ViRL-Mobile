@@ -572,13 +572,13 @@ private struct ChatTopBarView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Read aloud")
             NavigationLink {
-                VirlTwitchView(model: model, state: model.virlState)
+                VirlAccountsView(model: model, state: model.virlState)
                     .virlPanel()
             } label: {
                 ChatBarIconView(image: "person.crop.circle")
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Twitch account")
+            .accessibilityLabel("Accounts")
             ControlMenuButtonView(model: model, quickButtonChat: quickButtonChat)
         }
         .padding(.horizontal, 8)
@@ -591,7 +591,18 @@ private struct ChatMessageFieldView: View {
     @Binding var message: String
 
     private func canSend() -> Bool {
-        state.twitchLoggedIn || model.stream.kickLoggedIn
+        state.account(platform: .twitch) != nil || state.account(platform: .kick) != nil
+    }
+
+    private func placeholder() -> String {
+        switch (state.account(platform: .twitch), state.account(platform: .kick)) {
+        case (.some, .some):
+            String(localized: "Message Twitch and Kick")
+        case let (.some(account), nil), let (nil, .some(account)):
+            String(localized: "Message as \(account.name)")
+        default:
+            ""
+        }
     }
 
     private func send() {
@@ -607,7 +618,7 @@ private struct ChatMessageFieldView: View {
         if canSend() {
             HStack(spacing: 8) {
                 TextField(text: $message) {
-                    Text(state.twitchLoggedIn ? "Message as \(state.twitchName)" : "Send a message")
+                    Text(placeholder())
                         .foregroundStyle(VirlTheme.soft)
                 }
                 .submitLabel(.send)
@@ -636,7 +647,7 @@ private struct ChatMessageFieldView: View {
             }
             .padding(.horizontal, 8)
         } else {
-            VirlTwitchBannerView(model: model, state: state)
+            VirlAccountsBannerView(model: model, state: state)
         }
     }
 }

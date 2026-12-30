@@ -2,6 +2,8 @@ import AppAuth
 import AppAuthCore
 import Foundation
 
+private let youTubeVideoIdSearchInterval: ContinuousClock.Duration = .seconds(120)
+
 class YouTube {
     // periphery: ignore
     var session: (any OIDExternalUserAgentSession)?
@@ -70,6 +72,9 @@ extension Model {
                 stream.youTubeWantsToBeLoggedIn = authState != nil
                 stream.youTubeNotLoggedInCount = 0
                 self.youTube.session = nil
+                if authState != nil {
+                    self.youTubeSignedIn(stream: stream)
+                }
             }
         }
     }
@@ -122,11 +127,32 @@ extension Model {
         youTubeFetchVideoIdStartTime = nil
     }
 
+    private func isTimeToSearchForYouTubeStream() -> Bool {
+        if case .live = youTubePlatformStatus {
+            return false
+        }
+        guard let youTubeVideoIdSearchTime else {
+            return true
+        }
+        return youTubeVideoIdSearchTime.duration(to: .now) > youTubeVideoIdSearchInterval
+    }
+
     func tryToFetchYouTubeVideoId() {
-        guard database.chat.enabled,
-              stream.isYouTubeAuthorized() || !stream.youTubeHandle.isEmpty,
-              let youTubeFetchVideoIdStartTime
-        else {
+        guard database.chat.enabled else {
+            return
+        }
+        if stream.isYouTubeAuthorized() {
+            if youTubeFetchVideoIdStartTime != nil {
+                stopFetchingYouTubeChatVideoId()
+                youTubeVideoIdSearchTime = nil
+            }
+            if isTimeToSearchForYouTubeStream() {
+                youTubeVideoIdSearchTime = .now
+                fetchActiveYouTubeVideoIds()
+            }
+            return
+        }
+        guard !stream.youTubeHandle.isEmpty, let youTubeFetchVideoIdStartTime else {
             return
         }
         guard youTubeFetchVideoIdStartTime.duration(to: .now) < .seconds(60) else {
@@ -135,45 +161,34 @@ extension Model {
                            subTitle: String(localized: "You must be live on YouTube for this to work."))
             return
         }
-        if stream.isYouTubeAuthorized() {
-            getYouTubeApi(stream: stream) { youTubeApi in
-                guard let youTubeApi else {
+        Task {
+            if let videoId = try? await fetchYouTubeVideoId(handle: stream.youTubeHandle) {
+                stopFetchingYouTubeChatVideoId()
+                setYouTubeVideoIds(videoIds: videoId, stream: stream)
+            }
+        }
+    }
+
+    private func fetchActiveYouTubeVideoIds() {
+        let stream = stream
+        getYouTubeApi(stream: stream) { youTubeApi in
+            youTubeApi?.listLiveBroadcasts(status: "active") { response in
+                guard case let .success(listResponse) = response, !listResponse.items.isEmpty else {
                     return
                 }
-                youTubeApi.listLiveBroadcasts(status: "active") { response in
-                    switch response {
-                    case let .success(listResponse):
-                        let videoIds = listResponse.items.map(\.id)
-                        guard !videoIds.isEmpty else {
-                            return
-                        }
-                        self.stopFetchingYouTubeChatVideoId()
-                        let newVideoIds = videoIds.joined(separator: ",")
-                        guard newVideoIds != self.stream.youTubeVideoIds else {
-                            return
-                        }
-                        self.stream.youTubeVideoIds = newVideoIds
-                        if self.stream.enabled {
-                            self.youTubeVideoIdUpdated()
-                        }
-                    default:
-                        break
-                    }
-                }
+                self.setYouTubeVideoIds(videoIds: listResponse.items.map(\.id).joined(separator: ","),
+                                        stream: stream)
             }
-        } else if !stream.youTubeHandle.isEmpty {
-            Task {
-                if let videoId = try? await fetchYouTubeVideoId(handle: stream.youTubeHandle) {
-                    stopFetchingYouTubeChatVideoId()
-                    guard videoId != stream.youTubeVideoIds else {
-                        return
-                    }
-                    stream.youTubeVideoIds = videoId
-                    if stream.enabled {
-                        youTubeVideoIdUpdated()
-                    }
-                }
-            }
+        }
+    }
+
+    private func setYouTubeVideoIds(videoIds: String, stream: SettingsStream) {
+        guard videoIds != stream.youTubeVideoIds else {
+            return
+        }
+        stream.youTubeVideoIds = videoIds
+        if stream.enabled {
+            youTubeVideoIdUpdated()
         }
     }
 
@@ -223,7 +238,7 @@ extension Model {
             return
         }
         youTubeStreamUpdateTime = monotonicNow
-        youTubeStreamUpdateTimePollDelta = min(youTubeStreamUpdateTimePollDelta * 2, .seconds(900))
+        youTubeStreamUpdateTimePollDelta = min(youTubeStreamUpdateTimePollDelta * 2, .seconds(120))
         getVideo()
     }
 
@@ -335,6 +350,9 @@ extension Model: YouTubeLiveChatDelegate {
                                       isOwner: Bool,
                                       highlight: ChatHighlight?)
     {
+        if let highlight, let activity = youTubeActivity(highlight: highlight) {
+            sayActivity(activity, user: user, text: segments.compactMap(\.text).joined())
+        }
         appendChatMessage(platform: .youTube,
                           messageId: nil,
                           displayName: user,
@@ -352,5 +370,18 @@ extension Model: YouTubeLiveChatDelegate {
                           bits: nil,
                           highlight: highlight,
                           live: true)
+    }
+
+    private func youTubeActivity(highlight: ChatHighlight) -> SettingsVirlActivity? {
+        switch highlight.image {
+        case "message", "doc.plaintext", "diamond":
+            .bits
+        case "medal":
+            .subscription
+        case "gift":
+            .gift
+        default:
+            nil
+        }
     }
 }

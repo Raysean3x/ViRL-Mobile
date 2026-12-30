@@ -67,9 +67,9 @@ struct ChatSettingsView: View {
                     Label("Read aloud", systemImage: "headphones")
                 }
                 NavigationLink {
-                    VirlTwitchView(model: model, state: model.virlState)
+                    VirlAccountsView(model: model, state: model.virlState)
                 } label: {
-                    Label("Twitch account", systemImage: "person.crop.circle")
+                    Label("Accounts", systemImage: "person.crop.circle")
                 }
             }
             Section {

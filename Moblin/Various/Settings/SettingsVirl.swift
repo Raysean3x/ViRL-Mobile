@@ -76,13 +76,13 @@ enum SettingsVirlActivity: String, Codable, CaseIterable {
         case .follow:
             String(localized: "Follows")
         case .subscription:
-            String(localized: "Subscriptions")
+            String(localized: "Subscriptions and memberships")
         case .gift:
             String(localized: "Gifted subscriptions")
         case .bits:
-            String(localized: "Bits")
+            String(localized: "Bits, Kicks and Super Chats")
         case .raid:
-            String(localized: "Raids")
+            String(localized: "Raids and hosts")
         case .reward:
             String(localized: "Channel point rewards")
         case .other:

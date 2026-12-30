@@ -436,6 +436,7 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickSubscription(event: event))
         printEventCatPrinters(event: .kickSubscription, username: event.username, message: text)
         macrosEventOccurred(MacroEvent(event: .kickSubscription, amount: event.months))
+        sayActivity(.subscription, user: event.username, text: text)
         latestSubscriber = event.username
     }
 
@@ -462,6 +463,7 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickGiftedSubscriptions(event: event))
         printEventCatPrinters(event: .kickGiftedSubscriptions, username: user, message: text)
         macrosEventOccurred(MacroEvent(event: .kickGiftSubscriptions, amount: event.gifted_usernames.count))
+        sayActivity(.gift, user: user, text: text)
         latestSubscriber = user
     }
 
@@ -485,6 +487,7 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickReward(event: event))
         printEventCatPrinters(event: .kickReward, username: user, message: text)
         macrosEventOccurred(MacroEvent(event: .kickReward, text: event.reward_title))
+        sayActivity(.reward, user: user, text: text)
     }
 
     func kickPusherStreamHost(event: KickPusherStreamHostEvent) {
@@ -506,6 +509,7 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickHost(event: event))
         printEventCatPrinters(event: .kickHost, username: user, message: text)
         macrosEventOccurred(MacroEvent(event: .kickRaid, amount: event.number_viewers))
+        sayActivity(.raid, user: user, text: text)
     }
 
     func kickPusherUserBanned(event: KickPusherUserBannedEvent) {
@@ -551,5 +555,6 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickKicks(event: event))
         printEventCatPrinters(event: .kickKicks(amount: event.gift.amount), username: user, message: message)
         macrosEventOccurred(MacroEvent(event: .kickKicks, amount: event.gift.amount))
+        sayActivity(.bits, user: user, text: message)
     }
 }

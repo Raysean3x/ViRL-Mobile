@@ -212,36 +212,6 @@ struct VirlCameraView: View {
     }
 }
 
-private struct LiveInfoView: View {
-    @ObservedObject var uptime: StreamUptimeProvider
-    @ObservedObject var recording: RecordingProvider
-    @ObservedObject var state: VirlState
-
-    private func signalText() -> LocalizedStringKey {
-        state.signal == .poor ? "Very weak signal" : "Weak signal"
-    }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            if uptime.uptime != noValue {
-                Label(uptime.uptime, systemImage: "clock")
-            }
-            if state.signal != .good {
-                Label(signalText(), systemImage: "wifi.exclamationmark")
-                    .foregroundStyle(state.signal == .poor ? VirlTheme.bad : .yellow)
-            }
-            if recording.length != noValue {
-                Label(recording.length, systemImage: "record.circle")
-            }
-            Spacer(minLength: 0)
-        }
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.white)
-        .monospacedDigit()
-        .lineLimit(1)
-    }
-}
-
 struct VirlSourceBarView: View {
     let model: Model
 
@@ -307,12 +277,7 @@ struct VirlDockView: View {
     let model: Model
 
     var body: some View {
-        VStack(spacing: 8) {
-            LiveInfoView(uptime: model.streamUptime,
-                         recording: model.recording,
-                         state: model.virlState)
-            VirlButtonsView(model: model, virl: model.database.virl, quickButtons: model.quickButtons)
-        }
+        VirlButtonsView(model: model, virl: model.database.virl, quickButtons: model.quickButtons)
     }
 }
 

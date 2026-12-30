@@ -340,9 +340,9 @@ private struct SettingsContentView: View {
                 Label("Sound", systemImage: "waveform")
             }
             NavigationLink {
-                VirlTwitchView(model: model, state: model.virlState)
+                VirlAccountsView(model: model, state: model.virlState)
             } label: {
-                Label("Twitch", systemImage: "person.crop.circle")
+                Label("Twitch, YouTube and Kick", systemImage: "person.crop.circle")
             }
             NavigationLink {
                 VirlVoiceView(model: model, virl: database.virl, chat: database.chat)
