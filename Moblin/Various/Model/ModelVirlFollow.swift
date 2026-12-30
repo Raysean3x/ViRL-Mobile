@@ -68,7 +68,7 @@ extension Model {
     }
 
     func updateHandSigns() {
-        let on = database.virl.handSigns && (virlFollow.on || isLive || isRecording)
+        let on = database.virl.handSigns && !virlState.hot && (virlFollow.on || isLive || isRecording)
         if on {
             subjectFollower.delegate = self
         }

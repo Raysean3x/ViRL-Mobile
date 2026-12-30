@@ -376,8 +376,8 @@ extension Model {
                                                          existingNames: database.streams))
             stream.resolution = .r1920x1080
             stream.fps = 30
-            stream.bitrate = 6_000_000
-            stream.codec = .h264avc
+            stream.bitrate = VirlDataUse.balanced.bitrate()
+            stream.codec = .h265hevc
             stream.audioCodec = .aac
             stream.audioBitrate = 128_000
             stream.srt.latency = 2000

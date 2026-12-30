@@ -194,6 +194,7 @@ struct SettingsVirlPc: Codable, Equatable, Identifiable {
 }
 
 private let virlLayoutVersion = 5
+let virlStreamVersion = 1
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
     .ingests,
@@ -261,6 +262,7 @@ class SettingsVirl: Codable, ObservableObject {
     var pcLink: String = ""
     @Published var otherPcs: [SettingsVirlPc] = []
     @Published var fixedPc: Bool = false
+    var streamVersion: Int = virlStreamVersion
 
     enum CodingKeys: CodingKey {
         case buttons
@@ -313,6 +315,7 @@ class SettingsVirl: Codable, ObservableObject {
         case pcLink
         case otherPcs
         case fixedPc
+        case streamVersion
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -367,6 +370,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.pcLink, pcLink)
         try container.encode(.otherPcs, otherPcs)
         try container.encode(.fixedPc, fixedPc)
+        try container.encode(.streamVersion, streamVersion)
     }
 
     init() {}
@@ -424,6 +428,7 @@ class SettingsVirl: Codable, ObservableObject {
         pcLink = container.decode(.pcLink, String.self, awayPage)
         otherPcs = container.decode(.otherPcs, [SettingsVirlPc].self, [])
         fixedPc = container.decode(.fixedPc, Bool.self, false)
+        streamVersion = container.decode(.streamVersion, Int.self, 0)
     }
 
     func migrate() -> Bool {

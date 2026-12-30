@@ -274,6 +274,9 @@ private struct SettingsContentView: View {
             VirlTileLink(title: String(localized: "Stream"), image: "dot.radiowaves.left.and.right") {
                 StreamsSettingsView(createStreamWizard: model.createStreamWizard, database: database)
             }
+            VirlTileLink(title: String(localized: "Quality and data"), image: "speedometer") {
+                VirlDataSettingsView(model: model, stream: model.stream)
+            }
             VirlTileLink(title: String(localized: "Weak signal"), image: "wifi.exclamationmark") {
                 VirlSignalSettingsView(model: model, virl: database.virl, stream: model.stream)
             }

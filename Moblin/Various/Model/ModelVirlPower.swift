@@ -53,7 +53,36 @@ class VirlState: ObservableObject {
 }
 
 extension Model {
+    private func migrateVirlStream() {
+        guard database.virl.streamVersion < virlStreamVersion else {
+            return
+        }
+        database.virl.streamVersion = virlStreamVersion
+        guard let stream = database.streams.first(where: { $0.id == database.virl.streamId }) else {
+            return
+        }
+        stream.codec = .h265hevc
+        if stream.bitrate == 6_000_000 {
+            stream.bitrate = VirlDataUse.balanced.bitrate()
+        }
+    }
+
+    func setSmallVideo(on: Bool) {
+        guard !isLive else {
+            return
+        }
+        stream.codec = on ? .h265hevc : .h264avc
+        reloadStreamIfEnabled(stream: stream)
+        storeSettings()
+    }
+
+    func setDataUse(bitrate: UInt32) {
+        setBitrate(bitrate: bitrate)
+        storeSettings()
+    }
+
     func migrateVirlSettings() {
+        migrateVirlStream()
         guard database.virl.migrate() else {
             return
         }

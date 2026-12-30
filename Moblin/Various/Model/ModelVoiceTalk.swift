@@ -90,7 +90,10 @@ extension Model {
     }
 
     func checkVoiceInvite() {
-        guard database.virl.isPaired(), isAppActive, !voice.on, !voice.checking else {
+        guard database.virl.isPaired(), isAppActive, isLive, !voice.on, !voice.checking else {
+            if voice.invite != nil {
+                voice.invite = nil
+            }
             return
         }
         if let checkTime = voice.checkTime, checkTime.duration(to: .now) < .seconds(4) {

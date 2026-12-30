@@ -4,6 +4,7 @@ private let recapStorage = SimpleStringStorage(key: "virlRecaps")
 private let recapCurrentStorage = SimpleStringStorage(key: "virlRecapCurrent")
 private let maximumRecaps = 30
 private let storeInterval: ContinuousClock.Duration = .seconds(60)
+private let checkInterval: ContinuousClock.Duration = .seconds(28)
 
 @MainActor
 class VirlRecapState: ObservableObject {
@@ -11,6 +12,7 @@ class VirlRecapState: ObservableObject {
     @Published var presented: LiveRecap?
     var tracker = LiveRecapTracker()
     var updating = false
+    var checkTime: ContinuousClock.Instant?
     var storeTime: ContinuousClock.Instant?
 }
 
@@ -32,6 +34,10 @@ extension Model {
         guard isLive || virlRecap.tracker.isLive() || platformsLive == true, !virlRecap.updating else {
             return
         }
+        if let checkTime = virlRecap.checkTime, checkTime.duration(to: .now) < checkInterval {
+            return
+        }
+        virlRecap.checkTime = .now
         virlRecap.updating = true
         Task { @MainActor in
             let control = await fetchRecapControl()

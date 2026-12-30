@@ -10,6 +10,7 @@ private let captureDelay = 0.03
 private let lostSeconds = 0.4
 private let searchAfterSeconds = 1.0
 private let signInterval = 0.2
+private let idleSignInterval = 0.6
 private let stickThreshold = 0.06
 private let stickReleaseSeconds = 0.4
 private let singlePressSeconds = 0.5
@@ -73,6 +74,7 @@ final class SubjectFollower: @unchecked Sendable {
     private var latestFrameTime = 0.0
     private var wantsSigns = false
     private var latestSignTime = 0.0
+    private var seesSign = false
 
     private let tracker = SubjectTracker()
     private var signDetector = HandSignDetector()
@@ -198,7 +200,8 @@ final class SubjectFollower: @unchecked Sendable {
                 return (false, false)
             }
             let track = wantsFrames && now - latestFrameTime >= frameInterval
-            let signs = wantsSigns && now - latestSignTime >= signInterval && (track || !wantsFrames)
+            let interval = seesSign ? signInterval : idleSignInterval
+            let signs = wantsSigns && now - latestSignTime >= interval && (track || !wantsFrames)
             if track {
                 latestFrameTime = now
             }
@@ -212,6 +215,9 @@ final class SubjectFollower: @unchecked Sendable {
 
     private func lookForSign(imageBuffer: CVPixelBuffer, time: Double, subject: CGRect?) {
         let hand = tracker.detectHand(imageBuffer: imageBuffer, near: subject)
+        lock.withLock {
+            seesSign = hand != nil
+        }
         if let sign = signDetector.update(time: time, hand: hand) {
             delegate?.subjectFollowerSign(sign: sign)
         }

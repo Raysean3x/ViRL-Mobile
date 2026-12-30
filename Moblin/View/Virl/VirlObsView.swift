@@ -6,6 +6,10 @@ private struct ObsControlsView: View {
     @State private var presentingStream = false
     @State private var playing = false
 
+    private var isAway: Bool {
+        model.toolkit.state == .away
+    }
+
     private func isOnScene(_ scene: String) -> Bool {
         scene == control.scene
     }
@@ -15,10 +19,10 @@ private struct ObsControlsView: View {
             playing.toggle()
         } label: {
             VirlRemotePictureView(model: model,
-                                  path: "/program?w=480",
+                                  path: isAway ? "/program?w=320" : "/program?w=480",
                                   image: "tv",
                                   playing: playing,
-                                  seconds: 1)
+                                  seconds: isAway ? 3 : 1)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
                     if !playing {
