@@ -46,7 +46,7 @@ private struct ToolkitStatusView: View {
 
     var body: some View {
         Button {
-            model.toggleShowingPanel(type: .toolkit, panel: .toolkit)
+            model.selectVirlTab(tab: .toolkit)
         } label: {
             HStack(spacing: 6) {
                 ToolkitDotView(state: toolkit.state)
@@ -96,17 +96,6 @@ struct VirlHeaderView: View {
             if isPhone() {
                 BatteryView(model: model, battery: model.battery)
             }
-            Button {
-                model.toggleShowingPanel(type: nil, panel: .settings)
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 17))
-                    .foregroundStyle(VirlTheme.soft)
-                    .frame(width: 40, height: 36)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Settings")
         }
     }
 }
@@ -137,83 +126,92 @@ struct VirlMicView: View {
     let model: Model
     @ObservedObject var mic: Mic
     @ObservedObject var audio: AudioProvider
+    @ObservedObject var state: VirlState
 
     private func name() -> String {
         audio.muted ? String(localized: "Muted") : mic
             .statusText(isMixing: model.database.debug.audioMixer)
     }
 
+    private func toggleMute() {
+        model.toggleMute()
+        model.setQuickButton(type: .mute, isOn: model.audio.muted)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
     var body: some View {
-        Button {
-            model.toggleShowingPanel(type: .mic, panel: .mic)
-        } label: {
-            VirlChipView {
-                HStack(spacing: 8) {
-                    Image(systemName: audio.muted ? "mic.slash.fill" : "mic.fill")
-                        .foregroundStyle(audio.muted ? VirlTheme.bad : VirlTheme.accent)
-                        .frame(width: 18)
-                    VStack(alignment: .leading, spacing: 3) {
-                        VirlChipTextView(title: "Mic", value: name())
+        VirlChipView {
+            HStack(spacing: 8) {
+                Image(systemName: audio.muted ? "mic.slash.fill" : "mic.fill")
+                    .foregroundStyle(audio.muted ? VirlTheme.bad : VirlTheme.accent)
+                    .frame(width: 18)
+                VStack(alignment: .leading, spacing: 3) {
+                    VirlChipTextView(title: "Mic", value: name())
+                    if !state.powerSaving {
                         MicMeterView(level: audio.level)
                     }
                 }
             }
         }
-        .buttonStyle(.plain)
+        .overlay {
+            RoundedRectangle(cornerRadius: VirlTheme.corner)
+                .strokeBorder(VirlTheme.bad, lineWidth: audio.muted ? 1.5 : 0)
+        }
+        .onTapGesture(count: 2) {
+            toggleMute()
+        }
+        .onTapGesture {
+            model.toggleShowingPanel(type: .mic, panel: .mic)
+        }
+        .gesture(
+            DragGesture(minimumDistance: 25)
+                .onEnded { value in
+                    if abs(value.translation.width) > 40 {
+                        toggleMute()
+                    }
+                }
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: Text(audio.muted ? "Unmute" : "Mute")) {
+            toggleMute()
+        }
     }
 }
 
 struct VirlCameraView: View {
     let model: Model
-    @ObservedObject var videoSources: VideoSources
     @ObservedObject var status: StatusTopLeft
 
     private func name() -> String {
         status.statusCameraText == noValue ? String(localized: "Camera") : status.statusCameraText
     }
 
-    private func cameraButtons(cameras: [Camera]) -> some View {
-        ForEach(cameras, id: \.id) { camera in
-            Button(camera.name) {
-                model.selectVirlCamera(cameraId: camera.id)
-            }
-        }
+    private func flip() {
+        model.flipVirlCamera()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
     var body: some View {
-        Menu {
-            Section("Back") {
-                cameraButtons(cameras: videoSources.back)
-            }
-            Section("Front") {
-                cameraButtons(cameras: videoSources.front)
-            }
-            if !videoSources.external.isEmpty {
-                Section("USB") {
-                    cameraButtons(cameras: videoSources.external)
-                }
-            }
-            if !videoSources.rtmp.isEmpty {
-                Section("External camera") {
-                    cameraButtons(cameras: videoSources.rtmp)
-                }
-            }
-            Button {
-                model.toolkit.presentingExternalCamera = true
-            } label: {
-                Label("Set up an external camera", systemImage: "cable.connector")
-            }
-        } label: {
-            VirlChipView {
-                HStack(spacing: 8) {
-                    Image(systemName: "camera.fill")
-                        .foregroundStyle(VirlTheme.accent)
-                        .frame(width: 18)
-                    VirlChipTextView(title: "Camera", value: name())
-                }
+        VirlChipView {
+            HStack(spacing: 8) {
+                Image(systemName: "camera.fill")
+                    .foregroundStyle(VirlTheme.accent)
+                    .frame(width: 18)
+                VirlChipTextView(title: "Camera", value: name())
             }
         }
-        .buttonStyle(.plain)
+        .onTapGesture(count: 2) {
+            flip()
+        }
+        .onTapGesture {
+            model.toggleShowingPanel(type: nil, panel: .virlCamera)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: Text("Flip camera")) {
+            flip()
+        }
     }
 }
 
@@ -221,6 +219,11 @@ private struct LiveInfoView: View {
     @ObservedObject var uptime: StreamUptimeProvider
     @ObservedObject var bitrate: Bitrate
     @ObservedObject var recording: RecordingProvider
+    @ObservedObject var state: VirlState
+
+    private func signalText() -> LocalizedStringKey {
+        state.signal == .poor ? "Very weak signal" : "Weak signal"
+    }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -228,6 +231,10 @@ private struct LiveInfoView: View {
                 Label(uptime.uptime, systemImage: "dot.radiowaves.left.and.right")
                 Label("\(bitrate.speedMbpsOneDecimal) Mbps", systemImage: "speedometer")
                     .foregroundStyle(bitrate.statusColor)
+            }
+            if state.signal != .good {
+                Label(signalText(), systemImage: "wifi.exclamationmark")
+                    .foregroundStyle(state.signal == .poor ? VirlTheme.bad : .yellow)
             }
             if recording.length != noValue {
                 Label(recording.length, systemImage: "record.circle")
@@ -246,8 +253,8 @@ struct VirlSourceBarView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            VirlMicView(model: model, mic: model.mic, audio: model.audio)
-            VirlCameraView(model: model, videoSources: model.videoSources, status: model.statusTopLeft)
+            VirlMicView(model: model, mic: model.mic, audio: model.audio, state: model.virlState)
+            VirlCameraView(model: model, status: model.statusTopLeft)
         }
     }
 }
@@ -307,7 +314,10 @@ struct VirlDockView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            LiveInfoView(uptime: model.streamUptime, bitrate: model.bitrate, recording: model.recording)
+            LiveInfoView(uptime: model.streamUptime,
+                         bitrate: model.bitrate,
+                         recording: model.recording,
+                         state: model.virlState)
             VirlButtonsView(model: model, virl: model.database.virl, quickButtons: model.quickButtons)
         }
     }

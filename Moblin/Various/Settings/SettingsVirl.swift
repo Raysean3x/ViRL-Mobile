@@ -34,15 +34,16 @@ enum SettingsVirlButtonSize: String, Codable, CaseIterable {
     }
 }
 
+private let virlLayoutVersion = 2
+
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
-    .toolkit,
-    .mute,
-    .chat,
-    .widgets,
     .record,
     .snapshot,
+    .widgets,
     .bitrate,
     .torch,
+    .powerSaving,
+    .lockScreen,
     .blackScreen,
 ]
 
@@ -55,6 +56,16 @@ class SettingsVirl: Codable, ObservableObject {
     var externalCameraId: UUID?
     @Published var pcName: String = ""
     @Published var deviceName: String = ""
+    @Published var smartQuality: Bool = true
+    @Published var powerSavingAuto: Bool = false
+    @Published var miniWindow: Bool = true
+    @Published var pipEnabled: Bool = false
+    @Published var pipCorner: SettingsAlignment = .bottomRight
+    @Published var pipSize: Double = 28
+    var pipWidgetId: UUID?
+    var lastBackCameraId: String = ""
+    var lastFrontCameraId: String = ""
+    var layoutVersion: Int = virlLayoutVersion
     var install: String = UUID().uuidString
     var streamId: UUID?
     var homeUrl: String = ""
@@ -71,6 +82,16 @@ class SettingsVirl: Codable, ObservableObject {
         case externalCameraId
         case pcName
         case deviceName
+        case smartQuality
+        case powerSavingAuto
+        case miniWindow
+        case pipEnabled
+        case pipCorner
+        case pipSize
+        case pipWidgetId
+        case lastBackCameraId
+        case lastFrontCameraId
+        case layoutVersion
         case install
         case streamId
         case homeUrl
@@ -89,6 +110,16 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.externalCameraId, externalCameraId)
         try container.encode(.pcName, pcName)
         try container.encode(.deviceName, deviceName)
+        try container.encode(.smartQuality, smartQuality)
+        try container.encode(.powerSavingAuto, powerSavingAuto)
+        try container.encode(.miniWindow, miniWindow)
+        try container.encode(.pipEnabled, pipEnabled)
+        try container.encode(.pipCorner, pipCorner)
+        try container.encode(.pipSize, pipSize)
+        try container.encode(.pipWidgetId, pipWidgetId)
+        try container.encode(.lastBackCameraId, lastBackCameraId)
+        try container.encode(.lastFrontCameraId, lastFrontCameraId)
+        try container.encode(.layoutVersion, layoutVersion)
         try container.encode(.install, install)
         try container.encode(.streamId, streamId)
         try container.encode(.homeUrl, homeUrl)
@@ -110,12 +141,33 @@ class SettingsVirl: Codable, ObservableObject {
         externalCameraId = container.decode(.externalCameraId, UUID?.self, nil)
         pcName = container.decode(.pcName, String.self, "")
         deviceName = container.decode(.deviceName, String.self, "")
+        smartQuality = container.decode(.smartQuality, Bool.self, true)
+        powerSavingAuto = container.decode(.powerSavingAuto, Bool.self, false)
+        miniWindow = container.decode(.miniWindow, Bool.self, true)
+        pipEnabled = container.decode(.pipEnabled, Bool.self, false)
+        pipCorner = container.decode(.pipCorner, SettingsAlignment.self, .bottomRight)
+        pipSize = container.decode(.pipSize, Double.self, 28)
+        pipWidgetId = container.decode(.pipWidgetId, UUID?.self, nil)
+        lastBackCameraId = container.decode(.lastBackCameraId, String.self, "")
+        lastFrontCameraId = container.decode(.lastFrontCameraId, String.self, "")
+        layoutVersion = container.decode(.layoutVersion, Int.self, 1)
         install = container.decode(.install, String.self, UUID().uuidString)
         streamId = container.decode(.streamId, UUID?.self, nil)
         homeUrl = container.decode(.homeUrl, String.self, "")
         awayUrl = container.decode(.awayUrl, String.self, "")
         homePage = container.decode(.homePage, String.self, "")
         awayPage = container.decode(.awayPage, String.self, "")
+    }
+
+    func migrate() -> Bool {
+        guard layoutVersion < virlLayoutVersion else {
+            return false
+        }
+        layoutVersion = virlLayoutVersion
+        buttons = defaultVirlButtons + buttons.filter {
+            !defaultVirlButtons.contains($0) && ![.toolkit, .mute, .chat].contains($0)
+        }
+        return true
     }
 
     func isPaired() -> Bool {

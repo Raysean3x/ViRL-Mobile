@@ -46,6 +46,7 @@ enum ShowingPanel {
     case reactions
     case toolkit
     case virlButtons
+    case virlCamera
 
     func buttonsBackgroundColor() -> Color {
         if self == .chat {
@@ -536,6 +537,7 @@ final class Model: NSObject, ObservableObject {
     let snapshot = Snapshot()
     let quickButtons = QuickButtons()
     let toolkit = ToolkitProvider()
+    let virlState = VirlState()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
     let mic = Mic()
@@ -590,7 +592,7 @@ final class Model: NSObject, ObservableObject {
     private var showBackgroundStreamingDisabledToast = false
     private var manualFocusMotionAttitude: CMAttitude?
     var streaming = false
-    private var inServiceBackground = false
+    var inServiceBackground = false
     var chatPhoneBackgroundAudioPlayer: AVAudioPlayer?
     #if !targetEnvironment(macCatalyst)
     nonisolated(unsafe) var liveActivity: Activity<LiveActivityAttributes>?
@@ -774,7 +776,6 @@ final class Model: NSObject, ObservableObject {
     var streamingHistoryStream: StreamingHistoryStream?
     var recordingsStorage = RecordingsStorage()
     var recordingThumbnailsCache: [String: Data] = [:]
-    var latestLowBitrateTime = ContinuousClock.now
     // periphery:ignore
     private var bluetoothCentralManger: CBCentralManager?
     var sceneSettingsPanelScene = SettingsScene(name: "")
@@ -867,6 +868,7 @@ final class Model: NSObject, ObservableObject {
         settings.load()
         streamingHistory.load()
         replaysStorage.load()
+        migrateVirlSettings()
         setCurrentStream()
         updateIsPortrait()
         AppDelegate.orientationLock = orientationLock()
@@ -1349,6 +1351,7 @@ final class Model: NSObject, ObservableObject {
             updateShowTaps()
             refreshToolkit()
         }
+        virlActiveChanged()
         guard !isMac() else {
             return
         }
@@ -1616,9 +1619,14 @@ final class Model: NSObject, ObservableObject {
         }
         switch backgroundRunLevel() {
         case .full:
-            startLiveActivity()
+            if !isIdleMiniWindow() {
+                startLiveActivity()
+            }
             if !pictureInPictureEnabled() {
                 disableScreenPreview()
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                self.stopIdleMiniWindowIfClosed()
             }
         case let .service(keepChatRunning, keepBatteryLevelRunning):
             startLiveActivity()
@@ -1630,10 +1638,14 @@ final class Model: NSObject, ObservableObject {
                 startChatPhoneBackgroundAudio()
             }
         case .off:
-            storeSettings()
-            replaysStorage.store()
-            stopAll()
+            stopForBackground()
         }
+    }
+
+    func stopForBackground() {
+        storeSettings()
+        replaysStorage.store()
+        stopAll()
     }
 
     @objc func handleApplicationWillEnterForeground() {
@@ -1643,7 +1655,9 @@ final class Model: NSObject, ObservableObject {
         }
         inServiceBackground = false
         stopChatPhoneBackgroundAudio()
-        switch backgroundRunLevel() {
+        let runLevel = virlState.stoppedInBackground ? .off : backgroundRunLevel()
+        virlState.stoppedInBackground = false
+        switch runLevel {
         case .full:
             maybeEnableScreenPreview()
         case .service:
@@ -1762,7 +1776,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     func maybeEnableScreenPreview() {
-        guard !showStealthMode else {
+        guard !showStealthMode, !virlState.previewPaused || !isAppActive else {
             return
         }
         media.setScreenPreview(enabled: true)
@@ -1804,6 +1818,9 @@ final class Model: NSObject, ObservableObject {
                 keepChatRunning: keepChatRunning,
                 keepBatteryLevelRunning: database.moblink.relay.enabled
             )
+        }
+        if isIdleMiniWindow() {
+            return .full
         }
         return .off
     }
@@ -1894,7 +1911,7 @@ final class Model: NSObject, ObservableObject {
         updateStreamUptime(now: monotonicNow)
         updateRecordingLength(now: now)
         media.updateSrtTransportBitrate()
-        updateSpeed(now: monotonicNow)
+        updateSpeed()
         updateIngestsSpeed()
         updateBondingStatistics()
         updateLocation()
@@ -2594,7 +2611,7 @@ final class Model: NSObject, ObservableObject {
         if lockScreen {
             makeToast(
                 title: String(localized: "Screen locked"),
-                subTitle: String(localized: "Double tap to unlock")
+                subTitle: String(localized: "Hold the lock to unlock")
             )
         } else {
             makeToast(title: String(localized: "Screen unlocked"))
@@ -2618,6 +2635,7 @@ final class Model: NSObject, ObservableObject {
             battery.level = level
         }
         streamingHistoryStream?.updateLowestBatteryLevel(level: battery.level)
+        updatePowerSavingFromBattery()
         if battery.level <= 0.07, !isBatteryCharging(), !isMac(), battery.level != -1 {
             makeWarningToast(title: lowBatteryMessage, vibrate: true)
             if database.chat.botEnabled, database.chat.botSendLowBatteryWarning {

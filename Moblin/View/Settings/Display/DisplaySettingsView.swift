@@ -61,7 +61,7 @@ struct DisplaySettingsView: View {
                     Text("")
                     Text("• \(fffffMessage)")
                     Text("• \(failedToConnectMessage("Main"))")
-                    Text("• \(formatWarning(lowBitrateMessage))")
+                    Text("• \(formatWarning(weakSignalMessage))")
                     Text("• \(formatWarning(lowBatteryMessage))")
                     Text("• \(formatWarning(flameRedMessage))")
                     Text("")

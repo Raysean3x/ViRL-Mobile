@@ -12,12 +12,13 @@ extension Model {
         )
         let controller = AVPictureInPictureController(contentSource: contentSource)
         controller.canStartPictureInPictureAutomaticallyFromInline = true
+        controller.delegate = self
         pipController = controller
         updatePictureInPicture()
     }
 
     func updatePictureInPicture() {
-        if stream.backgroundStreaming, stream.backgroundStreamingPiP, isLive || isRecording {
+        if isMiniWindowWanted() {
             if pipController?.contentSource == nil {
                 pipController?.contentSource = AVPictureInPictureController.ContentSource(
                     sampleBufferDisplayLayer: streamPreviewView.layer,
@@ -31,6 +32,14 @@ extension Model {
 
     func pictureInPictureEnabled() -> Bool {
         pipController?.contentSource != nil
+    }
+}
+
+extension Model: AVPictureInPictureControllerDelegate {
+    nonisolated func pictureInPictureControllerDidStopPictureInPicture(_: AVPictureInPictureController) {
+        DispatchQueue.main.async {
+            self.stopIdleMiniWindowIfClosed()
+        }
     }
 }
 

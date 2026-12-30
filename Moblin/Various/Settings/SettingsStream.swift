@@ -1342,7 +1342,7 @@ class SettingsStream: Codable, Identifiable, Equatable, ObservableObject, Named,
     @Published var realtimeIrlBaseUrl = defaultRealtimeIrlBaseUrl
     @Published var realtimeIrlPushKey: String = ""
     @Published var portrait: Bool = false
-    @Published var backgroundStreaming: Bool = false
+    @Published var backgroundStreaming: Bool = true
     @Published var backgroundStreamingPiP: Bool = true
     @Published var estimatedViewerDelay: Float = 8.0
     @Published var ntpPoolAddress: String = "time.apple.com"

@@ -1,0 +1,241 @@
+import AVKit
+import SwiftUI
+
+private let powerSavingBrightness = 0.1
+private let powerSavingBatteryLevel = 0.2
+private let signalChangeSeconds = 5
+private let weakSignalBitrate: Int64 = 900_000
+private let poorSignalBitrate: Int64 = 400_000
+
+let weakSignalMessage = String(localized: "Weak signal")
+
+enum VirlSignal {
+    case good
+    case weak
+    case poor
+}
+
+enum VirlTab: CaseIterable {
+    case controls
+    case chat
+    case toolkit
+    case settings
+}
+
+@MainActor
+class VirlState: ObservableObject {
+    @Published var previewPaused = false
+    @Published var powerSaving = false
+    @Published var signal: VirlSignal = .good
+    var pendingSignal: VirlSignal = .good
+    var pendingSignalCount = 0
+    var savedBrightness: CGFloat?
+    var powerSavingSuggested = false
+    var stoppedInBackground = false
+}
+
+extension Model {
+    func migrateVirlSettings() {
+        guard database.virl.migrate() else {
+            return
+        }
+        for stream in database.streams {
+            stream.backgroundStreaming = true
+            stream.backgroundStreamingPiP = true
+        }
+    }
+
+    func currentVirlTab() -> VirlTab {
+        switch showingPanel {
+        case .none:
+            .controls
+        case .chat:
+            .chat
+        case .toolkit:
+            .toolkit
+        case .settings:
+            .settings
+        default:
+            .controls
+        }
+    }
+
+    func selectVirlTab(tab: VirlTab) {
+        let type: SettingsQuickButtonType?
+        let panel: ShowingPanel
+        switch tab {
+        case .controls:
+            type = nil
+            panel = .none
+        case .chat:
+            type = .chat
+            panel = .chat
+        case .toolkit:
+            type = .toolkit
+            panel = .toolkit
+        case .settings:
+            type = nil
+            panel = .settings
+        }
+        guard showingPanel != panel else {
+            return
+        }
+        toggleShowingPanel(type: type, panel: panel)
+        updateLutsButtonState()
+        updateAutoSceneSwitcherButtonState()
+    }
+
+    func setPreviewPaused(on: Bool) {
+        virlState.previewPaused = on
+        if on {
+            disableScreenPreview()
+        } else {
+            maybeEnableScreenPreview()
+        }
+    }
+
+    func setPowerSaving(on: Bool) {
+        guard on != virlState.powerSaving else {
+            return
+        }
+        virlState.powerSaving = on
+        setQuickButton(type: .powerSaving, isOn: on)
+        setPreviewPaused(on: on)
+        if on {
+            dimScreen()
+            makeToast(title: String(localized: "Power saving on"),
+                      subTitle: String(localized: "Your stream keeps running."))
+        } else {
+            restoreScreenBrightness()
+            makeToast(title: String(localized: "Power saving off"))
+        }
+    }
+
+    private func dimScreen() {
+        guard !isMac(), virlState.savedBrightness == nil else {
+            return
+        }
+        let brightness = UIScreen.main.brightness
+        guard brightness > powerSavingBrightness else {
+            return
+        }
+        virlState.savedBrightness = brightness
+        UIScreen.main.brightness = powerSavingBrightness
+    }
+
+    private func restoreScreenBrightness() {
+        guard let savedBrightness = virlState.savedBrightness else {
+            return
+        }
+        virlState.savedBrightness = nil
+        UIScreen.main.brightness = savedBrightness
+    }
+
+    func updatePowerSavingFromBattery() {
+        guard !isBatteryCharging() else {
+            virlState.powerSavingSuggested = false
+            return
+        }
+        guard database.virl.powerSavingAuto, !virlState.powerSavingSuggested, !virlState.powerSaving,
+              isAppActive, battery.level >= 0, battery.level <= powerSavingBatteryLevel
+        else {
+            return
+        }
+        virlState.powerSavingSuggested = true
+        setPowerSaving(on: true)
+    }
+
+    func virlActiveChanged() {
+        if isAppActive {
+            if virlState.powerSaving {
+                dimScreen()
+            }
+            if virlState.previewPaused {
+                disableScreenPreview()
+            }
+        } else {
+            restoreScreenBrightness()
+            if virlState.previewPaused, pictureInPictureEnabled() {
+                maybeEnableScreenPreview()
+            }
+        }
+    }
+
+    func updateVirlSignal(speed: Int64) {
+        let target = Int64(stream.bitrate)
+        let signal: VirlSignal = if speed < min(poorSignalBitrate, target / 3) {
+            .poor
+        } else if speed < min(weakSignalBitrate, target / 2) {
+            .weak
+        } else {
+            .good
+        }
+        guard signal != virlState.signal else {
+            virlState.pendingSignalCount = 0
+            return
+        }
+        if signal != virlState.pendingSignal {
+            virlState.pendingSignal = signal
+            virlState.pendingSignalCount = 0
+        }
+        virlState.pendingSignalCount += 1
+        guard virlState.pendingSignalCount >= signalChangeSeconds else {
+            return
+        }
+        virlState.pendingSignalCount = 0
+        let wasGood = virlState.signal == .good
+        virlState.signal = signal
+        guard database.lowBitrateWarning, streamState == .connected else {
+            return
+        }
+        if signal == .good {
+            makeToast(title: String(localized: "Signal is back"))
+        } else if wasGood {
+            makeWarningToast(title: weakSignalMessage,
+                             subTitle: String(localized: "Quality is lowered to keep you live."),
+                             vibrate: true)
+        }
+    }
+
+    func resetVirlSignal() {
+        virlState.pendingSignalCount = 0
+        virlState.signal = .good
+    }
+
+    func setSmartQuality(on: Bool) {
+        database.virl.smartQuality = on
+        for stream in database.streams {
+            stream.srt.adaptiveBitrateEnabled = on
+            stream.rtmp.adaptiveBitrateEnabled = on
+            stream.rist.adaptiveBitrateEnabled = on
+        }
+        if !isLive {
+            reloadStream()
+            sceneUpdated(attachCamera: true, updateRemoteScene: false)
+        }
+        storeSettings()
+    }
+
+    func isMiniWindowWanted() -> Bool {
+        if isLive || isRecording {
+            stream.backgroundStreaming && stream.backgroundStreamingPiP
+        } else {
+            database.virl.miniWindow && !isChatPhone()
+        }
+    }
+
+    func isIdleMiniWindow() -> Bool {
+        !isLive && !isRecording && isMiniWindowWanted() && pictureInPictureEnabled()
+    }
+
+    func stopIdleMiniWindowIfClosed() {
+        guard UIApplication.shared.applicationState == .background, !inServiceBackground,
+              pipController?.isPictureInPictureActive != true,
+              !isLive, !isRecording, database.virl.miniWindow, !virlState.stoppedInBackground
+        else {
+            return
+        }
+        virlState.stoppedInBackground = true
+        stopForBackground()
+    }
+}

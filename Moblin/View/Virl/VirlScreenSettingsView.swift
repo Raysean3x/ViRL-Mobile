@@ -35,6 +35,25 @@ struct VirlScreenSettingsView: View {
                 }
             }
             Section {
+                Toggle("Small window when I leave the app", isOn: $virl.miniWindow)
+                    .onChange(of: virl.miniWindow) { _ in
+                        model.updatePictureInPicture()
+                    }
+            } footer: {
+                Text("""
+                Shows your video in a small window while you use other apps. \
+                When you're live, the stream always keeps running.
+                """)
+            }
+            Section {
+                Toggle("Power saving at 20% battery", isOn: $virl.powerSavingAuto)
+            } footer: {
+                Text("""
+                Power saving pauses the video on your screen and dims it. Your stream keeps running. \
+                You can also turn it on with its button.
+                """)
+            }
+            Section {
                 Toggle("Opening animation", isOn: $virl.openingAnimation)
             }
             Section {
@@ -46,5 +65,57 @@ struct VirlScreenSettingsView: View {
             }
         }
         .navigationTitle("Main screen")
+    }
+}
+
+struct VirlSignalSettingsView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var stream: SettingsStream
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Lower the quality automatically", isOn: Binding(get: {
+                    virl.smartQuality
+                }, set: { on in
+                    model.setSmartQuality(on: on)
+                }))
+            } footer: {
+                Text("""
+                When your signal gets weak, the stream drops to what your connection can carry. \
+                It climbs back up when the signal is good again.
+                """)
+            }
+            Section {
+                Toggle("Also make the picture smaller", isOn: Binding(get: {
+                    stream.adaptiveEncoderResolution
+                }, set: { on in
+                    stream.adaptiveEncoderResolution = on
+                    stream.adaptiveEncoderResolutionThreashold = on ? 2 : 1
+                    model.reloadStreamIfEnabled(stream: stream)
+                }))
+                .disabled(!virl.smartQuality)
+            } footer: {
+                Text("""
+                Looks less blocky on a very weak signal. In OBS, turn on "Use hardware decoding when \
+                available" for your phone's source first. Without it OBS can crash when the size changes.
+                """)
+            }
+            Section {
+                NavigationLink {
+                    StreamSrtConnectionPriorityView(stream: stream)
+                } label: {
+                    Text("Wi-Fi and cellular together")
+                }
+            } footer: {
+                Text("""
+                Away from home, the stream uses Wi-Fi and cellular at the same time. \
+                If one drops, the other carries on.
+                """)
+            }
+        }
+        .disabled(model.isLive)
+        .navigationTitle("Weak signal")
     }
 }

@@ -6,7 +6,6 @@ import VideoToolbox
 private let lowPowerBitrate: UInt32 = 2_000_000
 
 let fffffMessage = String(localized: "😢 FFFFF 😢")
-let lowBitrateMessage = String(localized: "Low bitrate")
 let lowBatteryMessage = String(localized: "Low battery")
 
 @MainActor
@@ -27,7 +26,7 @@ class CreateStreamWizard: ObservableObject {
     @Published var showTwitchAuth = false
     @Published var showKickAuth = false
     @Published var name = ""
-    @Published var backgroundStreaming = false
+    @Published var backgroundStreaming = true
     @Published var autoGoLive = false
     @Published var goLiveNotificationMoblinWebsite = false
     @Published var twitchChannelName = ""
@@ -201,7 +200,6 @@ extension Model {
 
     func startNetStream() {
         streamState = .connecting
-        latestLowBitrateTime = .now
         moblink.streamer?.stopTunnels()
         switch stream.getProtocol() {
         case .rtmp:
@@ -215,7 +213,7 @@ extension Model {
         case .mobcam:
             startNetStreamMobcam()
         }
-        updateSpeed(now: .now)
+        updateSpeed()
         streamBecameBrokenTime = nil
     }
 
@@ -327,7 +325,7 @@ extension Model {
         media.mobcamStopStream()
         streamStartTime = nil
         updateStreamUptime(now: .now)
-        updateSpeed(now: .now)
+        updateSpeed()
         updateAudioLevel()
         bonding.statistics = noValue
     }
@@ -616,7 +614,7 @@ extension Model {
         streamState = .connecting
         streamStartTime = nil
         updateStreamUptime(now: .now)
-        updateSpeed(now: .now)
+        updateSpeed()
     }
 
     func updateBondingStatistics() {
@@ -645,11 +643,11 @@ extension Model {
         }
     }
 
-    func updateSpeed(now: ContinuousClock.Instant) {
+    func updateSpeed() {
         if isLive {
             let speed = Int64(media.getVideoStreamBitrate(bitrate: stream.bitrate))
             bitrate.bitsPerSecond = speed
-            checkLowBitrate(speed: speed, now: now)
+            updateVirlSignal(speed: speed)
             streamingHistoryStream?.updateBitrate(bitrate: speed)
             let speedMbpsOneDecimal = String(format: "%.1f", Double(speed) / 1_000_000)
             if speedMbpsOneDecimal != bitrate.speedMbpsOneDecimal {
@@ -680,6 +678,7 @@ extension Model {
                 sendSpeedAndTotalToWatch(speedAndTotal: bitrate.speedAndTotal)
             }
         } else if bitrate.speedAndTotal != noValue {
+            resetVirlSignal()
             bitrate.bitsPerSecond = nil
             bitrate.speedMbpsOneDecimal = noValue
             bitrate.speedAndTotal = noValue
@@ -700,16 +699,6 @@ extension Model {
 
     func updateSrtlaPriorities() {
         media.setConnectionPriorities(connectionPriorities: stream.srt.connectionPriorities.clone())
-    }
-
-    private func checkLowBitrate(speed: Int64, now: ContinuousClock.Instant) {
-        guard database.lowBitrateWarning, streamState == .connected else {
-            return
-        }
-        if speed < 500_000, now > latestLowBitrateTime + .seconds(15) {
-            makeWarningToast(title: lowBitrateMessage, vibrate: true)
-            latestLowBitrateTime = now
-        }
     }
 
     private func handleLowFpsImage(image: Data, frameNumber: UInt64) {

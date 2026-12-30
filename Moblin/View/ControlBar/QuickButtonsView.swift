@@ -388,6 +388,10 @@ struct QuickButtonsInnerView: View {
         model.togglePhotoShoot()
     }
 
+    private func powerSavingAction() {
+        model.setPowerSaving(on: !model.virlState.powerSaving)
+    }
+
     private func toolkitAction() {
         model.toggleShowingPanel(type: .toolkit, panel: .toolkit)
     }
@@ -968,6 +972,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             photoShootAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .powerSaving:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            powerSavingAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .toolkit:

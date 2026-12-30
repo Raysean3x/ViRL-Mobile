@@ -113,6 +113,13 @@ private struct MenuView: View {
                 ToolkitView(model: model, virl: model.database.virl, toolkit: model.toolkit)
                     .navigationBarTitleDisplayMode(.inline)
             }
+        case .virlCamera:
+            NavigationStack {
+                VirlCameraPanelView(model: model,
+                                    videoSources: model.videoSources,
+                                    status: model.statusTopLeft)
+                    .navigationBarTitleDisplayMode(.inline)
+            }
         case .virlButtons:
             NavigationStack {
                 VirlButtonsEditView(model: model, virl: model.database.virl)
@@ -494,8 +501,9 @@ struct MainView: View {
         UITextField.appearance(whenContainedInInstancesOf: [UIDatePicker.self]).clearButtonMode = .never
     }
 
-    private func handleTapToFocus(size: CGSize, location: CGPoint) {
+    private func handleVideoTap(size: CGSize, location: CGPoint) {
         guard model.database.tapToFocus else {
+            model.setPreviewPaused(on: true)
             return
         }
         let x = (location.x / size.width).clamped(to: 0 ... 1)
@@ -529,8 +537,11 @@ struct MainView: View {
                                           aspectRatio: model.stream.dimensions().aspectRatio())
             ZStack {
                 streamView
+                    .onTapGesture(count: 2) {
+                        model.flipVirlCamera()
+                    }
                     .onTapGesture(count: 1) {
-                        handleTapToFocus(size: layout.size, location: $0)
+                        handleVideoTap(size: layout.size, location: $0)
                     }
                     .onLongPressGesture {
                         handleLeaveTapToFocus()
@@ -538,6 +549,7 @@ struct MainView: View {
                 StreamOverlayTapGridView(camera: model.camera, size: layout.size)
                 browserWidgets(streamSize: layout.size)
                 TallyView(tally: model.tally)
+                VirlPausedView(model: model, state: model.virlState)
             }
             .frame(width: layout.size.width, height: layout.size.height)
             .offset(layout.offset)
@@ -624,12 +636,12 @@ struct MainView: View {
             } else {
                 VirlSourceBarView(model: model)
                 VirlDockView(model: model)
-                    .frame(minHeight: 150, maxHeight: .infinity)
+                    .frame(minHeight: 120, maxHeight: .infinity)
                 StreamButton(show: model.show)
             }
+            VirlTabBarView(model: model, selected: model.currentVirlTab())
         }
         .padding(.horizontal, 10)
-        .padding(.bottom, 4)
     }
 
     private func landscape() -> some View {
@@ -643,16 +655,16 @@ struct MainView: View {
                         .frame(width: 130)
                 }
             }
-            if model.showingPanel != .none {
-                panel()
-                    .frame(width: settingsHalfWidth)
-            } else {
-                VStack(spacing: 6) {
+            VStack(spacing: 6) {
+                if model.showingPanel != .none {
+                    panel()
+                } else {
                     VirlHeaderView(model: model)
                     VirlDockView(model: model)
                 }
-                .frame(width: dockWidth)
+                VirlTabBarView(model: model, selected: model.currentVirlTab())
             }
+            .frame(width: model.showingPanel != .none ? settingsHalfWidth : dockWidth)
         }
         .padding(.vertical, 8)
         .padding(.trailing, 6)

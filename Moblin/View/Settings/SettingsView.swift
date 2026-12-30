@@ -313,6 +313,11 @@ private struct SettingsContentView: View {
                 Label("Stream", systemImage: "dot.radiowaves.left.and.right")
             }
             NavigationLink {
+                VirlSignalSettingsView(model: model, virl: database.virl, stream: model.stream)
+            } label: {
+                Label("Weak signal", systemImage: "wifi.exclamationmark")
+            }
+            NavigationLink {
                 CameraSettingsView(database: database, stream: model.stream, color: database.color)
             } label: {
                 Label("Camera", systemImage: "camera")

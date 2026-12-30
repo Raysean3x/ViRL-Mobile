@@ -241,7 +241,7 @@ extension Model {
         createStreamWizard.platform = .custom
         createStreamWizard.networkSetup = .direct
         createStreamWizard.name = ""
-        createStreamWizard.backgroundStreaming = false
+        createStreamWizard.backgroundStreaming = true
         createStreamWizard.autoGoLive = false
         createStreamWizard.goLiveNotificationMoblinWebsite = false
         createStreamWizard.twitchChannelName = ""

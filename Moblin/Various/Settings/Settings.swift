@@ -2037,6 +2037,11 @@ private func addMissingQuickButtonsPageOne(database: Database) {
                                  imageOn: "desktopcomputer",
                                  page: page)
     updateQuickButton(database: database, button: button)
+    button = SettingsQuickButton(type: .powerSaving,
+                                 imageOn: "leaf.fill",
+                                 imageOff: "leaf",
+                                 page: page)
+    updateQuickButton(database: database, button: button)
     button = SettingsQuickButton(type: .mute,
                                  imageOn: "mic.slash",
                                  imageOff: "mic",
