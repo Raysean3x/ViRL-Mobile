@@ -128,7 +128,7 @@ private struct ToolkitConnectView: View {
     var body: some View {
         VirlTileButton(title: String(localized: "Scan the code"),
                        image: "qrcode.viewfinder",
-                       status: String(localized: "On your PC: Devices, Connect ViRL Mobile"),
+                       status: String(localized: "On your PC: Add a device, ViRL Mobile"),
                        isOn: true,
                        height: 92)
         {

@@ -35,8 +35,8 @@ struct AboutSettingsView: View {
         Form {
             Section {
                 Text("""
-                Connect: in ViRL Toolkit on your PC, open Devices and Connect ViRL Mobile, then scan the \
-                code here in Settings, ViRL Toolkit.
+                Connect: in ViRL Toolkit on your PC, press Add a device and pick ViRL Mobile, then \
+                scan the code here in Settings, ViRL Toolkit.
                 """)
                 Text("""
                 Change your buttons: hold any button on the main screen, or tap Edit after the last one.
