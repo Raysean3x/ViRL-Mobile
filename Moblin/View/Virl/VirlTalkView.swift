@@ -42,7 +42,9 @@ struct VirlTalkBarView: View {
     let model: Model
     @ObservedObject var voice: VoiceTalkState
 
-    private func bar(image: String, text: String, @ViewBuilder buttons: () -> some View) -> some View {
+    private func bar(image: String, text: String,
+                     @ViewBuilder buttons: @escaping () -> some View) -> some View
+    {
         VirlChipView {
             HStack(spacing: 8) {
                 Image(systemName: image)

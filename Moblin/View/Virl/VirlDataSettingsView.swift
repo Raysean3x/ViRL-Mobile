@@ -34,7 +34,8 @@ struct VirlDataSettingsView: View {
     @ObservedObject var stream: SettingsStream
 
     private func detail(bitrate: UInt32) -> String {
-        let gigabytes = VirlDataUse.gigabytesPerHour(videoBitrate: bitrate, audioBitrate: stream.audioBitrate)
+        let audioBitrate = UInt32(stream.audioBitrate)
+        let gigabytes = VirlDataUse.gigabytesPerHour(videoBitrate: bitrate, audioBitrate: audioBitrate)
         let megabits = formatOneDecimal(Float(bitrate) / 1_000_000)
         return String(localized: "\(megabits) Mbps, up to \(formatOneDecimal(Float(gigabytes))) GB an hour")
     }
