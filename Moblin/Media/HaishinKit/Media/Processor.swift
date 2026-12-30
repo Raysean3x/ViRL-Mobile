@@ -143,6 +143,10 @@ final class Processor: @unchecked Sendable {
         audio.encoder.setSettings(settings: settings)
     }
 
+    func holdPicture(text: String?) {
+        video.encoder.holdPicture(text: text)
+    }
+
     func setVideoEncoderSettings(settings: VideoEncoderSettings) {
         video.encoder.settings.mutate { $0 = settings }
     }

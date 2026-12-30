@@ -35,6 +35,7 @@ class VirlState: ObservableObject {
     let startTime = ContinuousClock.now
     @Published var signal: VirlSignal = .good
     @Published var signalQuality = 1.0
+    @Published var voiceFirst = false
     @Published var connection: StreamState = .disconnected
     @Published var accounts: [VirlAccount] = []
     var speakerForced = false
@@ -291,6 +292,24 @@ extension Model {
             makeWarningToast(title: weakSignalMessage,
                              subTitle: String(localized: "Quality is lowered to keep you live."),
                              vibrate: true)
+        }
+    }
+
+    func voiceFirstChanged(on: Bool) {
+        guard virlState.voiceFirst != on else {
+            return
+        }
+        virlState.voiceFirst = on
+        recordRecapVoiceFirst(on: on)
+        guard streamState == .connected else {
+            return
+        }
+        if on {
+            makeWarningToast(title: String(localized: "Voice first"),
+                             subTitle: String(localized: "Viewers see your last picture and still hear you."),
+                             vibrate: true)
+        } else {
+            makeToast(title: String(localized: "Your video is back"))
         }
     }
 

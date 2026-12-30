@@ -78,6 +78,11 @@ struct VirlRecapView: View {
                             image: "wifi.exclamationmark"
                         )
                     }
+                    if let voiceSeconds = recap.voiceSeconds, voiceSeconds > 0 {
+                        RecapTileView(title: "Voice only",
+                                      value: formatRecapTime(seconds: voiceSeconds),
+                                      image: "waveform")
+                    }
                     if let breakSeconds = recap.breakSeconds, breakSeconds > 0 {
                         RecapTileView(title: "On break",
                                       value: formatRecapTime(seconds: breakSeconds),

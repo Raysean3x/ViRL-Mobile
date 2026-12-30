@@ -1202,6 +1202,7 @@ final class Model: NSObject, ObservableObject {
         startPeriodicTimers()
         loadVirlRecaps()
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
+        media.setVoiceFirst(on: database.virl.voiceFirst)
         setupThermalState()
         setupMacStatusItem()
         setupMacGlobalHotkeys()

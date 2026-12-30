@@ -2,6 +2,9 @@ import AVFoundation
 import VideoToolbox
 
 nonisolated(unsafe) var numberOfFailedEncodings = 0
+private let heldBitrate: UInt32 = 80000
+private let heldFrameInterval = 0.095
+private let heldKeyFrameInterval: Int32 = 10
 
 protocol VideoEncoderDelegate: AnyObject {
     func videoEncoderOutputFormat(_ encoder: VideoEncoder, _ formatDescription: CMFormatDescription)
@@ -46,10 +49,30 @@ class VideoEncoder: @unchecked Sendable {
     private var currentBitrate: UInt32 = 0
     private var oldBitrateVideoSize = CMVideoDimensions(width: 0, height: 0)
     private var adaptiveResolution = AdaptiveResolution()
+    private var holdText: String?
+    private var heldPicture: CVImageBuffer?
+    private var latestHeldTime = 0.0
 
     init(lockQueue: DispatchQueue, colorRange: SettingsStreamColorRange) {
         self.lockQueue = lockQueue
         self.colorRange = colorRange
+    }
+
+    func holdPicture(text: String?) {
+        lockQueue.async {
+            guard text != self.holdText else {
+                return
+            }
+            self.holdText = text
+            self.heldPicture = nil
+            self.latestHeldTime = 0
+            let interval = text == nil ? self.settings.value
+                .maxKeyFrameIntervalDuration : heldKeyFrameInterval
+            let status = self.session?.setProperties([
+                .init(key: .maxKeyFrameIntervalDuration, value: interval as CFNumber),
+            ])
+            logger.info("video-encoder: Hold picture \(text != nil), status \(status ?? noErr)")
+        }
     }
 
     func startRunning(formatDescription: CMFormatDescription? = nil) {
@@ -72,6 +95,8 @@ class VideoEncoder: @unchecked Sendable {
             self.currentBitrate = 0
             self.formatDescription = nil
             self.isRunning = false
+            self.holdText = nil
+            self.heldPicture = nil
         }
     }
 
@@ -79,10 +104,23 @@ class VideoEncoder: @unchecked Sendable {
         guard isRunning else {
             return
         }
-        let settings = settings.value
+        let settings = encodeSettings()
+        var imageBuffer = imageBuffer
+        if let holdText {
+            let time = presentationTimeStamp.seconds
+            guard abs(time - latestHeldTime) >= heldFrameInterval else {
+                return
+            }
+            latestHeldTime = time
+            if heldPicture == nil {
+                heldPicture = makeHeldPicture(imageBuffer: imageBuffer, text: holdText)
+            }
+            imageBuffer = heldPicture ?? imageBuffer
+        }
         updateColorAttachments(imageBuffer)
-        let newBitrateVideoSize = adaptiveResolution.update(settings: settings,
-                                                            presentationTimeStamp: presentationTimeStamp)
+        let newBitrateVideoSize = holdText != nil && oldBitrateVideoSize.width > 0
+            ? oldBitrateVideoSize
+            : adaptiveResolution.update(settings: settings, presentationTimeStamp: presentationTimeStamp)
         if newBitrateVideoSize != oldBitrateVideoSize {
             session = makeSession(settings: settings, videoSize: newBitrateVideoSize)
             oldBitrateVideoSize = newBitrateVideoSize
@@ -122,6 +160,15 @@ class VideoEncoder: @unchecked Sendable {
             invalidateSession = true
             currentBitrate = 0
         }
+    }
+
+    private func encodeSettings() -> VideoEncoderSettings {
+        var settings = settings.value
+        if holdText != nil {
+            settings.bitrate = heldBitrate
+            settings.maxKeyFrameIntervalDuration = heldKeyFrameInterval
+        }
+        return settings
     }
 
     private func makeDecodeTimeStampOffset(_ settings: VideoEncoderSettings) -> CMTime {

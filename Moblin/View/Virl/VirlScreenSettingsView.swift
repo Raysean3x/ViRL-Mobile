@@ -100,6 +100,18 @@ struct VirlSignalSettingsView: View {
                 """)
             }
             Section {
+                Toggle("Voice first", isOn: $virl.voiceFirst)
+                    .onChange(of: virl.voiceFirst) { on in
+                        model.media.setVoiceFirst(on: on)
+                    }
+                    .disabled(!virl.smartQuality)
+            } footer: {
+                Text("""
+                When the signal is too weak for video, viewers see your last picture with a small note, and \
+                still hear you. The video comes back by itself.
+                """)
+            }
+            Section {
                 Toggle("Also make the picture smaller", isOn: Binding(get: {
                     stream.adaptiveEncoderResolution
                 }, set: { on in

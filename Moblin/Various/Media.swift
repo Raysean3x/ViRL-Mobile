@@ -5,6 +5,7 @@ import VideoToolbox
 
 protocol MediaDelegate: AnyObject {
     func mediaOnSrtConnected()
+    func mediaOnVoiceFirst(on: Bool)
     func mediaOnSrtDisconnected(_ reason: String)
     func mediaOnRtmpConnected()
     func mediaOnRtmpDisconnected(_ reason: RtmpDisconnectReason)
@@ -76,6 +77,9 @@ final class Media: NSObject, @unchecked Sendable {
     private var updateTickCount: UInt64 = 0
     private var belaLinesAndActions: ([String], [String])?
     private var srtConnected = false
+    private var voiceFirst = VoiceFirst()
+    private var voiceFirstEnabled = false
+    private var voiceFirstTargetBitrate: UInt32 = 0
     private var srtImplementation: SettingsStreamSrtImplementation = .moblin
     private var canvasSize: CGSize = .init(width: 1920, height: 1080)
     private var limitAdaptiveBitrateByTransportBitrate: Bool = true
@@ -240,6 +244,7 @@ final class Media: NSObject, @unchecked Sendable {
         connectionPriorities: SettingsStreamSrtConnectionPriorities,
         srtlaImplementation: SettingsStreamSrtlaImplementation
     ) {
+        stopVoiceFirst()
         srtConnected = false
         self.latency = latency
         self.experimental = experimental
@@ -266,6 +271,7 @@ final class Media: NSObject, @unchecked Sendable {
     }
 
     func srtStopStream() {
+        stopVoiceFirst()
         srtStreamNew?.close()
         srtStreamOld?.close()
         srtlaClient?.stop()
@@ -287,6 +293,7 @@ final class Media: NSObject, @unchecked Sendable {
         targetBitrate: UInt32,
         adaptiveBitrateAlgorithm: SettingsStreamSrtAdaptiveBitrateAlgorithm?
     ) {
+        voiceFirstTargetBitrate = targetBitrate
         switch adaptiveBitrateAlgorithm {
         case .fastIrl, .slowIrl, .customIrl:
             adaptiveBitrate = AdaptiveBitrateSrtFight(targetBitrate: targetBitrate, delegate: self)
@@ -328,6 +335,7 @@ final class Media: NSObject, @unchecked Sendable {
                                           is200MsTick: Bool) -> ([String], [String])?
     {
         guard srtConnected else {
+            stopVoiceFirst()
             return nil
         }
         if adaptiveBitrate is AdaptiveBitrateSrtBelabox {
@@ -337,6 +345,42 @@ final class Media: NSObject, @unchecked Sendable {
         } else {
             return nil
         }
+    }
+
+    func setVoiceFirst(on: Bool) {
+        voiceFirstEnabled = on
+        if !on {
+            stopVoiceFirst()
+        }
+    }
+
+    func stopVoiceFirst() {
+        let wasOn = voiceFirst.isOn
+        voiceFirst.reset()
+        if wasOn {
+            voiceFirstChanged(on: false)
+        }
+    }
+
+    private func updateVoiceFirst(stats: SrtPerformanceData, packetsInFlight: Double) {
+        guard voiceFirstEnabled, let adaptiveBitrate else {
+            return
+        }
+        let wasOn = voiceFirst.isOn
+        let isOn = voiceFirst.update(time: ProcessInfo.processInfo.systemUptime,
+                                     bitrate: Double(adaptiveBitrate.getCurrentBitrate()),
+                                     targetBitrate: Double(voiceFirstTargetBitrate),
+                                     rtt: stats.msRtt,
+                                     packetsInFlight: packetsInFlight,
+                                     droppedPackets: Int(stats.pktSndDropTotal))
+        if isOn != wasOn {
+            voiceFirstChanged(on: isOn)
+        }
+    }
+
+    private func voiceFirstChanged(on: Bool) {
+        processor?.holdPicture(text: on ? String(localized: "Weak signal. You can still hear me.") : nil)
+        delegate.mediaOnVoiceFirst(on: on)
     }
 
     private func getSrtStats() -> SrtPerformanceData? {
@@ -375,6 +419,9 @@ final class Media: NSObject, @unchecked Sendable {
             mbpsSendRate: stats.mbpsSendRate,
             relaxed: relaxed
         ))
+        if is200MsTick {
+            updateVoiceFirst(stats: stats, packetsInFlight: Double(sndData))
+        }
         if overlay {
             if is200MsTick {
                 belaLinesAndActions = ([
@@ -407,6 +454,7 @@ final class Media: NSObject, @unchecked Sendable {
             mbpsSendRate: stats.mbpsSendRate,
             relaxed: false
         ))
+        updateVoiceFirst(stats: stats, packetsInFlight: Double(stats.pktFlightSize))
         guard overlay else {
             return nil
         }
@@ -835,6 +883,7 @@ final class Media: NSObject, @unchecked Sendable {
     }
 
     func setVideoStreamBitrate(bitrate: UInt32) {
+        voiceFirstTargetBitrate = bitrate
         if let adaptiveBitrate {
             adaptiveBitrate.setTargetBitrate(bitrate: bitrate)
         } else {

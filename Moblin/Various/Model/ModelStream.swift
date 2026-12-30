@@ -974,6 +974,12 @@ extension Model: MediaDelegate {
         }
     }
 
+    nonisolated func mediaOnVoiceFirst(on: Bool) {
+        DispatchQueue.main.async {
+            self.voiceFirstChanged(on: on)
+        }
+    }
+
     nonisolated func mediaOnRistConnected() {
         DispatchQueue.main.async {
             self.onConnected()

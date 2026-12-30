@@ -40,7 +40,7 @@ struct VirlInfoRowView: View {
 
     private func isEmpty() -> Bool {
         state.accounts.isEmpty && uptime.uptime == noValue && recording.length == noValue
-            && state.signal == .good
+            && state.signal == .good && !state.voiceFirst
     }
 
     var body: some View {
@@ -51,7 +51,10 @@ struct VirlInfoRowView: View {
                                     status: platformStatus(platform: account.platform))
                 }
                 Spacer(minLength: 0)
-                if state.signal != .good {
+                if state.voiceFirst {
+                    Label("Voice only", systemImage: "waveform")
+                        .foregroundStyle(VirlTheme.bad)
+                } else if state.signal != .good {
                     Image(systemName: "wifi.exclamationmark")
                         .foregroundStyle(state.signal == .poor ? VirlTheme.bad : .yellow)
                         .accessibilityLabel(state.signal == .poor ? "Very weak signal" : "Weak signal")

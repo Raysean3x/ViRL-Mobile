@@ -20,6 +20,7 @@ struct LiveRecap: Codable, Identifiable, Equatable {
     var moments: [Int] = []
     var drops: Int?
     var breakSeconds: Int?
+    var voiceSeconds: Int?
 
     func seconds() -> Int {
         max(Int(end.timeIntervalSince(start)), 0)
@@ -39,6 +40,7 @@ struct LiveRecapTracker: Codable {
     private(set) var current: LiveRecap?
     private var chatters: Set<String> = []
     private var startFromObs = false
+    private var voiceFirstStart: Date?
 
     func isLive() -> Bool {
         current != nil
@@ -112,6 +114,19 @@ struct LiveRecapTracker: Codable {
         }
     }
 
+    mutating func setVoiceFirst(on: Bool, now: Date) {
+        if on {
+            voiceFirstStart = voiceFirstStart ?? now
+        } else if let voiceFirstStart {
+            self.voiceFirstStart = nil
+            guard let current else {
+                return
+            }
+            let seconds = now.timeIntervalSince(max(voiceFirstStart, current.start))
+            self.current?.voiceSeconds = (current.voiceSeconds ?? 0) + max(Int(seconds), 0)
+        }
+    }
+
     mutating func addMoment(now: Date) -> Int? {
         guard let start = current?.start else {
             return nil
@@ -132,6 +147,11 @@ struct LiveRecapTracker: Codable {
             current = nil
             chatters = []
             startFromObs = false
+        }
+        let isVoiceFirst = voiceFirstStart != nil
+        setVoiceFirst(on: false, now: end)
+        if isVoiceFirst {
+            voiceFirstStart = end
         }
         guard var recap = current else {
             return nil
