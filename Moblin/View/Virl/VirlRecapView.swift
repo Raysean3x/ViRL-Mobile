@@ -31,6 +31,101 @@ private struct RecapTileView: View {
     }
 }
 
+private func reasonText(why: String) -> String {
+    switch why {
+    case "internet":
+        String(localized: "Internet at home")
+    case "upload":
+        String(localized: "Upload from home")
+    case "pc":
+        String(localized: "The PC was too busy")
+    case "platform":
+        String(localized: "Connection to the platform")
+    default:
+        String(localized: "Phone's signal")
+    }
+}
+
+private func lineColor(kind: Character) -> Color {
+    switch kind {
+    case "g":
+        VirlTheme.good
+    case "w":
+        .yellow
+    case "v", "x":
+        VirlTheme.bad
+    case "p":
+        VirlTheme.accent
+    default:
+        VirlTheme.line
+    }
+}
+
+private struct ReportView: View {
+    let report: LiveRecapReport
+
+    private func title() -> String {
+        guard let reason = report.mainReason() else {
+            return String(localized: "Smooth the whole way")
+        }
+        let percent = "\(report.smooth)%"
+        return String(localized: "\(percent) smooth. Mostly: \(reasonText(why: reason))")
+    }
+
+    private func detail(moment: LiveRecapRough) -> String {
+        let reason = reasonText(why: moment.why)
+        guard moment.why == "signal" else {
+            return reason
+        }
+        return switch moment.worst {
+        case "gone":
+            String(localized: "\(reason), dropped")
+        case "voice":
+            String(localized: "\(reason), sound only")
+        default:
+            String(localized: "\(reason), weak")
+        }
+    }
+
+    var body: some View {
+        VirlSectionView(title: "How the stream held up") {
+            VirlCardView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(title())
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                    GeometryReader { geometry in
+                        HStack(spacing: 0) {
+                            ForEach(Array(report.runs().enumerated()), id: \.offset) { _, run in
+                                Rectangle()
+                                    .fill(lineColor(kind: run.kind))
+                                    .frame(width: geometry.size.width * Double(run.count)
+                                        / Double(max(report.line.count, 1)))
+                            }
+                        }
+                    }
+                    .frame(height: 12)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .accessibilityHidden(true)
+                    ForEach(Array(report.rough.enumerated()), id: \.offset) { _, moment in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(formatRecapTime(seconds: moment.at))
+                                .monospacedDigit()
+                                .foregroundStyle(VirlTheme.soft)
+                            Text(detail(moment: moment))
+                                .foregroundStyle(.white)
+                            Spacer(minLength: 0)
+                            Text(Duration.seconds(moment.seconds).formatWithSeconds())
+                                .foregroundStyle(VirlTheme.soft)
+                        }
+                        .font(.system(size: 13))
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct VirlRecapView: View {
     let recap: LiveRecap
 
@@ -56,6 +151,9 @@ struct VirlRecapView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(VirlTheme.soft)
                 }
+            }
+            if let report = recap.report {
+                ReportView(report: report)
             }
             VirlSectionView(title: "Viewers and chat") {
                 VirlTileGrid {

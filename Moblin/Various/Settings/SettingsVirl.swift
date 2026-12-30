@@ -244,6 +244,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var nightMode: Bool = true
     @Published var loudPlaceHelper: Bool = false
     @Published var voiceFirst: Bool = true
+    @Published var gameMap: SettingsVirlGameMap = .init()
     @Published var gimbalAction: SettingsVirlGimbalAction = .flipCamera
     @Published var chatColors: SettingsVirlChatColors = .different
     @Published var chatMentions: Bool = true
@@ -298,6 +299,7 @@ class SettingsVirl: Codable, ObservableObject {
         case nightMode
         case loudPlaceHelper
         case voiceFirst
+        case gameMap
         case gimbalAction
         case chatColors
         case chatMentions
@@ -354,6 +356,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.nightMode, nightMode)
         try container.encode(.loudPlaceHelper, loudPlaceHelper)
         try container.encode(.voiceFirst, voiceFirst)
+        try container.encode(.gameMap, gameMap)
         try container.encode(.gimbalAction, gimbalAction)
         try container.encode(.chatColors, chatColors)
         try container.encode(.chatMentions, chatMentions)
@@ -413,6 +416,7 @@ class SettingsVirl: Codable, ObservableObject {
         nightMode = container.decode(.nightMode, Bool.self, true)
         loudPlaceHelper = container.decode(.loudPlaceHelper, Bool.self, false)
         voiceFirst = container.decode(.voiceFirst, Bool.self, true)
+        gameMap = container.decode(.gameMap, SettingsVirlGameMap.self, .init())
         gimbalAction = container.decode(.gimbalAction, SettingsVirlGimbalAction.self, .flipCamera)
         chatColors = container.decode(.chatColors, SettingsVirlChatColors.self, .different)
         chatMentions = container.decode(.chatMentions, Bool.self, true)

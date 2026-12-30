@@ -7,6 +7,39 @@ private let unknownEndSeconds = 1800.0
 private let sameStreamSeconds = 120.0
 private let maximumChatters = 5000
 
+struct LiveRecapRough: Codable, Equatable {
+    let at: Int
+    let seconds: Int
+    let why: String
+    let worst: String
+}
+
+struct LiveRecapReport: Codable, Equatable {
+    let smooth: Int
+    let line: String
+    let rough: [LiveRecapRough]
+
+    func mainReason() -> String? {
+        var seconds: [String: Int] = [:]
+        for moment in rough {
+            seconds[moment.why, default: 0] += moment.seconds
+        }
+        return seconds.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+    }
+
+    func runs() -> [(kind: Character, count: Int)] {
+        var runs: [(kind: Character, count: Int)] = []
+        for kind in line {
+            if runs.last?.kind == kind {
+                runs[runs.count - 1].count += 1
+            } else {
+                runs.append((kind, 1))
+            }
+        }
+        return runs
+    }
+}
+
 struct LiveRecap: Codable, Identifiable, Equatable {
     var id = UUID()
     var start: Date
@@ -21,6 +54,7 @@ struct LiveRecap: Codable, Identifiable, Equatable {
     var drops: Int?
     var breakSeconds: Int?
     var voiceSeconds: Int?
+    var report: LiveRecapReport?
 
     func seconds() -> Int {
         max(Int(end.timeIntervalSince(start)), 0)

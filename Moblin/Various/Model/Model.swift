@@ -559,6 +559,7 @@ final class Model: NSObject, ObservableObject {
     let virlRecap = VirlRecapState()
     var twitchStreamStartTime: Date?
     let signalMap = SignalMapProvider()
+    let gameMap = GameMapState()
     let quickButtonsFilter = QuickButtonsFilter()
     let quickButtonsPages = QuickButtonsPages()
     let mic = Mic()
@@ -1203,6 +1204,7 @@ final class Model: NSObject, ObservableObject {
         loadVirlRecaps()
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
         media.setVoiceFirst(on: database.virl.voiceFirst)
+        setupGameMap()
         setupThermalState()
         setupMacStatusItem()
         setupMacGlobalHotkeys()
@@ -1928,6 +1930,7 @@ final class Model: NSObject, ObservableObject {
         updateAverageSpeed(now: monotonicNow)
         updateTextEffects(now: now, timestamp: monotonicNow)
         updateMapEffects()
+        updateGameMap()
         updateScoreboardEffects()
         updatePoll()
         updateObsSceneSwitcher(now: monotonicNow)

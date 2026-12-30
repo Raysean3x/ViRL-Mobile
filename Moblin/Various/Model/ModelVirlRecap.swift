@@ -101,6 +101,7 @@ extension Model {
             }
             recap.drops = details.drops?.count
             recap.breakSeconds = details.breakSeconds
+            recap.report = details.report()
         }
         virlRecap.recaps.insert(recap, at: 0)
         virlRecap.recaps = Array(virlRecap.recaps.prefix(maximumRecaps))

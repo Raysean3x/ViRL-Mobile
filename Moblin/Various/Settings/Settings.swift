@@ -2047,6 +2047,11 @@ private func addMissingQuickButtonsPageOne(database: Database) {
                                  imageOff: "figure.walk",
                                  page: page)
     updateQuickButton(database: database, button: button)
+    button = SettingsQuickButton(type: .gameMap,
+                                 imageOn: "map.fill",
+                                 imageOff: "map",
+                                 page: page)
+    updateQuickButton(database: database, button: button)
     button = SettingsQuickButton(type: .hideAll,
                                  imageOn: "eye.slash.fill",
                                  imageOff: "eye.slash",

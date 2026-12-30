@@ -396,6 +396,10 @@ struct QuickButtonsInnerView: View {
         model.setHideAll(on: !model.virlState.hidden)
     }
 
+    private func gameMapAction() {
+        model.toggleGameMap()
+    }
+
     private func followMeAction() {
         model.toggleFollowMe()
     }
@@ -931,6 +935,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             followMeAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .gameMap:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            gameMapAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .hideAll:

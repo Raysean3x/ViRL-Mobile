@@ -1424,6 +1424,9 @@ extension Model {
             effects.append(drawOnStreamEffect)
         }
         effects += registerGlobalVideoEffectsOnTop()
+        if database.virl.gameMap.isOn {
+            effects.append(gameMap.effect)
+        }
         if virlState.hidden {
             effects.append(virlState.privacyEffect)
         }

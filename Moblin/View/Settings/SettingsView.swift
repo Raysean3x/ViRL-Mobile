@@ -304,6 +304,9 @@ private struct SettingsContentView: View {
             VirlTileLink(title: String(localized: "Overlays"), image: "photo.on.rectangle") {
                 ScenesSettingsView(model: model, database: database)
             }
+            VirlTileLink(title: String(localized: "Game map"), image: "map.fill") {
+                VirlGameMapView(model: model, virl: database.virl, gameMap: model.gameMap)
+            }
             VirlTileLink(title: String(localized: "Gimbal"), image: "iphone.dock.motorized.viewfinder") {
                 GimbalSettingsView(model: model, gimbal: database.gimbal)
             }

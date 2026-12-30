@@ -74,12 +74,25 @@ struct ToolkitRecap: Codable, Equatable {
     let end: String
     let breakSeconds: Int?
     let drops: [ToolkitRecapDrop]?
+    let smooth: Int?
+    let line: String?
+    let rough: [LiveRecapRough]?
 
     enum CodingKeys: String, CodingKey {
         case start
         case end
         case breakSeconds = "break"
         case drops
+        case smooth
+        case line
+        case rough
+    }
+
+    func report() -> LiveRecapReport? {
+        guard let smooth, let line, let rough, !line.isEmpty else {
+            return nil
+        }
+        return LiveRecapReport(smooth: smooth, line: line, rough: rough)
     }
 
     private func parse(_ value: String) -> Date? {
