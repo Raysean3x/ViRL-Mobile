@@ -45,31 +45,59 @@ struct VirlPausedView: View {
     }
 }
 
+private struct VideoNoticeView: View {
+    let text: Text
+    let image: String
+
+    var body: some View {
+        Label {
+            text
+        } icon: {
+            Image(systemName: image)
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .foregroundStyle(.white)
+        .padding(10)
+        .background(Capsule().fill(.black.opacity(0.6)))
+        .transition(.virlBar())
+    }
+}
+
 struct VirlPrivacyView: View {
     let model: Model
     @ObservedObject var state: VirlState
+    @ObservedObject var calls: VirlCalls
 
     var body: some View {
-        ZStack {
+        VStack(spacing: 6) {
             if state.hidden {
-                VStack {
-                    Button {
-                        model.setHideAll(on: false)
-                    } label: {
-                        Label("Hidden and muted. Tap to show again", systemImage: "eye.slash.fill")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(10)
-                            .background(Capsule().fill(.black.opacity(0.6)))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(10)
-                    Spacer()
+                Button {
+                    model.setHideAll(on: false)
+                } label: {
+                    VideoNoticeView(text: Text("Hidden and muted. Tap to show again"),
+                                    image: "eye.slash.fill")
                 }
-                .transition(.opacity)
+                .buttonStyle(.plain)
             }
+            if let notice = calls.notice {
+                VideoNoticeView(text: Text(notice), image: "phone.fill")
+                    .allowsHitTesting(false)
+            }
+            if calls.isBlurring, !state.hidden {
+                Button {
+                    model.setCallBlur(on: false)
+                } label: {
+                    VideoNoticeView(text: Text("Blurred during your call. Tap to show"),
+                                    image: "eye.slash.fill")
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
         }
+        .padding(10)
         .animation(.virlOpen, value: state.hidden)
+        .animation(.virlOpen, value: calls.notice)
+        .animation(.virlOpen, value: calls.isBlurring)
     }
 }
 

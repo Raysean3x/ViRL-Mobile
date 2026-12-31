@@ -57,6 +57,11 @@ struct VirlScreenSettingsView: View {
                 """)
             }
             Section {
+                Toggle("Blur my video during calls", isOn: $virl.blurOnCalls)
+            } footer: {
+                Text("For phone and FaceTime calls. Your video clears up when you hang up.")
+            }
+            Section {
                 Toggle("Show battery time left", isOn: $virl.batteryTime)
                     .onChange(of: virl.batteryTime) { _ in
                         model.updateBatteryTimeLeft()

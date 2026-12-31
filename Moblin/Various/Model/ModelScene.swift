@@ -1433,7 +1433,7 @@ extension Model {
         if database.virl.gameMap.isOn {
             effects.append(gameMap.effect)
         }
-        if virlState.hidden {
+        if virlState.hidden || calls.isBlurring {
             effects.append(virlState.privacyEffect)
         }
         media.setPendingAfterAttachEffects(effects: effects,

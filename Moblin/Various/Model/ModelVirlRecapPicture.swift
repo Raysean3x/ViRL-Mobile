@@ -27,7 +27,7 @@ extension Model {
     }
 
     func takeRecapPicture(isMoment: Bool) {
-        guard let id = virlRecap.tracker.current?.id, !virlState.hidden else {
+        guard let id = virlRecap.tracker.current?.id, !virlState.hidden, !calls.isBlurring else {
             return
         }
         if !isMoment {
@@ -40,7 +40,7 @@ extension Model {
         }
         virlRecap.pictureTime = .now
         media.takeSnapshot(age: 0) { image, _, _ in
-            guard !self.virlState.hidden else {
+            guard !self.virlState.hidden, !self.calls.isBlurring else {
                 return
             }
             if isMoment {

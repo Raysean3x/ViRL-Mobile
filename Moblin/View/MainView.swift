@@ -555,7 +555,7 @@ struct MainView: View {
                                       virl: model.database.virl,
                                       size: layout.size)
                 VirlPausedView(model: model, state: model.virlState)
-                VirlPrivacyView(model: model, state: model.virlState)
+                VirlPrivacyView(model: model, state: model.virlState, calls: model.calls)
             }
             .frame(width: layout.size.width, height: layout.size.height)
             .offset(layout.offset)
