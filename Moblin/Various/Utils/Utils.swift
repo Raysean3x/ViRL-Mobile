@@ -351,17 +351,29 @@ extension Locale.Language {
     }
 }
 
+private final class AssetDuration: @unchecked Sendable {
+    private let asset: AVAsset
+    private(set) var duration: Double?
+
+    init(asset: AVAsset) {
+        self.asset = asset
+    }
+
+    func load() async {
+        duration = try? await asset.load(.duration).seconds
+    }
+}
+
 extension AVAsset {
     func duration() -> Double {
         let semaphore = DispatchSemaphore(value: 0)
-        nonisolated(unsafe) var duration: Double?
-        nonisolated(unsafe) let asset = self
-        Task {
-            duration = try? await asset.load(.duration).seconds
+        let box = AssetDuration(asset: self)
+        Task.detached {
+            await box.load()
             semaphore.signal()
         }
         semaphore.wait()
-        return duration ?? 0
+        return box.duration ?? 0
     }
 }
 
