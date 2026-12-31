@@ -838,6 +838,7 @@ final class Model: NSObject, ObservableObject {
     var remoteSceneSettingsUpdating = false
     var builtinCameraIds: [String: UUID] = [:]
     var isAppActive = true
+    var isInBackground = false
     var initialVolume: Float?
     var latestVolumeChangeSequenceNumber: Int?
     let volumeView = MPVolumeView(frame: .zero)
@@ -1631,6 +1632,8 @@ final class Model: NSObject, ObservableObject {
         guard !isMac() else {
             return
         }
+        isInBackground = true
+        updateLocationInBackground()
         switch backgroundRunLevel() {
         case .full:
             if !isIdleMiniWindow() {
@@ -1663,6 +1666,8 @@ final class Model: NSObject, ObservableObject {
     }
 
     @objc func handleApplicationWillEnterForeground() {
+        isInBackground = false
+        updateLocationInBackground()
         stopLiveActivity()
         guard !isMac() else {
             return
@@ -1721,6 +1726,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     @objc func handleApplicationWillTerminate() {
+        stopLocations()
         if isRecording {
             suspendRecording()
         }

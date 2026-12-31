@@ -5,6 +5,9 @@ private class BackgroundActivity {
     private var backgroundSession: Any?
 
     func start() {
+        guard backgroundSession == nil else {
+            return
+        }
         if #available(iOS 17.0, *) {
             backgroundSession = CLBackgroundActivitySession()
         }
@@ -14,6 +17,7 @@ private class BackgroundActivity {
         if #available(iOS 17.0, *), let session = backgroundSession as? CLBackgroundActivitySession {
             session.invalidate()
         }
+        backgroundSession = nil
     }
 }
 
@@ -24,6 +28,9 @@ class Location: NSObject, ObservableObject {
     private var onUpdate: ((CLLocation) -> Void)?
     private var latestLocation: CLLocation?
     private var backgroundActivity = BackgroundActivity()
+    private var isStarted = false
+    private var isInBackground = false
+    private var keepsRunning = false
 
     func start(accuracy: SettingsLocationDesiredAccuracy,
                distanceFilter: SettingsLocationDistanceFilter,
@@ -61,8 +68,30 @@ class Location: NSObject, ObservableObject {
             manager.distanceFilter = 200
         }
         manager.requestWhenInUseAuthorization()
-        manager.startUpdatingLocation()
-        backgroundActivity.start()
+        isStarted = true
+        update()
+    }
+
+    func setBackground(isInBackground: Bool, keepsRunning: Bool) {
+        guard isInBackground != self.isInBackground || keepsRunning != self.keepsRunning else {
+            return
+        }
+        self.isInBackground = isInBackground
+        self.keepsRunning = keepsRunning
+        update()
+    }
+
+    private func update() {
+        if isStarted, keepsRunning {
+            backgroundActivity.start()
+        } else {
+            backgroundActivity.stop()
+        }
+        if isStarted, keepsRunning || !isInBackground {
+            manager.startUpdatingLocation()
+        } else {
+            manager.stopUpdatingLocation()
+        }
     }
 
     func requestAuthorization() {
@@ -73,8 +102,8 @@ class Location: NSObject, ObservableObject {
     func stop() {
         logger.debug("location: Stop")
         onUpdate = nil
-        manager.stopUpdatingLocation()
-        backgroundActivity.stop()
+        isStarted = false
+        update()
     }
 
     func status() -> String {

@@ -21,6 +21,22 @@ extension Model {
         reloadRealtimeIrl()
     }
 
+    private func locations() -> [Location] {
+        [locationManager, gameMap.location, signalMap.location]
+    }
+
+    func updateLocationInBackground() {
+        for location in locations() {
+            location.setBackground(isInBackground: isInBackground, keepsRunning: isLive || isRecording)
+        }
+    }
+
+    func stopLocations() {
+        for location in locations() {
+            location.stop()
+        }
+    }
+
     func resetLocationData() {
         resetDistance()
         resetAltitude()
