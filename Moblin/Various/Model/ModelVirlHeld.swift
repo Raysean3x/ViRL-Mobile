@@ -11,7 +11,7 @@ class VirlHeld {
 
 extension Model {
     private func keepsPictureLevel() -> Bool {
-        !stream.portrait && (database.autoRotateToPortrait || database.portrait) && !isChatPhone() && !isMac()
+        !stream.portrait && database.portrait && !isChatPhone() && !isMac()
     }
 
     func updateHeldTracking() {
@@ -49,6 +49,24 @@ extension Model {
         }
     }
 
+    func cameraOrientation() -> UIDeviceOrientation {
+        if let orientation = heldDeviceOrientation() {
+            return orientation
+        }
+        let orientation = getOrientation()
+        guard !orientation.isLandscape else {
+            return orientation
+        }
+        return switch getInterfaceOrientation() {
+        case .landscapeLeft:
+            .landscapeRight
+        case .landscapeRight:
+            .landscapeLeft
+        default:
+            orientation
+        }
+    }
+
     func isUprightOnWideStream() -> Bool {
         heldDeviceOrientation() == .portrait
     }
@@ -58,14 +76,6 @@ extension Model {
             return
         }
         media.setFillFrame(on: getFillFrame(scene: scene))
-    }
-
-    func migrateVirlTurning() {
-        guard database.virl.turnVersion < virlTurnVersion else {
-            return
-        }
-        database.virl.turnVersion = virlTurnVersion
-        database.autoRotateToPortrait = true
     }
 
     private func handleHeld(x: Double, y: Double, now: Double) {

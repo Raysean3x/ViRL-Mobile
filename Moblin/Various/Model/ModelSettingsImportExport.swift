@@ -85,7 +85,6 @@ extension Model {
     private func reloadAfterSettingsReplaced() {
         applyVirlTheme()
         migrateVirlSmoothWalking()
-        migrateVirlTurning()
         evenVoice.setEnabled(on: database.virl.evenVoice)
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
         media.setVoiceFirst(on: database.virl.voiceFirst)

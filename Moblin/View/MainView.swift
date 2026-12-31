@@ -857,18 +857,6 @@ struct MainView: View {
             .onAppear {
                 model.setup()
             }
-            .background {
-                GeometryReader { metrics in
-                    Color.clear
-                        .onAppear {
-                            model.handleWindowSize(size: metrics.size)
-                        }
-                        .onChange(of: metrics.size) { size in
-                            model.handleWindowSize(size: size)
-                        }
-                }
-                .ignoresSafeArea()
-            }
             .modifier(VirlRecapSheetModifier(model: model, state: model.virlRecap))
             .modifier(VirlClipsSheetModifier(model: model, clips: model.virlClips))
             .modifier(VirlPlusSheetModifier(model: model, plus: model.virlPlus))

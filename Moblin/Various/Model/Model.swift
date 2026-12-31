@@ -544,7 +544,6 @@ final class Model: NSObject, ObservableObject {
     let webBrowserState = WebBrowserState()
     let cameraLevel = CameraLevel()
     let orientation = Orientation()
-    private var isDevicePortrait = false
     @Published var virlFullscreen = false
     @Published var virlPanelSpace = VirlPanelSpace()
     let snapshot = Snapshot()
@@ -914,14 +913,11 @@ final class Model: NSObject, ObservableObject {
 
     func updateIsPortrait() {
         orientation.isPortrait = isPortraitUi()
-            || (database.autoRotateToPortrait && isDevicePortrait)
     }
 
     private func orientationLock() -> UIInterfaceOrientationMask {
         if isPortraitUi() {
             .portrait
-        } else if database.autoRotateToPortrait {
-            .allButUpsideDown
         } else {
             .landscape
         }
@@ -1866,7 +1862,7 @@ final class Model: NSObject, ObservableObject {
 
     func updateOrientation() {
         updateHeldTracking()
-        let deviceOrientation = heldDeviceOrientation() ?? getOrientation()
+        let deviceOrientation = cameraOrientation()
         updateIsPortrait()
         if stream.portrait {
             media.setVideoOrientation(value: .portrait)
@@ -1884,14 +1880,6 @@ final class Model: NSObject, ObservableObject {
         }
         updateLevelPicture()
         updateCameraPreviewRotation()
-    }
-
-    func handleWindowSize(size: CGSize) {
-        guard size.width > 0, size.height > 0 else {
-            return
-        }
-        isDevicePortrait = size.height > size.width
-        updateIsPortrait()
     }
 
     @objc private func handleOrientationDidChange(animated _: Bool) {
@@ -2460,11 +2448,6 @@ final class Model: NSObject, ObservableObject {
         updateOrientationLock()
     }
 
-    func updateAutoRotateToPortrait() {
-        updateOrientation()
-        updateOrientationLock()
-    }
-
     func setIsWorkout(type: WatchProtocolWorkoutType?) {
         workoutType = type
         setQuickButton(type: .workout, isOn: type != nil)
@@ -2935,7 +2918,7 @@ final class Model: NSObject, ObservableObject {
         } else if stream.portrait {
             cameraPreviewView.setVideoOrientation(.portrait)
         } else {
-            switch heldDeviceOrientation() ?? getOrientation() {
+            switch cameraOrientation() {
             case .portrait where isUprightOnWideStream():
                 cameraPreviewView.setVideoOrientation(.portrait)
             case .landscapeLeft:

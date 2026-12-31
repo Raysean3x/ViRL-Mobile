@@ -307,15 +307,6 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     {
         DisplaySettingsView(database: database)
     }
-    if !isMac() {
-        builder.add(String(localized: "Auto rotate to portrait"),
-                    [display],
-                    displayImage,
-                    searchKeywords("Rotation", "Orientation", "Portrait", "Landscape"))
-        {
-            DisplaySettingsView(database: database)
-        }
-    }
     builder.add(String(localized: "Network interface names"),
                 [display],
                 displayImage,

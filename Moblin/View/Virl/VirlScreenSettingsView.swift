@@ -16,10 +16,6 @@ struct VirlScreenSettingsView: View {
             }
             if !isMac() {
                 Section {
-                    Toggle("Turn with the phone", isOn: $database.autoRotateToPortrait)
-                        .onChange(of: database.autoRotateToPortrait) { _ in
-                            model.updateAutoRotateToPortrait()
-                        }
                     Toggle("Always upright", isOn: Binding(get: {
                         database.portrait
                     }, set: { _ in
@@ -27,9 +23,9 @@ struct VirlScreenSettingsView: View {
                     }))
                 } footer: {
                     Text("""
-                    Only turns the app. Your stream keeps its own shape. If you stream wide and hold the \
-                    phone upright, viewers see a closer, level picture. The iPhone's own rotation lock \
-                    works too.
+                    The app stays sideways and flips so the volume buttons can be on the top or the bottom. \
+                    Vertical streams are always upright. If you turn this on with a wide stream, viewers \
+                    see a closer picture while you hold the phone upright.
                     """)
                 }
             }
