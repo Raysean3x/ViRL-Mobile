@@ -24,6 +24,26 @@ enum DiscordAction {
 #if VIRL_DISCORD
 let isDiscordAvailable = true
 
+final class DiscordCleaner {
+    let isStrong: Bool
+    private let cleaner: OpaquePointer
+
+    init(isStrong: Bool) {
+        self.isStrong = isStrong
+        cleaner = virl_discord_clean_new(isStrong)
+    }
+
+    deinit {
+        virl_discord_clean_free(cleaner)
+    }
+
+    func clean(samples: inout [Float]) -> Bool {
+        samples.withUnsafeMutableBufferPointer { buffer in
+            virl_discord_clean(cleaner, buffer.baseAddress, buffer.count)
+        }
+    }
+}
+
 final class DiscordCore {
     private let client: OpaquePointer
 
@@ -129,6 +149,18 @@ final class DiscordCore {
 }
 #else
 let isDiscordAvailable = false
+
+final class DiscordCleaner {
+    let isStrong: Bool
+
+    init(isStrong: Bool) {
+        self.isStrong = isStrong
+    }
+
+    func clean(samples _: inout [Float]) -> Bool {
+        true
+    }
+}
 
 final class DiscordCore {
     init(token _: String) {}

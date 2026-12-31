@@ -13,6 +13,7 @@ class VirlDiscordState: ObservableObject {
     @Published var headphones = false
     @Published var muted = false
     @Published var deafened = false
+    @Published var isSending = false
 
     func isMuted() -> Bool {
         muted || deafened
@@ -87,6 +88,7 @@ extension Model {
         discord.headphones = isBluetoothAudioOutput
         discordCall.start(token: token, plays: discord.headphones)
         discordCall.setVolume(volume: database.virl.discord.volume)
+        discordCall.setNoise(noise: database.virl.discord.noise)
         updateDiscordSound()
     }
 
@@ -95,6 +97,7 @@ extension Model {
         withAnimation(.virlOpen) {
             discord.on = false
             discord.state = nil
+            discord.isSending = false
         }
         updateDiscordSound()
     }
@@ -127,6 +130,40 @@ extension Model {
     func setDiscordVolume(volume: Float) {
         database.virl.discord.volume = volume
         discordCall.setVolume(volume: volume)
+    }
+
+    func setDiscordNoise(noise: SettingsVirlDiscordNoise) {
+        database.virl.discord.noise = noise
+        storeSettings()
+        discordCall.setNoise(noise: noise)
+    }
+
+    func setDiscordOverlay(overlay: SettingsVirlDiscordOverlay) {
+        database.virl.discord.overlay = overlay
+        storeSettings()
+    }
+
+    func setDiscordJoinSounds(on: Bool) {
+        database.virl.discord.joinSounds = on
+        storeSettings()
+        if on {
+            discordCall.playChime(isJoining: true)
+        }
+    }
+
+    private func playDiscordChime(before: DiscordState?, after: DiscordState) {
+        guard database.virl.discord.joinSounds, before?.step == .joined, after.step == .joined,
+              before?.channel == after.channel
+        else {
+            return
+        }
+        let old = Set((before?.people ?? []).map(\.id))
+        let new = Set((after.people ?? []).map(\.id))
+        if !new.subtracting(old).isEmpty {
+            discordCall.playChime(isJoining: true)
+        } else if !old.subtracting(new).isEmpty {
+            discordCall.playChime(isJoining: false)
+        }
     }
 
     func toggleDiscordMuted() {
@@ -173,6 +210,7 @@ extension Model {
         let wasInChannel = discord.isInChannel()
         let hadProblem = discord.state?.problem
         let isOpening = discord.state?.step != state.step
+        playDiscordChime(before: discord.state, after: state)
         withAnimation(isOpening ? .virlOpen : nil) {
             discord.state = state
         }
@@ -190,6 +228,12 @@ extension Model {
 }
 
 extension Model: DiscordCallDelegate {
+    nonisolated func discordCallSending(on: Bool) {
+        DispatchQueue.main.async {
+            self.discord.isSending = on && self.discord.on
+        }
+    }
+
     nonisolated func discordCallState(state: DiscordState) {
         DispatchQueue.main.async {
             guard self.discord.on else {

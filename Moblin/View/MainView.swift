@@ -554,6 +554,7 @@ struct MainView: View {
                                       follow: model.virlFollow,
                                       virl: model.database.virl,
                                       size: layout.size)
+                VirlDiscordOverlayView(virl: model.database.virl, discord: model.discord)
                 VirlPausedView(model: model, state: model.virlState)
                 VirlPrivacyView(model: model, state: model.virlState, calls: model.calls)
             }

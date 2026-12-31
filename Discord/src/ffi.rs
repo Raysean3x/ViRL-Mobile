@@ -1,5 +1,6 @@
 #![allow(clippy::missing_safety_doc)]
 
+use crate::clean::{Cleaner, FRAME};
 use crate::{Action, Client, Socket};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -206,4 +207,44 @@ pub unsafe extern "C" fn virl_discord_next(
         length: client.current.len(),
     };
     true
+}
+
+/// Makes a filter that keeps a voice and drops what is around it.
+#[no_mangle]
+pub extern "C" fn virl_discord_clean_new(strong: bool) -> *mut Cleaner {
+    Box::into_raw(Box::new(Cleaner::new(strong)))
+}
+
+/// # Safety
+/// The filter comes from `virl_discord_clean_new` and isn't used again.
+#[no_mangle]
+pub unsafe extern "C" fn virl_discord_clean_free(cleaner: *mut Cleaner) {
+    if !cleaner.is_null() {
+        drop(Box::from_raw(cleaner));
+    }
+}
+
+/// Cleans 48 kHz samples in place, in steps of 480. Returns whether any of them
+/// can be heard.
+///
+/// # Safety
+/// The filter comes from `virl_discord_clean_new`, and `samples` holds `length`
+/// samples.
+#[no_mangle]
+pub unsafe extern "C" fn virl_discord_clean(
+    cleaner: *mut Cleaner,
+    samples: *mut f32,
+    length: usize,
+) -> bool {
+    let (Some(cleaner), false) = (cleaner.as_mut(), samples.is_null()) else {
+        return true;
+    };
+    let mut heard = false;
+    for chunk in std::slice::from_raw_parts_mut(samples, length).chunks_exact_mut(FRAME) {
+        let mut frame = [0.0; FRAME];
+        frame.copy_from_slice(chunk);
+        heard |= cleaner.process(&mut frame);
+        chunk.copy_from_slice(&frame);
+    }
+    heard
 }

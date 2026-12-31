@@ -1,3 +1,4 @@
+pub mod clean;
 mod client;
 mod dave;
 pub mod ffi;

@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 typedef struct VirlDiscord VirlDiscord;
+typedef struct VirlDiscordCleaner VirlDiscordCleaner;
 
 typedef struct {
     int32_t kind;
@@ -29,3 +30,7 @@ void virl_discord_binary(VirlDiscord *client, const uint8_t *data, size_t length
 void virl_discord_udp(VirlDiscord *client, const uint8_t *data, size_t length);
 void virl_discord_send(VirlDiscord *client, const uint8_t *opus, size_t length);
 bool virl_discord_next(VirlDiscord *client, VirlDiscordAction *action);
+
+VirlDiscordCleaner *virl_discord_clean_new(bool strong);
+void virl_discord_clean_free(VirlDiscordCleaner *cleaner);
+bool virl_discord_clean(VirlDiscordCleaner *cleaner, float *samples, size_t length);

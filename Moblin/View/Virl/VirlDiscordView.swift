@@ -251,6 +251,11 @@ struct VirlDiscordView: View {
                     model.setDiscordVolume(volume: volume)
                 }), in: 0 ... 2)
             }
+            Toggle("Sound when someone joins or leaves", isOn: Binding(get: {
+                virl.discord.joinSounds
+            }, set: { on in
+                model.setDiscordJoinSounds(on: on)
+            }))
         } footer: {
             Text("""
             Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns your \
@@ -259,6 +264,53 @@ struct VirlDiscordView: View {
             Tell your friends before you let viewers hear them. They're live then, and in your recordings \
             too. Muting your main mic mutes you for everyone.
             """)
+        }
+    }
+
+    private func noise() -> some View {
+        Section {
+            Picker("Background noise", selection: Binding(get: {
+                virl.discord.noise
+            }, set: { noise in
+                model.setDiscordNoise(noise: noise)
+            })) {
+                ForEach(SettingsVirlDiscordNoise.allCases, id: \.self) {
+                    Text($0.toString())
+                }
+            }
+            HStack {
+                Text("Friends hear you")
+                Spacer()
+                Image(systemName: discord.isSending ? "waveform" : "minus")
+                    .foregroundStyle(discord.isSending ? VirlTheme.good : VirlTheme.soft)
+                    .accessibilityLabel(discord.isSending ? "Yes" : "No")
+            }
+        } header: {
+            Text("Noise removal")
+        } footer: {
+            Text("""
+            Strong only lets your voice through. Use Standard if it cuts you off when you talk quietly. \
+            People talking close to you, and music, can still get through. Only changes what Discord hears, \
+            not your stream.
+            """)
+        }
+    }
+
+    private func overlay() -> some View {
+        Section {
+            Picker("Show on my video", selection: Binding(get: {
+                virl.discord.overlay
+            }, set: { overlay in
+                model.setDiscordOverlay(overlay: overlay)
+            })) {
+                ForEach(SettingsVirlDiscordOverlay.allCases, id: \.self) {
+                    Text($0.toString())
+                }
+            }
+        } header: {
+            Text("Who's talking")
+        } footer: {
+            Text("Only you see this. It isn't on your stream.")
         }
     }
 
@@ -291,6 +343,8 @@ struct VirlDiscordView: View {
                     if discord.isInChannel() {
                         call()
                     }
+                    noise()
+                    overlay()
                     sound()
                     ChannelsView(model: model, state: state)
                 }

@@ -30,6 +30,7 @@ struct Channel {
 struct Person {
     channel: u64,
     name: String,
+    avatar: String,
 }
 
 #[derive(Default)]
@@ -400,13 +401,21 @@ impl Client {
         let mut names = HashMap::new();
         for member in data["members"].as_array().into_iter().flatten() {
             if let Some(user) = id(&member["user"]["id"]) {
-                names.insert(user, person_name(member, &member["user"]));
+                let avatar = person_avatar(user, &member["user"]);
+                names.insert(user, (person_name(member, &member["user"]), avatar));
             }
         }
         for state in data["voice_states"].as_array().into_iter().flatten() {
             if let (Some(user), Some(channel)) = (id(&state["user_id"]), id(&state["channel_id"])) {
-                let name = names.get(&user).cloned().unwrap_or_default();
-                server.people.insert(user, Person { channel, name });
+                let (name, avatar) = names.get(&user).cloned().unwrap_or_default();
+                server.people.insert(
+                    user,
+                    Person {
+                        channel,
+                        name,
+                        avatar,
+                    },
+                );
             }
         }
         self.servers.insert(server_id, server);
@@ -426,12 +435,19 @@ impl Client {
             let old = server.people.remove(&user);
             if let Some(channel) = channel {
                 let name = person_name(&data["member"], &data["member"]["user"]);
-                let name = if name.is_empty() {
-                    old.map(|old| old.name).unwrap_or_default()
+                let (name, avatar) = if name.is_empty() {
+                    old.map(|old| (old.name, old.avatar)).unwrap_or_default()
                 } else {
-                    name
+                    (name, person_avatar(user, &data["member"]["user"]))
                 };
-                server.people.insert(user, Person { channel, name });
+                server.people.insert(
+                    user,
+                    Person {
+                        channel,
+                        name,
+                        avatar,
+                    },
+                );
             }
         }
         if Some(user) == self.me {
@@ -707,7 +723,12 @@ impl Client {
                     .voice
                     .as_ref()
                     .is_some_and(|voice| voice.is_speaking(*user, self.now));
-                json!({"id": user.to_string(), "name": person.name, "talking": talking})
+                json!({
+                    "id": user.to_string(),
+                    "name": person.name,
+                    "avatar": person.avatar,
+                    "talking": talking,
+                })
             })
             .collect()
     }
@@ -728,6 +749,17 @@ fn add_channel(server: &mut Server, data: &Value) {
             position: data["position"].as_i64().unwrap_or(0),
         },
     );
+}
+
+fn person_avatar(id: u64, user: &Value) -> String {
+    let is_safe = |hash: &&str| hash.bytes().all(|x| x.is_ascii_alphanumeric() || x == b'_');
+    match user["avatar"].as_str().filter(is_safe) {
+        Some(hash) => format!("https://cdn.discordapp.com/avatars/{id}/{hash}.png?size=64"),
+        None => format!(
+            "https://cdn.discordapp.com/embed/avatars/{}.png",
+            (id >> 22) % 6
+        ),
+    }
 }
 
 fn person_name(member: &Value, user: &Value) -> String {

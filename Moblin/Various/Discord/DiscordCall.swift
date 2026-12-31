@@ -4,6 +4,30 @@ import Network
 private let discordQueue = DispatchQueue(label: "com.raysean3x.virl.discord", qos: .userInitiated)
 private let quietLevel: Float = 0.008
 private let quietFrames = 25
+private let cleanedQuietFrames = 5
+private let chimeSeconds = 0.42
+
+private func makeChime(notes: [Double]) -> [Float] {
+    let count = Int(discordSampleRate * chimeSeconds)
+    return (0 ..< count).map { index in
+        let time = Double(index) / discordSampleRate
+        var sample = 0.0
+        for (number, note) in notes.enumerated() {
+            let age = time - 0.11 * Double(number)
+            guard age > 0 else {
+                continue
+            }
+            let shape: Double = min(age / 0.008, 1) * exp(-13 * age)
+            let turn = 2 * Double.pi * note * age
+            sample += (sin(turn) + 0.25 * sin(2 * turn)) * shape
+        }
+        let end = min(Double(count - index) / (0.03 * discordSampleRate), 1)
+        return Float(sample * end * 0.13)
+    }
+}
+
+private let joinChime = makeChime(notes: [659.25, 987.77])
+private let leaveChime = makeChime(notes: [783.99, 523.25])
 
 let discordCall = DiscordCall()
 
@@ -22,6 +46,7 @@ struct DiscordServer: Codable, Equatable, Identifiable {
 struct DiscordPerson: Codable, Equatable, Identifiable {
     let id: String
     let name: String
+    let avatar: String?
     let talking: Bool
 }
 
@@ -51,6 +76,7 @@ struct DiscordState: Codable, Equatable {
 
 protocol DiscordCallDelegate: AnyObject, Sendable {
     func discordCallState(state: DiscordState)
+    func discordCallSending(on: Bool)
 }
 
 final class DiscordCall: @unchecked Sendable {
@@ -70,6 +96,10 @@ final class DiscordCall: @unchecked Sendable {
     private var micConverter: AVAudioConverter?
     private var micSamples: [Float] = []
     private var quiet = quietFrames
+    private var noise: SettingsVirlDiscordNoise = .strong
+    private var cleaner: DiscordCleaner?
+    private var isSending = false
+    private var chime: ArraySlice<Float> = []
     private var encoder: DiscordOpusEncoder?
     private var decoders: [UInt64: DiscordOpusDecoder] = [:]
     private var pathMonitor: NWPathMonitor?
@@ -144,6 +174,24 @@ final class DiscordCall: @unchecked Sendable {
     func setVolume(volume: Float) {
         lock.withLock {
             self.volume = volume
+        }
+    }
+
+    func setNoise(noise: SettingsVirlDiscordNoise) {
+        discordQueue.async {
+            self.noise = noise
+            self.cleaner = nil
+        }
+    }
+
+    func playChime(isJoining: Bool) {
+        discordQueue.async {
+            guard self.engine != nil else {
+                return
+            }
+            self.lock.withLock {
+                self.chime = (isJoining ? joinChime : leaveChime)[...]
+            }
         }
     }
 
@@ -401,6 +449,8 @@ final class DiscordCall: @unchecked Sendable {
         micConverter = nil
         micSamples = []
         quiet = quietFrames
+        cleaner = nil
+        setSending(on: false)
         encoder = nil
     }
 
@@ -410,24 +460,45 @@ final class DiscordCall: @unchecked Sendable {
         }
         micSamples += samples
         while micSamples.count >= discordFrameSamples {
-            let frame = micSamples[0 ..< discordFrameSamples]
-            let isLoud = frame.contains { abs($0) > quietLevel }
-            quiet = isLoud ? 0 : quiet + 1
-            if quiet < quietFrames {
-                if let packet = encoder.encode(samples: frame) {
+            var frame = Array(micSamples[0 ..< discordFrameSamples])
+            let isHeard = clean(frame: &frame)
+            let limit = noise == .off ? quietFrames : cleanedQuietFrames
+            quiet = isHeard ? 0 : min(quiet + 1, quietFrames + 1)
+            if quiet < limit {
+                if let packet = encoder.encode(samples: frame[...]) {
                     core?.send(opus: packet)
                 }
-            } else if quiet == quietFrames {
+            } else if isSending {
                 core?.send(opus: Data())
             }
+            setSending(on: quiet < limit)
             micSamples.removeFirst(discordFrameSamples)
         }
         pump()
     }
 
+    private func clean(frame: inout [Float]) -> Bool {
+        guard noise != .off else {
+            return frame.contains { abs($0) > quietLevel }
+        }
+        let cleaner = cleaner ?? DiscordCleaner(isStrong: noise == .strong)
+        self.cleaner = cleaner
+        return cleaner.clean(samples: &frame)
+    }
+
+    private func setSending(on: Bool) {
+        guard on != isSending else {
+            return
+        }
+        isSending = on
+        delegate?.discordCallSending(on: on)
+    }
+
     private func endSentence() {
         micSamples = []
-        quiet = quietFrames
+        quiet = quietFrames + 1
+        cleaner = nil
+        setSending(on: false)
         core?.send(opus: Data())
     }
 
@@ -496,6 +567,10 @@ final class DiscordCall: @unchecked Sendable {
             let output = UnsafeMutableBufferPointer<Float>(buffer)
             lock.withLock {
                 headphoneMixer.render(into: output)
+                for (index, sample) in chime.prefix(output.count).enumerated() {
+                    output[index] += sample
+                }
+                chime = chime.dropFirst(output.count)
                 for index in 0 ..< output.count {
                     output[index] = min(max(output[index] * volume, -1), 1)
                 }
