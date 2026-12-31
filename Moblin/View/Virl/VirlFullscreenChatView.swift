@@ -1,8 +1,5 @@
 import SwiftUI
 
-private let slide = Animation.spring(response: 0.36, dampingFraction: 0.84)
-private let slideNanoseconds: UInt64 = 450_000_000
-private let handleHeight: CGFloat = 56
 private let largestFontSize: CGFloat = 15
 
 private func makeStyle(chat: SettingsChat) -> ChatLineStyle {
@@ -155,113 +152,20 @@ private struct MessagesView: View {
     }
 }
 
-private struct HandleView: View {
-    @ObservedObject var chat: ChatProvider
-    let progress: Double
-
-    private func count() -> String? {
-        guard chat.paused, chat.pausedPostsCount > 0 else {
-            return nil
-        }
-        return chat.pausedPostsCount > 99 ? "99+" : String(chat.pausedPostsCount)
-    }
-
-    private func closedHandle() -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: "bubble.left.fill")
-                .font(.system(size: 13))
-            if let count = count() {
-                Text(count)
-                    .font(.system(size: 10, weight: .bold))
-                    .monospacedDigit()
-            }
-        }
-        .foregroundStyle(.white)
-        .frame(width: 28, height: handleHeight)
-        .background {
-            UnevenRoundedRectangle(bottomTrailingRadius: 14, topTrailingRadius: 14)
-                .fill(LinearGradient(colors: [.black.opacity(0.6), .black.opacity(0.3)],
-                                     startPoint: .leading,
-                                     endPoint: .trailing))
-        }
-    }
-
-    private func openHandle() -> some View {
-        Capsule()
-            .fill(.white.opacity(0.55))
-            .frame(width: 4, height: 36)
-            .padding(.leading, 4)
-    }
+private struct MissedChatsView: View {
+    @ObservedObject var missed: VirlMissedChats
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            closedHandle()
-                .opacity(1 - progress)
-            openHandle()
-                .opacity(progress)
-        }
-        .frame(width: 44, height: 72, alignment: .leading)
-        .contentShape(Rectangle())
+        VirlTabBadgeView(image: "bubble.left.fill", count: missed.count)
+            .animation(.virlOpen, value: missed.count)
     }
 }
 
 struct VirlFullscreenChatView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: Model
     let chat: ChatProvider
     @ObservedObject var virl: SettingsVirl
-    let size: CGSize
-    let barHeight: CGFloat
-    @GestureState(resetTransaction: Transaction(animation: slide)) private var drag: CGFloat = 0
-    @State private var isShowing = false
-
-    private func isTall() -> Bool {
-        size.height > size.width
-    }
-
-    private func panelWidth() -> CGFloat {
-        min(size.width * (isTall() ? 0.72 : 0.36), 300)
-    }
-
-    private func bottomPadding() -> CGFloat {
-        barHeight + (isTall() ? 52 : 8)
-    }
-
-    private func panelHeight() -> CGFloat {
-        let wanted = min(size.height * (isTall() ? 0.32 : 0.6), 300)
-        return max(min(wanted, size.height - bottomPadding() - 44), 90)
-    }
-
-    private func progress() -> Double {
-        let start: CGFloat = virl.fullscreenChat ? 1 : 0
-        return Double(min(max(start + drag / panelWidth(), 0), 1))
-    }
-
-    private func setOpen(on: Bool) {
-        if on != virl.fullscreenChat {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : slide) {
-            virl.fullscreenChat = on
-        }
-    }
-
-    private func swipe() -> some Gesture {
-        DragGesture(minimumDistance: 12, coordinateSpace: .global)
-            .updating($drag) { value, drag, _ in
-                if drag != 0 || abs(value.translation.width) > abs(value.translation.height) {
-                    drag = value.translation.width
-                }
-            }
-            .onEnded { value in
-                guard abs(value.translation.width) > abs(value.translation.height) else {
-                    return
-                }
-                let start: CGFloat = virl.fullscreenChat ? 1 : 0
-                let end = start + value.predictedEndTranslation.width / panelWidth()
-                setOpen(on: end > 0.5)
-            }
-    }
+    let panels: FullscreenPanels
 
     private func messages() -> some View {
         MessagesView(model: model, chat: chat, virl: virl, state: model.virlState)
@@ -286,7 +190,7 @@ struct VirlFullscreenChatView: View {
             }
     }
 
-    private func panel(progress: Double) -> some View {
+    private func panel() -> some View {
         VStack(spacing: 4) {
             VStack(spacing: 4) {
                 VirlPollCardView(model: model, poll: model.twitchPoll, message: model.twitchPoll.message)
@@ -297,51 +201,22 @@ struct VirlFullscreenChatView: View {
             messages()
                 .frame(minHeight: 60)
         }
-        .frame(width: panelWidth(), height: panelHeight(), alignment: .bottomLeading)
         .virlChatPins(model: model)
-        .contentShape(Rectangle())
-        .simultaneousGesture(swipe())
-        .opacity(progress)
-        .scaleEffect(reduceMotion ? 1 : 0.94 + 0.06 * progress, anchor: .leading)
-        .offset(x: reduceMotion ? 0 : (progress - 1) * panelWidth() * 0.6)
-        .allowsHitTesting(progress > 0.5)
-    }
-
-    private func hideLater() async {
-        if virl.fullscreenChat || drag != 0 {
-            isShowing = true
-            return
-        }
-        try? await Task.sleep(nanoseconds: slideNanoseconds)
-        if !Task.isCancelled {
-            isShowing = false
-        }
     }
 
     var body: some View {
-        let progress = progress()
-        ZStack(alignment: .leading) {
-            if isShowing || progress > 0 {
-                panel(progress: progress)
-            }
-            HandleView(chat: chat, progress: progress)
-                .offset(x: progress * (panelWidth() - 14))
-                .gesture(swipe())
-                .onTapGesture {
-                    setOpen(on: !virl.fullscreenChat)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(virl.fullscreenChat ? "Hide chat" : "Show chat")
-                .accessibilityAction {
-                    setOpen(on: !virl.fullscreenChat)
-                }
-        }
-        .frame(height: panelHeight())
-        .padding(.bottom, bottomPadding())
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-        .task(id: virl.fullscreenChat || drag != 0) {
-            await hideLater()
+        VirlSlideOverView(edge: .leading,
+                          panels: panels,
+                          isOpen: Binding(get: {
+                              virl.fullscreenChat
+                          }, set: { on in
+                              model.setFullscreenChat(on: on, isAlone: !panels.areSideBySide)
+                          }),
+                          label: "Chat")
+        {
+            panel()
+        } tab: {
+            MissedChatsView(missed: model.missedChats)
         }
         .onAppear {
             if !virl.fullscreenChat {

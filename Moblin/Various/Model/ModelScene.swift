@@ -494,7 +494,7 @@ extension Model {
     }
 
     func getFillFrame(scene: SettingsScene) -> Bool {
-        scene.fillFrame
+        scene.fillFrame || (isUprightOnWideStream() && scene.videoSource.cameraPosition.isBuiltin())
     }
 
     func drawnWidgetsInSelectedAndRemoteScene(resolver: SceneResolver? = nil) -> [SettingsWidget] {

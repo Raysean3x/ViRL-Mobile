@@ -607,6 +607,9 @@ final class Model: NSObject, ObservableObject {
     let virlRaid = VirlRaidState()
     let calls = VirlCalls()
     let goPros = VirlGoPros()
+    let held = VirlHeld()
+    let activity = VirlActivityState()
+    let missedChats = VirlMissedChats()
     let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()
@@ -909,19 +912,15 @@ final class Model: NSObject, ObservableObject {
         stream.portrait || database.portrait || isChatPhone()
     }
 
-    func turnsForFullscreen() -> Bool {
-        virlFullscreen && !isPortraitUi()
-    }
-
     func updateIsPortrait() {
         orientation.isPortrait = isPortraitUi()
-            || (database.autoRotateToPortrait && isDevicePortrait && !virlFullscreen)
+            || (database.autoRotateToPortrait && isDevicePortrait)
     }
 
     private func orientationLock() -> UIInterfaceOrientationMask {
         if isPortraitUi() {
             .portrait
-        } else if database.autoRotateToPortrait, !virlFullscreen {
+        } else if database.autoRotateToPortrait {
             .allButUpsideDown
         } else {
             .landscape
@@ -1865,15 +1864,8 @@ final class Model: NSObject, ObservableObject {
     }
 
     func updateOrientation() {
-        let deviceOrientation = getOrientation()
-        switch deviceOrientation {
-        case .portrait:
-            isDevicePortrait = true
-        case .landscapeLeft, .landscapeRight:
-            isDevicePortrait = false
-        default:
-            break
-        }
+        updateHeldTracking()
+        let deviceOrientation = heldDeviceOrientation() ?? getOrientation()
         updateIsPortrait()
         if stream.portrait {
             media.setVideoOrientation(value: .portrait)
@@ -1883,11 +1875,22 @@ final class Model: NSObject, ObservableObject {
                 media.setVideoOrientation(value: .landscapeRight)
             case .landscapeRight:
                 media.setVideoOrientation(value: .landscapeLeft)
+            case .portrait where isUprightOnWideStream():
+                media.setVideoOrientation(value: .portrait)
             default:
                 break
             }
         }
+        updateLevelPicture()
         updateCameraPreviewRotation()
+    }
+
+    func handleWindowSize(size: CGSize) {
+        guard size.width > 0, size.height > 0 else {
+            return
+        }
+        isDevicePortrait = size.height > size.width
+        updateIsPortrait()
     }
 
     @objc private func handleOrientationDidChange(animated _: Bool) {
@@ -2451,13 +2454,13 @@ final class Model: NSObject, ObservableObject {
 
     func setDisplayPortrait(portrait: Bool) {
         database.portrait = portrait
-        updateIsPortrait()
+        updateOrientation()
         setQuickButton(type: .portrait, isOn: portrait)
         updateOrientationLock()
     }
 
     func updateAutoRotateToPortrait() {
-        updateIsPortrait()
+        updateOrientation()
         updateOrientationLock()
     }
 
@@ -2931,7 +2934,9 @@ final class Model: NSObject, ObservableObject {
         } else if stream.portrait {
             cameraPreviewView.setVideoOrientation(.portrait)
         } else {
-            switch getOrientation() {
+            switch heldDeviceOrientation() ?? getOrientation() {
+            case .portrait where isUprightOnWideStream():
+                cameraPreviewView.setVideoOrientation(.portrait)
             case .landscapeLeft:
                 cameraPreviewView.setVideoOrientation(.landscapeRight)
             case .landscapeRight:

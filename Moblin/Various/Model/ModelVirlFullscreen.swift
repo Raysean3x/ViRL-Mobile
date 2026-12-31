@@ -1,24 +1,14 @@
-import UIKit
-
-private let turnBackNanoseconds: UInt64 = 600_000_000
+import Foundation
 
 extension Model {
     func setVirlFullscreen(on: Bool) {
         guard virlFullscreen != on else {
             return
         }
-        let turned = turnsForFullscreen()
+        if on {
+            missedChats.count = 0
+        }
         virlFullscreen = on
-        updateIsPortrait()
-        guard turned, orientation.isPortrait else {
-            updateOrientationLock()
-            return
-        }
-        AppDelegate.orientationLock = .portrait
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: turnBackNanoseconds)
-            updateOrientationLock()
-        }
     }
 
     func isVirlFullscreenShowing() -> Bool {

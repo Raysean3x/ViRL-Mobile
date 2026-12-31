@@ -26,8 +26,17 @@ struct VirlScreenSettingsView: View {
                         model.setDisplayPortrait(portrait: !database.portrait)
                     }))
                 } footer: {
-                    Text("Only turns the app. Your stream keeps its own shape.")
+                    Text("""
+                    Only turns the app. Your stream keeps its own shape. If you stream wide and hold the \
+                    phone upright, viewers see a closer, level picture. The iPhone's own rotation lock \
+                    works too.
+                    """)
                 }
+            }
+            Section {
+                Toggle("Pop out new activity in full screen", isOn: $virl.activityPopups)
+            } footer: {
+                Text("Shows each new follow, sub, gift or raid for a few seconds while the list is closed.")
             }
             Section {
                 Toggle("Small window when I leave the app", isOn: $virl.miniWindow)

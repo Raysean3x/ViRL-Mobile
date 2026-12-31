@@ -207,6 +207,12 @@ final class VideoUnit: NSObject, @unchecked Sendable {
         captureSession.stopRunning()
     }
 
+    func setFillFrame(on: Bool) {
+        processorPipelineQueue.async {
+            self.effectsProcessor.fillFrame = on
+        }
+    }
+
     func setVideoOrientation(value: AVCaptureVideoOrientation) {
         captureSession.videoOrientation = value
     }

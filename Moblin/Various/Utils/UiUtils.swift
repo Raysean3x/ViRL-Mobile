@@ -15,16 +15,20 @@ extension UIImage {
 }
 
 @MainActor
+func getInterfaceOrientation() -> UIInterfaceOrientation? {
+    UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+        .first(where: { $0.session.role == .windowApplication })?
+        .interfaceOrientation
+}
+
+@MainActor
 func getOrientation() -> UIDeviceOrientation {
     let orientation = UIDevice.current.orientation
     if orientation.isValidInterfaceOrientation || isMac() {
         return orientation
     }
-    let interfaceOrientation = UIApplication.shared.connectedScenes
-        .compactMap { $0 as? UIWindowScene }
-        .first(where: { $0.session.role == .windowApplication })?
-        .interfaceOrientation
-    switch interfaceOrientation {
+    switch getInterfaceOrientation() {
     case .portrait:
         return .portrait
     case .portraitUpsideDown:

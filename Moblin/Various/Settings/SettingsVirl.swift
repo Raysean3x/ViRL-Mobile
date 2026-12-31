@@ -215,6 +215,7 @@ struct SettingsVirlPc: Codable, Equatable, Identifiable {
 private let virlLayoutVersion = 5
 let virlStreamVersion = 1
 let virlMicVersion = 1
+let virlTurnVersion = 1
 let virlSmoothVersion = 1
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
@@ -295,6 +296,9 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var theme: SettingsVirlTheme = .virl
     @Published var evenVoice: Bool = true
     @Published var fullscreenChat: Bool = false
+    @Published var fullscreenActivity: Bool = false
+    @Published var activityPopups: Bool = true
+    var turnVersion: Int = virlTurnVersion
     @Published var clips: Bool = false
     @Published var clipShape: SettingsVirlClipShape = .tall
     @Published var clipsToPhotos: Bool = true
@@ -367,6 +371,9 @@ class SettingsVirl: Codable, ObservableObject {
         case theme
         case evenVoice
         case fullscreenChat
+        case fullscreenActivity
+        case activityPopups
+        case turnVersion
         case clips
         case clipShape
         case clipsToPhotos
@@ -441,6 +448,9 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.theme, theme)
         try container.encode(.evenVoice, evenVoice)
         try container.encode(.fullscreenChat, fullscreenChat)
+        try container.encode(.fullscreenActivity, fullscreenActivity)
+        try container.encode(.activityPopups, activityPopups)
+        try container.encode(.turnVersion, turnVersion)
         try container.encode(.clips, clips)
         try container.encode(.clipShape, clipShape)
         try container.encode(.clipsToPhotos, clipsToPhotos)
@@ -518,6 +528,9 @@ class SettingsVirl: Codable, ObservableObject {
         theme = container.decode(.theme, SettingsVirlTheme.self, .virl)
         evenVoice = container.decode(.evenVoice, Bool.self, true)
         fullscreenChat = container.decode(.fullscreenChat, Bool.self, false)
+        fullscreenActivity = container.decode(.fullscreenActivity, Bool.self, false)
+        activityPopups = container.decode(.activityPopups, Bool.self, true)
+        turnVersion = container.decode(.turnVersion, Int.self, 0)
         clips = container.decode(.clips, Bool.self, false)
         clipShape = container.decode(.clipShape, SettingsVirlClipShape.self, .tall)
         clipsToPhotos = container.decode(.clipsToPhotos, Bool.self, true)

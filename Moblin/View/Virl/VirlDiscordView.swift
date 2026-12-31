@@ -14,32 +14,9 @@ private func peopleText(discord: VirlDiscordState) -> String {
     return names.formatted(.list(type: .and))
 }
 
-struct VirlDiscordBarView: View {
+struct VirlDiscordButtonsView: View {
     let model: Model
-    @ObservedObject var virl: SettingsVirl
     @ObservedObject var discord: VirlDiscordState
-
-    private func title() -> String {
-        discord.state?.channelName() ?? String(localized: "Discord")
-    }
-
-    private func hearButton() -> some View {
-        Button {
-            model.setDiscordViewersHear(on: !virl.discord.viewersHear)
-        } label: {
-            Text(virl.discord.viewersHear ? "On stream" : "Only you")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .padding(.horizontal, 12)
-                .frame(height: 32)
-                .background(virl.discord.viewersHear ? VirlTheme.live : VirlTheme.tile)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Viewers hear Discord")
-        .accessibilityValue(virl.discord.viewersHear ? "On" : "Off")
-    }
 
     private func quietButton(image: String,
                              isOn: Bool,
@@ -67,6 +44,62 @@ struct VirlDiscordBarView: View {
 
     var body: some View {
         if discord.on, discord.isInChannel() {
+            HStack(spacing: 8) {
+                quietButton(image: discord.isMuted() ? "mic.slash.fill" : "mic.fill",
+                            isOn: discord.isMuted(),
+                            label: "Mute on Discord")
+                {
+                    model.toggleDiscordMuted()
+                }
+                quietButton(image: "headphones", isOn: discord.deafened, label: "Deafen on Discord") {
+                    model.toggleDiscordDeafened()
+                }
+                Button {
+                    model.leaveDiscord()
+                } label: {
+                    Image(systemName: "phone.down.fill")
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 32)
+                        .background(VirlTheme.stop)
+                        .clipShape(RoundedRectangle(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Leave Discord channel")
+            }
+            .transition(.virlBar())
+        }
+    }
+}
+
+struct VirlDiscordBarView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+    @ObservedObject var discord: VirlDiscordState
+
+    private func title() -> String {
+        discord.state?.channelName() ?? String(localized: "Discord")
+    }
+
+    private func hearButton() -> some View {
+        Button {
+            model.setDiscordViewersHear(on: !virl.discord.viewersHear)
+        } label: {
+            Text(virl.discord.viewersHear ? "On stream" : "Only you")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(virl.discord.viewersHear ? VirlTheme.live : VirlTheme.tile)
+                .clipShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Viewers hear Discord")
+        .accessibilityValue(virl.discord.viewersHear ? "On" : "Off")
+    }
+
+    var body: some View {
+        if discord.on, discord.isInChannel() {
             VirlChipView {
                 HStack(spacing: 8) {
                     Image(systemName: "headphones")
@@ -75,26 +108,7 @@ struct VirlDiscordBarView: View {
                     VirlChipTextView(title: "\(title())", value: peopleText(discord: discord))
                     Spacer(minLength: 0)
                     hearButton()
-                    quietButton(image: discord.isMuted() ? "mic.slash.fill" : "mic.fill",
-                                isOn: discord.isMuted(),
-                                label: "Mute on Discord")
-                    {
-                        model.toggleDiscordMuted()
-                    }
-                    quietButton(image: "headphones", isOn: discord.deafened, label: "Deafen on Discord") {
-                        model.toggleDiscordDeafened()
-                    }
-                    Button {
-                        model.leaveDiscord()
-                    } label: {
-                        Image(systemName: "phone.down.fill")
-                            .foregroundStyle(.white)
-                            .frame(width: 40, height: 32)
-                            .background(VirlTheme.stop)
-                            .clipShape(RoundedRectangle(cornerRadius: 9))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Leave Discord channel")
+                    VirlDiscordButtonsView(model: model, discord: discord)
                 }
             }
             .transition(.virlBar())

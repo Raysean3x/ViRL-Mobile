@@ -32,17 +32,24 @@ struct VirlFullscreenBarView: View {
     let model: Model
     let isPortrait: Bool
 
+    private func info() -> some View {
+        VirlInfoRowView(state: model.virlState,
+                        night: model.virlNight,
+                        status: model.statusTopLeft,
+                        uptime: model.streamUptime,
+                        recording: model.recording)
+        {
+            VirlDiscordButtonsView(model: model, discord: model.discord)
+        }
+    }
+
     private func infoRow() -> some View {
         HStack(spacing: 8) {
-            VirlInfoRowView(state: model.virlState,
-                            night: model.virlNight,
-                            status: model.statusTopLeft,
-                            uptime: model.streamUptime,
-                            recording: model.recording)
-            Spacer(minLength: 0)
+            info()
+                .frame(maxWidth: .infinity)
             VirlFullscreenButtonView(model: model, isOn: true)
         }
-        .frame(height: 30)
+        .frame(height: 32)
     }
 
     private func tabBar() -> some View {
@@ -51,34 +58,42 @@ struct VirlFullscreenBarView: View {
         }
     }
 
+    private func sideways() -> some View {
+        HStack(spacing: 8) {
+            VirlSourceBarView(model: model)
+                .frame(minWidth: 200, idealWidth: 200, maxWidth: .infinity)
+            StreamButton(show: model.show)
+                .frame(width: 130)
+            tabBar()
+                .frame(width: 216)
+        }
+    }
+
     var body: some View {
         VStack(spacing: 8) {
-            infoRow()
-            VirlTalkBarView(model: model, voice: model.voice)
-            VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
             if isPortrait {
+                infoRow()
+                VirlTalkBarView(model: model, voice: model.voice)
                 VirlSourceBarView(model: model)
                 StreamButton(show: model.show)
                 tabBar()
             } else {
-                HStack(spacing: 8) {
-                    VirlSourceBarView(model: model)
-                    StreamButton(show: model.show)
-                        .frame(width: 170)
-                    tabBar()
-                        .frame(width: 240)
+                VirlTalkBarView(model: model, voice: model.voice)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        info()
+                            .fixedSize(horizontal: true, vertical: false)
+                        sideways()
+                        VirlFullscreenButtonView(model: model, isOn: true)
+                    }
+                    VStack(spacing: 4) {
+                        infoRow()
+                        sideways()
+                    }
                 }
             }
         }
         .padding(.horizontal, 10)
-        .padding(.top, 14)
         .padding(.bottom, isPortrait ? 0 : 8)
-        .background {
-            LinearGradient(colors: [.clear, .black.opacity(0.55), .black.opacity(0.8)],
-                           startPoint: .top,
-                           endPoint: .bottom)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-        }
     }
 }

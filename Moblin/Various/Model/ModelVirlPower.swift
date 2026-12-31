@@ -99,6 +99,7 @@ extension Model {
         migrateVirlStream()
         migrateVirlMic()
         migrateVirlSmoothWalking()
+        migrateVirlTurning()
         guard database.virl.migrate() else {
             return
         }

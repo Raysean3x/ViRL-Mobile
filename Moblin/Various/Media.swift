@@ -965,6 +965,10 @@ final class Media: NSObject, @unchecked Sendable {
         processor?.setTalkback(cameraId: cameraId)
     }
 
+    func setFillFrame(on: Bool) {
+        processor?.setFillFrame(on: on)
+    }
+
     func setVideoOrientation(value: AVCaptureVideoOrientation) {
         processor?.setVideoOrientation(value: value)
     }

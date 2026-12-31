@@ -214,7 +214,7 @@ extension Model {
         let aspectRatio = Double(dimensions.width) / Double(dimensions.height)
         let tangentX = if aspectRatio < 1 {
             longSide * aspectRatio
-        } else if isLandscapeStreamAndPortraitUi() {
+        } else if isLandscapeStreamAndPortraitUi() || isUprightOnWideStream() {
             longSide * 9 / 16
         } else {
             longSide

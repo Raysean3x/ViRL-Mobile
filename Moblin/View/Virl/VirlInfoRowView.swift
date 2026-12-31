@@ -28,12 +28,13 @@ private struct ViewerCountView: View {
     }
 }
 
-struct VirlInfoRowView: View {
+struct VirlInfoRowView<Center: View>: View {
     @ObservedObject var state: VirlState
     @ObservedObject var night: VirlNightState
     @ObservedObject var status: StatusTopLeft
     @ObservedObject var uptime: StreamUptimeProvider
     @ObservedObject var recording: RecordingProvider
+    @ViewBuilder let center: () -> Center
 
     private func platformStatus(platform: Platform) -> PlatformStatus {
         status.streamingPlatformStatuses.first { $0.platform == platform }?.status ?? .unknown
@@ -51,6 +52,8 @@ struct VirlInfoRowView: View {
                     ViewerCountView(platform: account.platform,
                                     status: platformStatus(platform: account.platform))
                 }
+                Spacer(minLength: 0)
+                center()
                 Spacer(minLength: 0)
                 if night.on {
                     Image(systemName: "moon.fill")
@@ -78,6 +81,21 @@ struct VirlInfoRowView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 4)
+        } else {
+            center()
+        }
+    }
+}
+
+extension VirlInfoRowView where Center == EmptyView {
+    init(state: VirlState,
+         night: VirlNightState,
+         status: StatusTopLeft,
+         uptime: StreamUptimeProvider,
+         recording: RecordingProvider)
+    {
+        self.init(state: state, night: night, status: status, uptime: uptime, recording: recording) {
+            EmptyView()
         }
     }
 }

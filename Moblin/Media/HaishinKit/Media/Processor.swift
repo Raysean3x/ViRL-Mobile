@@ -100,6 +100,10 @@ final class Processor: @unchecked Sendable {
         }
     }
 
+    func setFillFrame(on: Bool) {
+        video.setFillFrame(on: on)
+    }
+
     func setVideoOrientation(value: AVCaptureVideoOrientation) {
         processorControlQueue.async {
             self.video.setVideoOrientation(value: value)

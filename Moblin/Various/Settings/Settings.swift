@@ -1343,7 +1343,7 @@ class Database: Codable, ObservableObject {
     var mediaPlayers: SettingsMediaPlayers = .init()
     var screenCaptures: SettingsScreenCaptures = .init()
     @Published var portrait: Bool = false
-    @Published var autoRotateToPortrait: Bool = false
+    @Published var autoRotateToPortrait: Bool = true
     var djiDevices: SettingsDjiDevices = .init()
     var alertsMediaGallery: SettingsAlertsMediaGallery = .init()
     var catPrinters: SettingsCatPrinters = .init()
@@ -1695,7 +1695,7 @@ class Database: Codable, ObservableObject {
         mediaPlayers = container.decode(.mediaPlayers, SettingsMediaPlayers.self, .init())
         screenCaptures = container.decode(.screenCaptures, SettingsScreenCaptures.self, .init())
         portrait = container.decode(.portrait, Bool.self, false)
-        autoRotateToPortrait = container.decode(.autoRotateToPortrait, Bool.self, false)
+        autoRotateToPortrait = container.decode(.autoRotateToPortrait, Bool.self, true)
         djiDevices = container.decode(.djiDevices, SettingsDjiDevices.self, .init())
         alertsMediaGallery = container.decode(.alertsMediaGallery, SettingsAlertsMediaGallery.self, .init())
         catPrinters = container.decode(.catPrinters, SettingsCatPrinters.self, .init())

@@ -294,6 +294,7 @@ extension Model {
         if filter?.showInChat != false {
             chat.appendMessage(post: post)
             quickButtonChat.appendMessage(post: post)
+            countMissedChat(post: post)
             for browserEffect in browserEffects.values {
                 browserEffect.sendChatMessage(post: post)
             }
