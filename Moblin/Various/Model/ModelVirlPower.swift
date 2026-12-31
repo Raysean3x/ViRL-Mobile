@@ -82,8 +82,17 @@ extension Model {
         storeSettings()
     }
 
+    private func migrateVirlMic() {
+        guard database.virl.micVersion < virlMicVersion else {
+            return
+        }
+        database.virl.micVersion = virlMicVersion
+        database.debug.bluetoothOutputOnly = false
+    }
+
     func migrateVirlSettings() {
         migrateVirlStream()
+        migrateVirlMic()
         guard database.virl.migrate() else {
             return
         }

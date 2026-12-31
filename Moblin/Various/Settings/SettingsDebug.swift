@@ -15,7 +15,7 @@ class SettingsDebug: Codable, ObservableObject {
     private var debugLoggingMigrated: Bool = false
     @Published var debugOverlay: Bool = false
     @Published var cameraSwitchRemoveBlackish: Float = 0.3
-    @Published var bluetoothOutputOnly: Bool = true
+    @Published var bluetoothOutputOnly: Bool = false
     var maximumLogLines: Int = 500
     @Published var nativeLowLightBoost: Bool = false
     private var blurSceneSwitch: Bool = true
@@ -143,7 +143,7 @@ class SettingsDebug: Codable, ObservableObject {
         }
         debugOverlay = container.decode(.srtOverlay, Bool.self, false)
         cameraSwitchRemoveBlackish = container.decode(.cameraSwitchRemoveBlackish, Float.self, 0.3)
-        bluetoothOutputOnly = container.decode(.bluetoothOutputOnly, Bool.self, true)
+        bluetoothOutputOnly = container.decode(.bluetoothOutputOnly, Bool.self, false)
         maximumLogLines = container.decode(.maximumLogLines, Int.self, 500)
         nativeLowLightBoost = container.decode(.nativeLowLightBoost, Bool.self, false)
         blurSceneSwitch = container.decode(.blurSceneSwitch, Bool.self, true)

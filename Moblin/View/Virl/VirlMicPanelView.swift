@@ -102,10 +102,18 @@ struct VirlMicPanelView: View {
                     ForEach(connectedMics()) { mic in
                         MicTileView(model: model, mic: mic, modelMic: modelMic)
                     }
+                    if let otherHeadset = modelMic.otherHeadset {
+                        VirlTileButton(title: otherHeadset,
+                                       image: "airpods",
+                                       status: String(localized: "Listening only"))
+                        {
+                            model.useOtherHeadset()
+                        }
+                    }
                 }
                 Text("""
-                AirPods and other mics are used as soon as they connect. If one drops, the iPhone's own \
-                mic takes over.
+                AirPods and other mics are used as soon as they connect. The iPhone's own mic sounds \
+                fuller. Pick it to keep listening on your AirPods without their mic.
                 """)
                 .font(.system(size: 12))
                 .foregroundStyle(VirlTheme.soft)

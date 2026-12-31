@@ -44,9 +44,46 @@ extension Model {
         if mic.isHeadset() {
             virl.skippedMics.removeAll { $0 == mic.id }
         } else {
-            for id in connectedHeadsetIds() where !virl.skippedMics.contains(id) {
-                virl.skippedMics.append(id)
+            let bluetooth = Set(bluetoothInputUids())
+            for headset in database.mics.mics
+                where headset.isHeadset() && headset.connected && !bluetooth.contains(headset.inputUid)
+                && !virl.skippedMics.contains(headset.id)
+            {
+                virl.skippedMics.append(headset.id)
             }
+            if !bluetooth.isEmpty, mic.isBuiltin() {
+                setBluetoothMic(on: false)
+            }
+        }
+    }
+
+    private func bluetoothInputUids() -> [String] {
+        (AVAudioSession.sharedInstance().availableInputs ?? [])
+            .filter { $0.portType == .bluetoothHFP || $0.portType == .bluetoothLE }
+            .map(\.uid)
+    }
+
+    private func setBluetoothMic(on: Bool) {
+        guard database.debug.bluetoothOutputOnly == on else {
+            return
+        }
+        database.debug.bluetoothOutputOnly = !on
+        setupAudioSession()
+    }
+
+    func useOtherHeadset() {
+        mic.wantsHeadset = true
+        setBluetoothMic(on: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            guard self.mic.wantsHeadset else {
+                return
+            }
+            self.mic.wantsHeadset = false
+            self.setBluetoothMic(on: false)
+            self.makeWarningToast(title: String(localized: "Couldn't use that mic"),
+                                  subTitle: String(
+                                      localized: "It may only play sound. Using the iPhone's mic."
+                                  ))
         }
     }
 
@@ -65,6 +102,11 @@ extension Model {
 
     func useNewHeadset(before: Set<String>) {
         let new = connectedHeadsetIds().subtracting(before)
+        if mic.wantsHeadset, let headset = database.mics.mics.first(where: { new.contains($0.id) }) {
+            mic.wantsHeadset = false
+            manualSelectMicById(id: headset.id)
+            return
+        }
         guard !new.isEmpty, let headset = findHeadset(among: new, betterThan: mic.current) else {
             return
         }
@@ -77,9 +119,15 @@ extension Model {
 
     func updateHeardMic() {
         processorControlQueue.async {
-            let uid = AVAudioSession.sharedInstance().currentRoute.inputs.first?.uid
+            let route = AVAudioSession.sharedInstance().currentRoute
+            let uid = route.inputs.first?.uid
+            let headset = route.outputs.first { $0.portType == .bluetoothA2DP }?.portName
             DispatchQueue.main.async {
                 self.setHeardMic(inputUid: uid)
+                let otherHeadset = self.database.debug.bluetoothOutputOnly ? headset : nil
+                if self.mic.otherHeadset != otherHeadset {
+                    self.mic.otherHeadset = otherHeadset
+                }
             }
         }
     }

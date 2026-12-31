@@ -18,6 +18,8 @@ class AudioProvider: ObservableObject {
 class Mic: ObservableObject {
     @Published var current: SettingsMicsMic = noMic
     @Published var heard: SettingsMicsMic = noMic
+    @Published var otherHeadset: String?
+    var wantsHeadset = false
     @Published var mixedMics: [SettingsMicsMic] = []
     @Published var inputGain: Float = 1.0
     @Published var inputGainSettable: Bool = false

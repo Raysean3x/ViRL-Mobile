@@ -144,7 +144,7 @@ struct AudioSettingsView: View {
                         model.reloadAudioSession()
                     }
             } footer: {
-                Text("Makes most Bluetooth speakers work better.")
+                Text("AirPods and Bluetooth speakers only play sound, and their mics are not used.")
             }
             Section {
                 Toggle("Prefer stereo mic", isOn: $audio.preferStereoMic)
