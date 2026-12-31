@@ -297,6 +297,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var fullscreenChat: Bool = false
     @Published var fullscreenActivity: Bool = false
     @Published var activityPopups: Bool = true
+    @Published var edgeGlow: Bool = true
     @Published var clips: Bool = false
     @Published var clipShape: SettingsVirlClipShape = .tall
     @Published var clipsToPhotos: Bool = true
@@ -371,6 +372,7 @@ class SettingsVirl: Codable, ObservableObject {
         case fullscreenChat
         case fullscreenActivity
         case activityPopups
+        case edgeGlow
         case clips
         case clipShape
         case clipsToPhotos
@@ -447,6 +449,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.fullscreenChat, fullscreenChat)
         try container.encode(.fullscreenActivity, fullscreenActivity)
         try container.encode(.activityPopups, activityPopups)
+        try container.encode(.edgeGlow, edgeGlow)
         try container.encode(.clips, clips)
         try container.encode(.clipShape, clipShape)
         try container.encode(.clipsToPhotos, clipsToPhotos)
@@ -526,6 +529,7 @@ class SettingsVirl: Codable, ObservableObject {
         fullscreenChat = container.decode(.fullscreenChat, Bool.self, false)
         fullscreenActivity = container.decode(.fullscreenActivity, Bool.self, false)
         activityPopups = container.decode(.activityPopups, Bool.self, true)
+        edgeGlow = container.decode(.edgeGlow, Bool.self, true)
         clips = container.decode(.clips, Bool.self, false)
         clipShape = container.decode(.clipShape, SettingsVirlClipShape.self, .tall)
         clipsToPhotos = container.decode(.clipsToPhotos, Bool.self, true)

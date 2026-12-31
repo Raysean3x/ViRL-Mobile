@@ -463,7 +463,7 @@ extension Model: KickPusherDelegate {
         playAlert(alert: .kickGiftedSubscriptions(event: event))
         printEventCatPrinters(event: .kickGiftedSubscriptions, username: user, message: text)
         macrosEventOccurred(MacroEvent(event: .kickGiftSubscriptions, amount: event.gifted_usernames.count))
-        sayActivity(.gift, user: user, text: text)
+        sayActivity(.gift, user: user, text: text, amount: event.gifted_usernames.count)
         latestSubscriber = user
     }
 

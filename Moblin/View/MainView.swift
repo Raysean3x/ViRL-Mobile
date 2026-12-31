@@ -957,6 +957,9 @@ struct MainView: View {
         .ignoresSafeArea(.container, edges: edgesToIgnore())
         .ignoresSafeArea(safeAreaRegionsToIgnore(), edges: .bottom)
         .background(VirlTheme.background.ignoresSafeArea())
+        .overlay {
+            VirlEdgeGlowView(model: model, edgeGlow: model.edgeGlow, state: model.virlState)
+        }
         .preferredColorScheme(.dark)
         .tint(VirlTheme.accent)
         .environment(\.virlTheme, model.virlTheme)

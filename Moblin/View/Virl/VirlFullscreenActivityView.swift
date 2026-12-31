@@ -2,7 +2,7 @@ import SwiftUI
 
 private let pulseSeconds = 0.8
 
-private extension SettingsVirlActivity {
+extension SettingsVirlActivity {
     func color() -> Color {
         switch self {
         case .follow:
@@ -269,6 +269,8 @@ struct VirlFullscreenActivityView: View {
                 ItemsView(activity: activity)
             } tab: {
                 PulsingBellView(missed: activity.missed, isStill: state.powerSaving)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(VirlBellPositionView(edgeGlow: model.edgeGlow))
             }
             popup()
         }

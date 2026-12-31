@@ -21,9 +21,9 @@ extension Model {
         applySpeechOutput()
     }
 
-    func sayActivity(_ activity: SettingsVirlActivity, user: String, text: String) {
+    func sayActivity(_ activity: SettingsVirlActivity, user: String, text: String, amount: Int = 1) {
         recordRecapActivity(activity)
-        addActivity(kind: activity, user: user, text: text)
+        addActivity(kind: activity, user: user, text: text, amount: amount)
         guard database.virl.readActivity, !database.virl.mutedActivities.contains(activity),
               isTextToSpeechOutputAllowed()
         else {

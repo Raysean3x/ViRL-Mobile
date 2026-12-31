@@ -35,6 +35,19 @@ struct VirlScreenSettingsView: View {
                 Text("Shows each new follow, sub, gift or raid for a few seconds while the list is closed.")
             }
             Section {
+                Toggle("Glow for support", isOn: $virl.edgeGlow)
+                if virl.edgeGlow {
+                    Button("Show me") {
+                        model.showGlow(kind: .gift, amount: 20)
+                    }
+                }
+            } footer: {
+                Text("""
+                The edge of your screen glows for subs, gifts, bits and raids. Only you see it. \
+                It isn't on your stream.
+                """)
+            }
+            Section {
                 Toggle("Small window when I leave the app", isOn: $virl.miniWindow)
                     .onChange(of: virl.miniWindow) { _ in
                         model.updatePictureInPicture()

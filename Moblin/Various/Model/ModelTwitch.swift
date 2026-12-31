@@ -913,7 +913,7 @@ extension Model: TwitchEventSubDelegate {
         guard isTwitchSharedChatAlertEnabled(event.sharedChat, alerts: stream.twitchChatAlerts) else {
             return
         }
-        sayActivity(.gift, user: user, text: textWithMessage)
+        sayActivity(.gift, user: user, text: textWithMessage, amount: event.total)
         playAlert(alert: .twitchSubscrptionGift(event))
         if stream.twitchChatAlerts.giftSubscriptions {
             appendTwitchChatAlertMessage(

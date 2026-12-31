@@ -30,7 +30,8 @@ class VirlMissedChats: ObservableObject {
 }
 
 extension Model {
-    func addActivity(kind: SettingsVirlActivity, user: String, text: String) {
+    func addActivity(kind: SettingsVirlActivity, user: String, text: String, amount: Int) {
+        showGlow(kind: kind, amount: amount)
         let item = VirlActivityItem(id: activity.nextId, kind: kind, user: user, text: text, date: Date())
         activity.nextId += 1
         withAnimation(.virlOpen) {
@@ -46,7 +47,7 @@ extension Model {
             activity.missed += 1
         }
         if isVirlFullscreenShowing(), database.virl.activityPopups {
-            showActivityPopup(item: item)
+            showActivityPopup(item: item, amount: amount)
         }
     }
 
@@ -83,13 +84,15 @@ extension Model {
         activity.missed = 0
         activity.popupTimer.stop()
         activity.popup = nil
+        closeGlow()
     }
 
-    private func showActivityPopup(item: VirlActivityItem) {
+    private func showActivityPopup(item: VirlActivityItem, amount: Int) {
+        let seconds = GlowStrength(activity: item.kind, amount: amount)?.seconds ?? popupSeconds
         withAnimation(.virlPop) {
             activity.popup = item
         }
-        activity.popupTimer.startSingleShot(timeout: popupSeconds) { [weak self] in
+        activity.popupTimer.startSingleShot(timeout: seconds) { [weak self] in
             withAnimation(.virlOpen) {
                 self?.activity.popup = nil
             }

@@ -609,6 +609,7 @@ final class Model: NSObject, ObservableObject {
     let held = VirlHeld()
     let activity = VirlActivityState()
     let missedChats = VirlMissedChats()
+    let edgeGlow = VirlGlowState()
     let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()
