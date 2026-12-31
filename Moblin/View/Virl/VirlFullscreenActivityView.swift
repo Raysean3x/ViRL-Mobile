@@ -3,25 +3,6 @@ import SwiftUI
 private let pulseSeconds = 0.8
 
 private extension SettingsVirlActivity {
-    func image() -> String {
-        switch self {
-        case .follow:
-            "heart.fill"
-        case .subscription:
-            "star.fill"
-        case .gift:
-            "gift.fill"
-        case .bits:
-            "diamond.fill"
-        case .raid:
-            "person.2.fill"
-        case .reward:
-            "ticket.fill"
-        case .other:
-            "bell.fill"
-        }
-    }
-
     func color() -> Color {
         switch self {
         case .follow:
@@ -248,7 +229,7 @@ struct VirlFullscreenActivityView: View {
         model.setFullscreenActivity(on: on, isAlone: !panels.areSideBySide)
     }
 
-    private func transition() -> AnyTransition {
+    private func popTransition() -> AnyTransition {
         reduceMotion ? .opacity : .scale(scale: 0.2, anchor: .trailing)
             .combined(with: .offset(x: 30))
             .combined(with: .opacity)
@@ -265,7 +246,7 @@ struct VirlFullscreenActivityView: View {
                             setOpen(on: true)
                         }
                     }
-                    .transition(transition())
+                    .transition(popTransition())
             }
         }
         .padding(.trailing, 36)

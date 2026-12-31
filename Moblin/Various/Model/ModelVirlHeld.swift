@@ -29,10 +29,7 @@ extension Model {
             guard let data else {
                 return
             }
-            let (x, y, now) = (data.acceleration.x, data.acceleration.y, data.timestamp)
-            MainActor.assumeIsolated {
-                self?.handleHeld(x: x, y: y, now: now)
-            }
+            self?.handleHeld(x: data.acceleration.x, y: data.acceleration.y, now: data.timestamp)
         }
     }
 

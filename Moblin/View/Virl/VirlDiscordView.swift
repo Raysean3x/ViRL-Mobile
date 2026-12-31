@@ -310,7 +310,7 @@ struct VirlDiscordView: View {
         }
     }
 
-    private func overlay() -> some View {
+    private func overlaySettings() -> some View {
         Section {
             Picker("Show on my video", selection: Binding(get: {
                 virl.discord.overlay
@@ -358,7 +358,7 @@ struct VirlDiscordView: View {
                         call()
                     }
                     noise()
-                    overlay()
+                    overlaySettings()
                     sound()
                     ChannelsView(model: model, state: state)
                 }
