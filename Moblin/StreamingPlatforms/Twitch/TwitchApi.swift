@@ -158,6 +158,21 @@ struct TwitchApiChatBadges: Decodable {
     let data: [TwitchApiChatBadgesData]
 }
 
+struct TwitchApiPinnedMessageText: Decodable {
+    let text: String
+}
+
+struct TwitchApiPinnedMessage: Decodable {
+    let message_id: String
+    let sender_user_name: String
+    let message: TwitchApiPinnedMessageText?
+    let ends_at: String?
+}
+
+struct TwitchApiPinnedMessages: Decodable {
+    let data: [TwitchApiPinnedMessage]
+}
+
 enum TwitchApiPollStatus: String {
     case terminated = "TERMINATED"
     case archived = "ARCHIVED"
@@ -512,6 +527,52 @@ class TwitchApi {
             ]
         )
         doDelete(subPath: subPath, onComplete: { onComplete($0.isSuccessful()) })
+    }
+
+    private func makePinsUrl(broadcasterId: String, _ parameters: [(String, String)] = []) -> String {
+        makeUrl("chat/pins", [
+            ("broadcaster_id", broadcasterId),
+            ("moderator_id", broadcasterId),
+        ] + parameters)
+    }
+
+    func getPinnedChatMessage(
+        broadcasterId: String,
+        onComplete: @escaping (NetworkResponse<[TwitchApiPinnedMessage]>) -> Void
+    ) {
+        doGet(subPath: makePinsUrl(broadcasterId: broadcasterId)) {
+            switch $0 {
+            case let .success(data):
+                if let message = try? JSONDecoder().decode(TwitchApiPinnedMessages.self, from: data) {
+                    onComplete(.success(message.data))
+                } else {
+                    onComplete(.error)
+                }
+            case .authError:
+                onComplete(.authError)
+            case .error:
+                onComplete(.error)
+            }
+        }
+    }
+
+    func pinChatMessage(broadcasterId: String,
+                        messageId: String,
+                        seconds: Int,
+                        onComplete: @escaping (OperationResult) -> Void)
+    {
+        doPut(subPath: makePinsUrl(broadcasterId: broadcasterId, [
+            ("message_id", messageId),
+            ("duration_seconds", String(seconds)),
+        ]), onComplete: onComplete)
+    }
+
+    func unpinChatMessage(broadcasterId: String,
+                          messageId: String,
+                          onComplete: @escaping (OperationResult) -> Void)
+    {
+        doDelete(subPath: makePinsUrl(broadcasterId: broadcasterId, [("message_id", messageId)]),
+                 onComplete: onComplete)
     }
 
     func createStreamMarker(
@@ -897,6 +958,10 @@ class TwitchApi {
         var request = createRequest(url: makeHelixUrl(subPath: subPath), method: "PATCH", json: true)
         request.httpBody = body
         doRequest(request, onComplete)
+    }
+
+    private func doPut(subPath: String, onComplete: @escaping (OperationResult) -> Void) {
+        doRequest(createRequest(url: makeHelixUrl(subPath: subPath), method: "PUT"), onComplete)
     }
 
     private func doDelete(subPath: String, onComplete: @escaping (OperationResult) -> Void) {

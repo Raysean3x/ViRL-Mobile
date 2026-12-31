@@ -159,6 +159,8 @@ struct TwitchPollChoice: Identifiable {
 @MainActor
 class TwitchPoll: ObservableObject {
     @Published var state: TwitchPollState = .idle
+    var id = ""
+    var removedId = ""
     @Published var title = ""
     @Published var choices: [TwitchPollChoice] = []
     @Published var totalVotes = 0
@@ -599,6 +601,7 @@ final class Model: NSObject, ObservableObject {
     let hypeTrain = HypeTrain()
     let raid = Raid()
     let twitchPoll = TwitchPoll()
+    let chatPins = ChatPins()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()
     let ingests = Ingests()

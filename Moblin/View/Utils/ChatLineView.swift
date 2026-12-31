@@ -488,19 +488,29 @@ private final class ChatLineImageSizes: ObservableObject {
 struct ChatLineView: UIViewRepresentable {
     let content: ChatLineContent
     let onTap: ((URL?) -> Void)?
+    let onHold: (() -> Void)?
     @StateObject private var imageSizes = ChatLineImageSizes()
 
-    init(content: ChatLineContent, onTap: ((URL?) -> Void)? = nil) {
+    init(content: ChatLineContent, onTap: ((URL?) -> Void)? = nil, onHold: (() -> Void)? = nil) {
         self.content = content
+        self.onHold = onHold
         self.onTap = onTap
     }
 
     @MainActor
     final class Coordinator {
         var onTap: ((URL?) -> Void)?
+        var onHold: (() -> Void)?
 
-        init(onTap: ((URL?) -> Void)?) {
+        init(onTap: ((URL?) -> Void)?, onHold: (() -> Void)?) {
             self.onTap = onTap
+            self.onHold = onHold
+        }
+
+        @objc func handleHold(_ recognizer: UILongPressGestureRecognizer) {
+            if recognizer.state == .began {
+                onHold?()
+            }
         }
 
         @objc func handleTap(_ recognizer: UITapGestureRecognizer) {
@@ -512,7 +522,7 @@ struct ChatLineView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onTap: onTap)
+        Coordinator(onTap: onTap, onHold: onHold)
     }
 
     func makeUIView(context: Context) -> ChatLineUiView {
@@ -532,10 +542,20 @@ struct ChatLineView: UIViewRepresentable {
 
     private func updateTap(_ view: ChatLineUiView, context: Context) {
         context.coordinator.onTap = onTap
-        view.isUserInteractionEnabled = onTap != nil
-        if onTap != nil, view.gestureRecognizers?.isEmpty ?? true {
+        context.coordinator.onHold = onHold
+        view.isUserInteractionEnabled = onTap != nil || onHold != nil
+        guard view.gestureRecognizers?.isEmpty ?? true else {
+            return
+        }
+        if onTap != nil {
             view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator,
                                                              action: #selector(Coordinator.handleTap)))
+        }
+        if onHold != nil {
+            view.addGestureRecognizer(UILongPressGestureRecognizer(
+                target: context.coordinator,
+                action: #selector(Coordinator.handleHold)
+            ))
         }
     }
 

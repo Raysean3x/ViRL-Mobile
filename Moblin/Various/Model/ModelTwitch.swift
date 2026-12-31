@@ -652,7 +652,7 @@ extension Model {
         }
     }
 
-    private func parseTwitchTimestamp(_ value: String?) -> Date? {
+    func parseTwitchTimestamp(_ value: String?) -> Date? {
         guard var value else {
             return nil
         }
@@ -667,7 +667,10 @@ extension Model {
     }
 
     private func updateTwitchPoll(event: TwitchEventSubChannelPollEvent, state: TwitchPollState) {
-        twitchPoll.state = state
+        withAnimation(twitchPoll.state == state ? nil : .virlOpen) {
+            twitchPoll.state = state
+        }
+        twitchPoll.id = event.id
         twitchPoll.title = event.title
         twitchPoll.choices = event.choices.map {
             TwitchPollChoice(id: $0.id, title: $0.title, votes: $0.votes ?? 0)
@@ -685,6 +688,7 @@ extension Model {
     }
 
     func removeTwitchPoll() {
+        twitchPoll.removedId = twitchPoll.id
         twitchPoll.state = .idle
     }
 
@@ -1198,6 +1202,9 @@ extension Model: TwitchEventSubDelegate {
     }
 
     private func updateOngoingTwitchPoll(event: TwitchEventSubChannelPollEvent) {
+        guard event.id != twitchPoll.removedId else {
+            return
+        }
         updateTwitchPoll(event: event, state: .ongoing)
         updateTwitchPollCountdown()
     }

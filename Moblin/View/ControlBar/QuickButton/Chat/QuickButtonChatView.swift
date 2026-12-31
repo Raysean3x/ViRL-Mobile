@@ -52,15 +52,18 @@ private struct LineView: View {
     let platform: Bool
     @Binding var selectedPost: ChatPost?
     @Binding var linkUrl: URL?
+    var onHold: (() -> Void)?
 
     var body: some View {
-        ChatLineView(content: style.makeContent(post: post, platform: platform, deleted: deleted)) { url in
-            if let url {
-                linkUrl = url
-            } else {
-                selectedPost = post
-            }
-        }
+        ChatLineView(content: style.makeContent(post: post, platform: platform, deleted: deleted),
+                     onTap: { url in
+                         if let url {
+                             linkUrl = url
+                         } else {
+                             selectedPost = post
+                         }
+                     },
+                     onHold: onHold)
     }
 }
 
@@ -71,6 +74,7 @@ private struct PostView: View {
     @Binding var selectedPost: ChatPost?
     @Binding var linkUrl: URL?
     let post: ChatPost
+    let onHold: () -> Void
     @ObservedObject var state: ChatPostState
 
     var body: some View {
@@ -98,7 +102,8 @@ private struct PostView: View {
                             style: style,
                             platform: moreThanOneStreamingPlatform,
                             selectedPost: $selectedPost,
-                            linkUrl: $linkUrl
+                            linkUrl: $linkUrl,
+                            onHold: onHold
                         )
                     }
                 }
@@ -109,7 +114,8 @@ private struct PostView: View {
                     style: style,
                     platform: moreThanOneStreamingPlatform,
                     selectedPost: $selectedPost,
-                    linkUrl: $linkUrl
+                    linkUrl: $linkUrl,
+                    onHold: onHold
                 )
                 .padding(.leading, 3)
             }
@@ -152,6 +158,9 @@ private struct MessagesView: View {
                      selectedPost: $selectedPost,
                      linkUrl: $linkUrl,
                      post: post,
+                     onHold: {
+                         model.askToPin(post: post)
+                     },
                      state: post.state)
                 .modifier(VirlChatRowModifier(
                     attention: attention(post: post, names: names),
@@ -686,6 +695,8 @@ struct QuickButtonChatView: View {
         ZStack {
             VStack(spacing: 8) {
                 ChatTopBarView(model: model, quickButtonChat: quickButtonChat, virl: model.database.virl)
+                VirlPinsView(model: model, pins: model.chatPins, isOnVideo: false)
+                    .padding(.horizontal, 8)
                 if quickButtonChat.showAllChatMessages {
                     ChatView(model: model,
                              chat: model.quickButtonChat,
@@ -711,5 +722,6 @@ struct QuickButtonChatView: View {
         .background(VirlTheme.background)
         .toolbar(.hidden, for: .navigationBar)
         .quickButtonChatLinkConfirmation(url: $linkUrl)
+        .virlChatPins(model: model)
     }
 }

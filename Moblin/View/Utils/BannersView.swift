@@ -209,7 +209,7 @@ private struct BannerView<Content: View>: View {
     }
 }
 
-private func formatPercentage(_ fraction: Double) -> String {
+func formatPercentage(_ fraction: Double) -> String {
     fraction.formatted(.percent.precision(.fractionLength(0)).rounded(rule: .towardZero))
 }
 

@@ -500,6 +500,9 @@ extension Model {
     }
 
     func deleteChatMessage(messageId: String) {
+        if chatPins.mine?.messageId == messageId {
+            chatPins.mine = nil
+        }
         chat.deleteMessage(messageId: messageId)
         chatActivityFeed.deleteMessage(messageId: messageId)
         quickButtonChat.deleteMessage(messageId: messageId)

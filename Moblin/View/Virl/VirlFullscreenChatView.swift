@@ -29,6 +29,7 @@ private struct RowView: View {
     let showDeleted: Bool
     let attention: ChatAttention?
     let tint: Color?
+    let onHold: () -> Void
 
     private func color() -> Color? {
         switch attention {
@@ -61,7 +62,8 @@ private struct RowView: View {
                     }
                     ChatLineView(content: style.makeContent(post: post,
                                                             platform: platform,
-                                                            deleted: state.deleted))
+                                                            deleted: state.deleted),
+                                 onHold: onHold)
                 }
                 Spacer(minLength: 0)
             }
@@ -136,7 +138,10 @@ private struct MessagesView: View {
                         attention: attention(post: post, names: names),
                         tint: virlChatterTint(slots: post.state.chatterSlots,
                                               platform: post.platform,
-                                              colors: virl.chatColors))
+                                              colors: virl.chatColors),
+                        onHold: {
+                            model.askToPin(post: post)
+                        })
             }
             .scrollIndicators(.hidden)
             if chat.paused, chat.pausedPostsCount > 0 {
@@ -254,12 +259,12 @@ struct VirlFullscreenChatView: View {
             }
     }
 
-    private func panel(progress: Double) -> some View {
+    private func messages() -> some View {
         MessagesView(model: model, chat: chat, virl: virl, state: model.virlState)
             .padding(.leading, 10)
             .padding(.trailing, 22)
             .padding(.bottom, 8)
-            .frame(width: panelWidth(), height: panelHeight(), alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             .background {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.7), location: 0),
@@ -275,12 +280,27 @@ struct VirlFullscreenChatView: View {
                     .init(color: .clear, location: 1),
                 ], startPoint: .top, endPoint: .bottom)
             }
-            .contentShape(Rectangle())
-            .simultaneousGesture(swipe())
-            .opacity(progress)
-            .scaleEffect(reduceMotion ? 1 : 0.94 + 0.06 * progress, anchor: .leading)
-            .offset(x: reduceMotion ? 0 : (progress - 1) * panelWidth() * 0.6)
-            .allowsHitTesting(progress > 0.5)
+    }
+
+    private func panel(progress: Double) -> some View {
+        VStack(spacing: 4) {
+            VStack(spacing: 4) {
+                VirlPollCardView(model: model, poll: model.twitchPoll, message: model.twitchPoll.message)
+                VirlPinsView(model: model, pins: model.chatPins, isOnVideo: true)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, 18)
+            messages()
+                .frame(minHeight: 60)
+        }
+        .frame(width: panelWidth(), height: panelHeight(), alignment: .bottomLeading)
+        .virlChatPins(model: model)
+        .contentShape(Rectangle())
+        .simultaneousGesture(swipe())
+        .opacity(progress)
+        .scaleEffect(reduceMotion ? 1 : 0.94 + 0.06 * progress, anchor: .leading)
+        .offset(x: reduceMotion ? 0 : (progress - 1) * panelWidth() * 0.6)
+        .allowsHitTesting(progress > 0.5)
     }
 
     private func hideLater() async {
