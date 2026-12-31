@@ -1,4 +1,5 @@
 import AVFAudio
+import UIKit
 
 extension SettingsMicsMic {
     func isHeadset() -> Bool {
@@ -21,6 +22,19 @@ extension SettingsMicsMic {
 }
 
 extension Model {
+    func toggleMuteByHand() {
+        toggleMute()
+        setQuickButton(type: .mute, isOn: audio.muted)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
+    func holdPreview() {
+        guard !virlState.hidden else {
+            return
+        }
+        toggleMuteByHand()
+    }
+
     func connectedHeadsetIds() -> Set<String> {
         Set(database.mics.mics.filter { $0.isHeadset() && $0.connected }.map(\.id))
     }

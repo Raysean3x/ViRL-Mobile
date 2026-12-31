@@ -139,9 +139,7 @@ struct VirlMicView: View {
     }
 
     private func toggleMute() {
-        model.toggleMute()
-        model.setQuickButton(type: .mute, isOn: model.audio.muted)
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        model.toggleMuteByHand()
     }
 
     var body: some View {

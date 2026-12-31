@@ -504,11 +504,12 @@ struct MainView: View {
         model.setFocusPointOfInterest(focusPoint: CGPoint(x: x, y: y))
     }
 
-    private func handleLeaveTapToFocus() {
-        guard model.database.tapToFocus else {
-            return
+    private func handleVideoHold() {
+        if model.database.tapToFocus, model.camera.manualFocusPoint != nil {
+            model.setAutoFocus()
+        } else {
+            model.holdPreview()
         }
-        model.setAutoFocus()
     }
 
     private func browserWidgets(streamSize: CGSize) -> some View {
@@ -536,8 +537,8 @@ struct MainView: View {
                     .onTapGesture(count: 1) {
                         handleVideoTap(size: layout.size, location: $0)
                     }
-                    .onLongPressGesture {
-                        handleLeaveTapToFocus()
+                    .onLongPressGesture(minimumDuration: 0.4) {
+                        handleVideoHold()
                     }
                 StreamOverlayTapGridView(camera: model.camera, size: layout.size)
                 browserWidgets(streamSize: layout.size)

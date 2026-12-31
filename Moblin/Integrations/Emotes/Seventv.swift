@@ -19,12 +19,24 @@ private struct SeventvEmote: Codable {
     var data: SeventvEmoteData
 }
 
-private struct SeventvEmoteSet: Codable {
-    var emotes: [SeventvEmote]?
+private struct SeventvMaybeEmote: Decodable {
+    let emote: SeventvEmote?
+
+    init(from decoder: any Decoder) throws {
+        emote = try? SeventvEmote(from: decoder)
+    }
 }
 
-private struct SeventvUser: Codable {
-    var emote_set: SeventvEmoteSet
+private struct SeventvEmoteSet: Decodable {
+    var emotes: [SeventvMaybeEmote]?
+
+    func usable() -> [SeventvEmote] {
+        emotes?.compactMap(\.emote) ?? []
+    }
+}
+
+private struct SeventvUser: Decodable {
+    var emote_set: SeventvEmoteSet?
 }
 
 func fetchSeventvEmotes(platform: EmotesPlatform,
@@ -41,11 +53,12 @@ func fetchSeventvEmotes(platform: EmotesPlatform,
         message = String(localized: "Failed to get 7TV global emotes")
     }
     do {
-        emotes = try await emotes.merging(fetchChannelEmotes(
+        emotes = try await emotes.merging(fetchChannelEmotesWithRetry(
             platform: platform,
             channelId: channelId
         )) { $1 }
     } catch {
+        logger.info("emotes: \(platform): \(channelId): 7TV channel emotes error \(error)")
         message = String(localized: "Failed to get 7TV channel emotes")
     }
     return (emotes, message)
@@ -61,10 +74,7 @@ private func fetchGlobalEmotes() async throws -> [String: Emote] {
         throw "Not successful"
     }
     let emoteSet = try JSONDecoder().decode(SeventvEmoteSet.self, from: data)
-    guard let emotes = emoteSet.emotes else {
-        logger.info("emotes: 7TV global emotes missing")
-        throw "Emotes missing"
-    }
+    let emotes = emoteSet.usable()
     if emotes.isEmpty {
         logger.info("emotes: 7TV global emotes list empty")
         throw "Emotes list empty"
@@ -98,6 +108,18 @@ private func makeEmote(data: SeventvEmoteData) -> Emote? {
     })
 }
 
+private func fetchChannelEmotesWithRetry(platform: EmotesPlatform,
+                                         channelId: String) async throws -> [String: Emote]
+{
+    do {
+        return try await fetchChannelEmotes(platform: platform, channelId: channelId)
+    } catch {
+        logger.info("emotes: \(platform): \(channelId): Trying 7TV again after \(error)")
+        try await sleep(seconds: 3)
+        return try await fetchChannelEmotes(platform: platform, channelId: channelId)
+    }
+}
+
 private func fetchChannelEmotes(platform: EmotesPlatform,
                                 channelId: String) async throws
     -> [String: Emote]
@@ -122,13 +144,9 @@ private func fetchChannelEmotes(platform: EmotesPlatform,
         throw "Not successful"
     }
     let user = try JSONDecoder().decode(SeventvUser.self, from: data)
-    guard let emotes = user.emote_set.emotes else {
-        logger.info("emotes: \(platform): \(channelId): 7TV channel emotes missing")
-        throw "Emotes missing"
-    }
+    let emotes = user.emote_set?.usable() ?? []
     if emotes.isEmpty {
-        logger.info("emotes: \(platform): \(channelId): 7TV channel emotes list empty")
-        throw "Emotes list empty"
+        logger.info("emotes: \(platform): \(channelId): No 7TV channel emotes")
     }
     var fetchedEmotes: [String: Emote] = [:]
     for emote in emotes {

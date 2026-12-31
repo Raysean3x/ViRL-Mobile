@@ -31,6 +31,9 @@ struct VirlPausedView: View {
             .onTapGesture {
                 model.setPreviewPaused(on: false)
             }
+            .onLongPressGesture(minimumDuration: 0.4) {
+                model.holdPreview()
+            }
             .accessibilityAddTraits(.isButton)
         }
     }

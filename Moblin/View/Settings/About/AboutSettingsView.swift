@@ -44,6 +44,7 @@ struct AboutSettingsView: View {
                 Change your buttons: hold any button on the main screen, or tap Edit after the last one.
                 """)
                 Text("Change the camera or mic: tap its name on the main screen.")
+                Text("Mute: hold the video, or hold the mic button. Do it again to unmute.")
             } header: {
                 Text("Quick help")
             }
