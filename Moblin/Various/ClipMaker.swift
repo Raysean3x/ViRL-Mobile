@@ -26,7 +26,8 @@ private struct TallFrame {
 
     private func follow(image: CIImage, size: CGSize, center: Double) -> CIImage {
         let width = size.height * tallSize.width / tallSize.height
-        let x = min(max(center * size.width - width / 2, 0), size.width - width)
+        let middle = CGFloat(center) * size.width
+        let x = min(max(middle - width / 2, 0), size.width - width)
         return cut(image: image, rect: CGRect(x: x, y: 0, width: width, height: size.height),
                    scale: tallSize.height / size.height)
     }

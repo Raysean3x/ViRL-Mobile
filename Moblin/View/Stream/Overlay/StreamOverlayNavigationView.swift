@@ -177,6 +177,12 @@ private struct MarkerLabel: View {
 }
 
 @available(iOS 26, *)
+private nonisolated func findMapItem(coordinate: CLLocationCoordinate2D) async -> sending MKMapItem? {
+    let placeDescriptor = PlaceDescriptor(representations: [.coordinate(coordinate)], commonName: nil)
+    return try? await MKMapItemRequest(placeDescriptor: placeDescriptor).mapItem
+}
+
+@available(iOS 26, *)
 private struct MapView: View {
     let model: Model
     @ObservedObject var navigationSettings: SettingsNavigation
@@ -184,10 +190,8 @@ private struct MapView: View {
     let metrics: GeometryProxy
 
     private func serLongPressLocation(coordinate: CLLocationCoordinate2D) {
-        let placeDescriptor = PlaceDescriptor(representations: [.coordinate(coordinate)], commonName: nil)
-        let request = MKMapItemRequest(placeDescriptor: placeDescriptor)
         Task {
-            navigation.longPressLocation = try? await request.mapItem
+            navigation.longPressLocation = await findMapItem(coordinate: coordinate)
             navigation.destination = nil
         }
     }

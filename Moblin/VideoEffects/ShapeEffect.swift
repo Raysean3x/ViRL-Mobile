@@ -6,11 +6,12 @@ private func shapeBorderWidthPixels(_ borderWidth: Double, _ size: CGSize) -> Do
 }
 
 private func shapeSnappedBorderWidthPixels(_ borderWidth: Double, _ size: CGSize) -> Double {
-    if borderWidth > 0 {
-        max(min(max(borderWidth.rounded(), 1), ((min(size.height, size.width) - 1) / 2).rounded(.down)), 0)
-    } else {
-        0
+    guard borderWidth > 0 else {
+        return 0
     }
+    let shortSide = Double(min(size.height, size.width))
+    let largest = ((shortSide - 1) / 2).rounded(.down)
+    return max(min(max(borderWidth.rounded(), 1), largest), 0)
 }
 
 private func shapeRoundedRectangle(_ extent: CGRect, _ color: CIColor, _ radius: Float) -> CIImage? {

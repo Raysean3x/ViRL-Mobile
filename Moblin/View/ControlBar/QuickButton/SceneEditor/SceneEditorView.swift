@@ -212,14 +212,16 @@ private struct SceneEditorCanvasView: View {
     private func outlines(at location: CGPoint) -> [WidgetOutline] {
         let labelRows = sceneWidgetLabelRows()
         let outlines = sceneEditor.outlines
-        return outlines
-            .enumerated()
-            .map { index, outline in
-                (outline, hitRect(outline), labelRows[outline.id]?.row ?? outlines.count - index)
+        var hits: [(outline: WidgetOutline, area: Double, row: Int)] = []
+        for (index, outline) in outlines.enumerated() {
+            let rect = hitRect(outline)
+            if rect.contains(location) {
+                let row = labelRows[outline.id]?.row ?? outlines.count - index
+                hits.append((outline, Double(rect.width * rect.height), row))
             }
-            .filter { $0.1.contains(location) }
-            .sorted { ($0.1.width * $0.1.height, $0.2) < ($1.1.width * $1.1.height, $1.2) }
-            .map(\.0)
+        }
+        hits.sort { $0.area == $1.area ? $0.row < $1.row : $0.area < $1.area }
+        return hits.map(\.outline)
     }
 
     private func selectOutline(at location: CGPoint) {
