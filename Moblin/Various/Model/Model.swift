@@ -1265,6 +1265,7 @@ final class Model: NSObject, ObservableObject {
             #selector(handleGameControllerDidDisconnect)
         )
         GCController.startWirelessControllerDiscovery {}
+        endLeftoverBackgroundLocation()
         reloadLocation()
         currentStreamId = stream.id
         lutUpdated()

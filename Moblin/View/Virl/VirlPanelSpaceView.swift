@@ -1,7 +1,14 @@
 import SwiftUI
 
-struct VirlPanelSpace: Equatable {
-    var pages: Set<UUID> = []
+private let pushNanoseconds: UInt64 = 500_000_000
+
+struct VirlWidePage: Identifiable {
+    let id: UUID
+    let goBack: (() -> Void)?
+}
+
+struct VirlPanelSpace {
+    var pages: [VirlWidePage] = []
     var isTyping = false
     var showsVideo = false
 
@@ -25,18 +32,19 @@ extension Model {
         }
     }
 
-    func openWidePage(id: UUID) {
+    func openWidePage(page: VirlWidePage) {
         withAnimation(.virlOpen) {
             if virlPanelSpace.pages.isEmpty {
                 virlPanelSpace.showsVideo = false
             }
-            virlPanelSpace.pages.insert(id)
+            virlPanelSpace.pages.removeAll { $0.id == page.id }
+            virlPanelSpace.pages.append(page)
         }
     }
 
     func closeWidePage(id: UUID) {
         withAnimation(.virlOpen) {
-            _ = virlPanelSpace.pages.remove(id)
+            virlPanelSpace.pages.removeAll { $0.id == id }
         }
     }
 
@@ -75,16 +83,50 @@ struct VirlPanelSpaceButtonView: View {
     }
 }
 
+struct VirlPanelBackButtonView: View {
+    let goBack: () -> Void
+
+    var body: some View {
+        Button(action: goBack) {
+            Label("Back", systemImage: "chevron.left")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .background(VirlTheme.tile)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .transition(.virlBar())
+    }
+}
+
 private struct WidePageModifier: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.isPresented) private var isPresented
     let model: Model
     @State private var id = UUID()
+    @State private var isOpen = false
+
+    private func open() async {
+        try? await Task.sleep(nanoseconds: pushNanoseconds)
+        guard !Task.isCancelled else {
+            return
+        }
+        let goBack: (() -> Void)? = isPresented ? { dismiss() } : nil
+        model.openWidePage(page: VirlWidePage(id: id, goBack: goBack))
+        isOpen = goBack != nil
+    }
 
     func body(content: Content) -> some View {
         content
-            .onAppear {
-                model.openWidePage(id: id)
+            .navigationBarBackButtonHidden(isOpen)
+            .task {
+                await open()
             }
             .onDisappear {
+                isOpen = false
                 model.closeWidePage(id: id)
             }
     }

@@ -645,8 +645,16 @@ struct MainView: View {
                         recording: model.recording)
     }
 
+    @ViewBuilder
+    private func panelBackButton() -> some View {
+        if let goBack = model.virlPanelSpace.pages.last?.goBack {
+            VirlPanelBackButtonView(goBack: goBack)
+        }
+    }
+
     private func panelSpaceRow() -> some View {
         HStack(spacing: 8) {
+            panelBackButton()
             infoRow()
             Spacer(minLength: 0)
             if !model.virlPanelSpace.pages.isEmpty || model.virlPanelSpace.isTyping {
@@ -732,8 +740,12 @@ struct MainView: View {
                 if model.isPanelWide() {
                     panelSpaceRow()
                 } else if model.showingPanel != .none, !model.virlPanelSpace.pages.isEmpty {
-                    VirlPanelSpaceButtonView(model: model, isWide: false)
-                        .id(model.virlTheme)
+                    HStack(spacing: 8) {
+                        panelBackButton()
+                        Spacer(minLength: 0)
+                        VirlPanelSpaceButtonView(model: model, isWide: false)
+                    }
+                    .id(model.virlTheme)
                 }
                 ZStack(alignment: .top) {
                     if model.showingPanel != .none {

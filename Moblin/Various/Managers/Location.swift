@@ -21,6 +21,12 @@ private class BackgroundActivity {
     }
 }
 
+func endLeftoverBackgroundLocation() {
+    if #available(iOS 17.0, *) {
+        CLBackgroundActivitySession().invalidate()
+    }
+}
+
 @MainActor
 class Location: NSObject, ObservableObject {
     @Published var isDenied = false
