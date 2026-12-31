@@ -185,6 +185,11 @@ struct VirlRecapView: View {
                     RecapTileView(title: "Chatters",
                                   value: countFormatter.format(recap.chatters),
                                   image: "person.2")
+                    if let newChatters = recap.newChatters {
+                        RecapTileView(title: "New chatters",
+                                      value: countFormatter.format(newChatters),
+                                      image: "hand.wave")
+                    }
                     if let drops = recap.drops {
                         RecapTileView(
                             title: "Signal drops",

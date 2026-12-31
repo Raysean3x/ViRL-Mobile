@@ -54,6 +54,7 @@ struct LiveRecap: Codable, Identifiable, Equatable {
     var drops: Int?
     var breakSeconds: Int?
     var voiceSeconds: Int?
+    var newChatters: Int?
     var report: LiveRecapReport?
 
     func seconds() -> Int {
@@ -146,6 +147,13 @@ struct LiveRecapTracker: Codable {
         if chatters.count < maximumChatters {
             chatters.insert(chatter)
         }
+    }
+
+    mutating func addNewChatter() {
+        guard let current else {
+            return
+        }
+        self.current?.newChatters = (current.newChatters ?? 0) + 1
     }
 
     mutating func setVoiceFirst(on: Bool, now: Date) {

@@ -54,7 +54,11 @@ private struct RowView: View {
                     .fill(color ?? .clear)
                     .frame(width: 2.5)
                 VStack(alignment: .leading, spacing: 1) {
-                    if let highlight = post.highlight, let titleSegments = highlight.titleSegments {
+                    if post.highlight?.kind == .firstMessage {
+                        VirlNewChatterTagView()
+                    } else if let highlight = post.highlight,
+                              let titleSegments = highlight.titleSegments
+                    {
                         ChatLineView(content: style.highlightTitleStyle()
                             .makeHighlightContent(highlight: highlight,
                                                   titleSegments: titleSegments,

@@ -575,7 +575,7 @@ extension Model {
                                                    onComplete: onComplete)
     }
 
-    private func twitchRaidStarted(channelLogin: String, channelName: String) {
+    func twitchRaidStarted(channelLogin: String, channelName: String) {
         raid.state = .ongoing
         raid.channelLogin = channelLogin
         raid.message = String(localized: "Raiding \(channelName)")
@@ -589,12 +589,14 @@ extension Model {
         }
     }
 
-    private func twitchRaidCancelled() {
+    func twitchRaidCancelled() {
+        raidFinished(isCompleted: false)
         raid.message = String(localized: "Raid cancelled")
         raid.state = .completed
     }
 
     private func twitchRaidCompleted() {
+        raidFinished(isCompleted: true)
         raid.state = .completed
         raid.message = String(localized: "Raid completed!")
     }

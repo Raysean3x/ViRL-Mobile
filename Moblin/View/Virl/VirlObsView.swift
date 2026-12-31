@@ -60,6 +60,11 @@ private struct ObsControlsView: View {
                 isPresented: $presentingStream,
                 titleVisibility: .visible)
             {
+                if control.streaming, model.stream.twitchLoggedIn {
+                    Button("Raid a friend first") {
+                        model.showRaidPage()
+                    }
+                }
                 Button(control.streaming ? "End stream" : "Start stream",
                        role: control.streaming ? .destructive : nil)
                 {

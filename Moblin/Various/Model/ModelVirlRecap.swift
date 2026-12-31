@@ -57,6 +57,10 @@ extension Model {
         virlRecap.tracker.addMessage(chatter: "\(platform.imageName())/\(user.lowercased())")
     }
 
+    func recordRecapNewChatter() {
+        virlRecap.tracker.addNewChatter()
+    }
+
     func recordRecapVoiceFirst(on: Bool) {
         virlRecap.tracker.setVoiceFirst(on: on, now: Date())
     }

@@ -60,6 +60,7 @@ struct TwitchApiStreamData: Decodable {
     let started_at: String?
     let user_id: String
     let user_name: String
+    var user_login: String?
     let game_name: String
     let title: String
     let viewer_count: Int

@@ -230,6 +230,9 @@ extension Model {
         if pollEnabled, live, filter?.poll != false {
             handlePollVote(vote: segments.first?.text?.trim())
         }
+        let isNew = live && !isFromOtherChannel && user
+            .map { isNewChatter(platform: platform, user: $0) } == true
+        let newChatter = isNew ? ChatHighlight.makeFirstMessage() : nil
         let post = ChatPost(
             id: chatPostId,
             messageId: messageId,
@@ -244,7 +247,7 @@ extension Model {
             isAction: isAction,
             isSubscriber: isSubscriber,
             bits: bits,
-            highlight: highlight ?? (isModerator ? ChatHighlight.makeModerator() : nil),
+            highlight: highlight ?? newChatter ?? (isModerator ? ChatHighlight.makeModerator() : nil),
             live: live,
             filter: filter,
             platform: platform,
@@ -253,7 +256,12 @@ extension Model {
             state: ChatPostState()
         )
         chatPostId += 1
-        if let platform, let user, live, highlight == nil {
+        if newChatter != nil || highlight?.kind == .firstMessage {
+            recordRecapNewChatter()
+        }
+        if let platform, let user, live,
+           highlight == nil || [.firstMessage, .reply].contains(highlight?.kind)
+        {
             recordRecapMessage(platform: platform, user: user)
         }
         if let user = user ?? displayName {

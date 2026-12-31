@@ -131,6 +131,11 @@ private struct MenuView: View {
                 VirlIngestsView(model: model, virl: model.database.virl, toolkit: model.toolkit)
                     .virlPanel()
             }
+        case .raid:
+            NavigationStack {
+                VirlRaidView(model: model, state: model.virlRaid, raid: model.raid)
+                    .virlPanel()
+            }
         case .discord:
             NavigationStack {
                 VirlDiscordView(model: model, virl: model.database.virl, discord: model.discord)

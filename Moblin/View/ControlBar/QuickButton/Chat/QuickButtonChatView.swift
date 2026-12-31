@@ -88,7 +88,10 @@ private struct PostView: View {
                         HighlightImageView(style: style, highlight: highlight)
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        if !chatSettings.compactEvents {
+                        if highlight.kind == .firstMessage {
+                            VirlNewChatterTagView()
+                                .padding(.leading, 5)
+                        } else if !chatSettings.compactEvents {
                             HighlightMessageView(
                                 deleted: state.deleted,
                                 style: style.highlightTitleStyle(),

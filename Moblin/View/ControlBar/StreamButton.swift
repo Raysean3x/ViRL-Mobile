@@ -111,6 +111,11 @@ private struct StopButtonView: View {
                         _ = model.stopStream(stopObsRecordingIfEnabled: false)
                     }
                 }
+                if model.stream.twitchLoggedIn {
+                    Button("Raid a friend first") {
+                        model.showRaidPage()
+                    }
+                }
                 Button(model.isSendingToObs() ? "Stop Camera" : "End") {
                     _ = model.stopStream()
                 }

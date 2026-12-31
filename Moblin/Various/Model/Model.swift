@@ -47,6 +47,7 @@ enum ShowingPanel {
     case virlCamera
     case virlIngests
     case discord
+    case raid
 
     func buttonsBackgroundColor() -> Color {
         if self == .chat {
@@ -603,6 +604,8 @@ final class Model: NSObject, ObservableObject {
     let twitchPoll = TwitchPoll()
     let chatPins = ChatPins()
     let virlClips = VirlClips()
+    let virlRaid = VirlRaidState()
+    let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()
     let ingests = Ingests()
@@ -1211,6 +1214,7 @@ final class Model: NSObject, ObservableObject {
         startPeriodicTimers()
         loadVirlRecaps()
         loadVirlClips()
+        loadKnownChatters()
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
         evenVoice.setEnabled(on: database.virl.evenVoice)
         media.setVoiceFirst(on: database.virl.voiceFirst)
@@ -1660,6 +1664,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     func stopForBackground() {
+        storeKnownChatters()
         stopVirlForBackground()
         storeSettings()
         replaysStorage.store()
@@ -1729,6 +1734,7 @@ final class Model: NSObject, ObservableObject {
 
     @objc func handleApplicationWillTerminate() {
         stopLocations()
+        storeKnownChatters()
         if isRecording {
             suspendRecording()
         }

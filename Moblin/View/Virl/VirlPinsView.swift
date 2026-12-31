@@ -223,13 +223,18 @@ private struct PinDialogModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Pin this message?", isPresented: Binding(get: {
+            .confirmationDialog(pins.asking?.displayName ?? "", isPresented: Binding(get: {
                 pins.asking != nil
             }, set: { on in
                 if !on {
                     pins.asking = nil
                 }
             }), titleVisibility: .visible, presenting: pins.asking) { post in
+                if model.canWelcome(post: post) {
+                    Button("Say welcome in chat") {
+                        model.welcomeChatter(post: post)
+                    }
+                }
                 if model.canPinForEveryone(post: post) {
                     Button("Pin for everyone on Twitch") {
                         model.pinForEveryone(post: post)

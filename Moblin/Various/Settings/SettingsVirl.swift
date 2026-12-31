@@ -299,6 +299,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var clipShape: SettingsVirlClipShape = .tall
     @Published var clipsToPhotos: Bool = true
     @Published var recapViewers: Bool = true
+    var raidFriends: [String] = []
     @Published var smoothWalking: Bool = true
     var smoothVersion: Int = virlSmoothVersion
 
@@ -369,6 +370,7 @@ class SettingsVirl: Codable, ObservableObject {
         case clipShape
         case clipsToPhotos
         case recapViewers
+        case raidFriends
         case smoothWalking
         case smoothVersion
     }
@@ -441,6 +443,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.clipShape, clipShape)
         try container.encode(.clipsToPhotos, clipsToPhotos)
         try container.encode(.recapViewers, recapViewers)
+        try container.encode(.raidFriends, raidFriends)
         try container.encode(.smoothWalking, smoothWalking)
         try container.encode(.smoothVersion, smoothVersion)
     }
@@ -516,6 +519,7 @@ class SettingsVirl: Codable, ObservableObject {
         clipShape = container.decode(.clipShape, SettingsVirlClipShape.self, .tall)
         clipsToPhotos = container.decode(.clipsToPhotos, Bool.self, true)
         recapViewers = container.decode(.recapViewers, Bool.self, true)
+        raidFriends = container.decode(.raidFriends, [String].self, [])
         smoothWalking = container.decode(.smoothWalking, Bool.self, true)
         smoothVersion = container.decode(.smoothVersion, Int.self, 0)
     }
