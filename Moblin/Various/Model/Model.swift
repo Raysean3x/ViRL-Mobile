@@ -540,6 +540,7 @@ final class Model: NSObject, ObservableObject {
     let cameraLevel = CameraLevel()
     let orientation = Orientation()
     private var isDevicePortrait = false
+    @Published var virlFullscreen = false
     let snapshot = Snapshot()
     let quickButtons = QuickButtons()
     let toolkit = ToolkitProvider()
@@ -893,14 +894,19 @@ final class Model: NSObject, ObservableObject {
         stream.portrait || database.portrait || isChatPhone()
     }
 
+    func turnsForFullscreen() -> Bool {
+        virlFullscreen && !isPortraitUi()
+    }
+
     func updateIsPortrait() {
-        orientation.isPortrait = isPortraitUi() || (database.autoRotateToPortrait && isDevicePortrait)
+        orientation.isPortrait = isPortraitUi()
+            || (database.autoRotateToPortrait && isDevicePortrait && !virlFullscreen)
     }
 
     private func orientationLock() -> UIInterfaceOrientationMask {
         if isPortraitUi() {
             .portrait
-        } else if database.autoRotateToPortrait {
+        } else if database.autoRotateToPortrait, !virlFullscreen {
             .allButUpsideDown
         } else {
             .landscape

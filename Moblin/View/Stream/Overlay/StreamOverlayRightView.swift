@@ -722,7 +722,8 @@ private struct RightOverlayBottomControlsView: View {
                              show: show,
                              zoom: zoom,
                              width: width,
-                             allowZoom: !streamOverlay.showMediaPlayerControls)
+                             allowZoom: !streamOverlay.showMediaPlayerControls,
+                             isFullscreen: model.virlFullscreen)
     }
 }
 
@@ -753,7 +754,8 @@ struct RightOverlayBottomView: View {
                                          database: database,
                                          show: show,
                                          zoom: zoom,
-                                         width: width)
+                                         width: width,
+                                         isFullscreen: model.virlFullscreen)
                     StreamOverlayRightVideoPreviewView(model: model,
                                                        orientation: model.orientation,
                                                        videoPreview: model.videoPreview)

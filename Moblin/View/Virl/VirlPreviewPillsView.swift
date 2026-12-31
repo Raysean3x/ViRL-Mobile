@@ -201,6 +201,7 @@ struct VirlPreviewPillsView: View {
     @ObservedObject var zoom: Zoom
     let width: CGFloat
     var allowZoom = true
+    let isFullscreen: Bool
     @State private var expanded: PreviewPill?
     @State private var uses = 0
 
@@ -249,6 +250,9 @@ struct VirlPreviewPillsView: View {
                 .opacity(expanded == .zoom ? 0 : 1)
                 .frame(width: expanded == .zoom ? 0 : nil)
                 .allowsHitTesting(expanded != .zoom)
+            if !isFullscreen, expanded == nil {
+                VirlFullscreenButtonView(model: model, isOn: false, big: database.bigButtons)
+            }
         }
         .task(id: uses) {
             await collapseLater()

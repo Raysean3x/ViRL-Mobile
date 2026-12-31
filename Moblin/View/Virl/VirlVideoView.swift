@@ -62,7 +62,16 @@ struct VirlPrivacyView: View {
 
 struct VirlTabBarView: View {
     let model: Model
-    let selected: VirlTab
+    let selected: VirlTab?
+    var onSelect: ((VirlTab) -> Void)?
+
+    private func select(tab: VirlTab) {
+        if let onSelect {
+            onSelect(tab)
+        } else {
+            model.selectVirlTab(tab: tab)
+        }
+    }
 
     private func title(tab: VirlTab) -> LocalizedStringKey {
         switch tab {
@@ -94,7 +103,7 @@ struct VirlTabBarView: View {
         HStack(spacing: 0) {
             ForEach(VirlTab.allCases, id: \.self) { tab in
                 Button {
-                    model.selectVirlTab(tab: tab)
+                    select(tab: tab)
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: image(tab: tab))

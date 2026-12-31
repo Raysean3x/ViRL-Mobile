@@ -464,6 +464,7 @@ struct MainView: View {
     @ObservedObject var quickButtons: SettingsQuickButtons
     @ObservedObject var toolkit: ToolkitProvider
     @State private var pinchStartAmount: CGFloat?
+    @State private var fullscreenBarHeight: CGFloat = 0
 
     init(webBrowserController: WebBrowserController,
          streamView: StreamView,
@@ -549,7 +550,7 @@ struct MainView: View {
         }
     }
 
-    private func streamArea() -> some View {
+    private func streamArea(covered: CGFloat) -> some View {
         ZStack {
             streamViewWithWidgets()
             GeometryReader { metrics in
@@ -557,7 +558,7 @@ struct MainView: View {
                                   chatSettings: model.database.chat,
                                   orientation: orientation,
                                   width: metrics.size.width)
-                    .padding(.bottom, orientation.isPortrait ? 5 : 0)
+                    .padding(.bottom, covered + (orientation.isPortrait ? 5 : 0))
                     .opacity(model.showLocalOverlays ? 1 : 0)
             }
             if model.showDrawOnStream, model.stream.portrait || !orientation.isPortrait {
@@ -607,8 +608,8 @@ struct MainView: View {
         .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
     }
 
-    private func video() -> some View {
-        streamArea()
+    private func video(covered: CGFloat = 0) -> some View {
+        streamArea(covered: covered)
             .aspectRatio(model.stream.dimensions().aspectRatio(), contentMode: .fit)
             .background(.black)
             .overlay(alignment: .topLeading) {
@@ -682,9 +683,40 @@ struct MainView: View {
         .padding(.trailing, 6)
     }
 
+    private func fullscreen() -> some View {
+        GeometryReader { metrics in
+            let isTall = model.stream.portrait
+            let layout = StreamViewLayout(containerSize: metrics.size,
+                                          aspectRatio: model.stream.dimensions().aspectRatio())
+            let below = isTall ? layout.offset.height * 2 : layout.offset.height
+            ZStack(alignment: .bottom) {
+                video(covered: max(fullscreenBarHeight - below, 0))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isTall ? .top : .center)
+                VirlFullscreenBarView(model: model, isPortrait: orientation.isPortrait)
+                    .background {
+                        GeometryReader { bar in
+                            Color.clear
+                                .onAppear {
+                                    fullscreenBarHeight = bar.size.height
+                                }
+                                .onChange(of: bar.size.height) {
+                                    fullscreenBarHeight = $0
+                                }
+                        }
+                    }
+            }
+        }
+        .background {
+            Color.black
+                .ignoresSafeArea()
+        }
+    }
+
     @ViewBuilder
     private func main() -> some View {
-        if orientation.isPortrait {
+        if model.isVirlFullscreenShowing() {
+            fullscreen()
+        } else if orientation.isPortrait {
             portrait()
         } else {
             landscape()
