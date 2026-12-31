@@ -115,6 +115,13 @@ final class DiscordCall: @unchecked Sendable {
         }
     }
 
+    func setQuiet(muted: Bool, deafened: Bool) {
+        discordQueue.async {
+            self.core?.setQuiet(muted: muted, deafened: deafened)
+            self.pump()
+        }
+    }
+
     func setSends(on: Bool) {
         lock.withLock {
             sends = on

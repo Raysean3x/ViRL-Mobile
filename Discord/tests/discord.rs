@@ -92,6 +92,7 @@ struct Discord {
     invalid: usize,
     gateway_up: bool,
     voice_up: bool,
+    quiet: (bool, bool),
 }
 
 impl Discord {
@@ -123,6 +124,7 @@ impl Discord {
             invalid: 0,
             gateway_up: false,
             voice_up: false,
+            quiet: (false, false),
         }
     }
 
@@ -219,7 +221,13 @@ impl Discord {
                 );
                 self.add_server();
             }
-            4 => self.move_me(&message["d"]["channel_id"]),
+            4 => {
+                self.quiet = (
+                    message["d"]["self_mute"].as_bool().unwrap(),
+                    message["d"]["self_deaf"].as_bool().unwrap(),
+                );
+                self.move_me(&message["d"]["channel_id"]);
+            }
             6 => {
                 assert_eq!(message["d"]["session_id"], "g");
                 self.resumes += 1;
@@ -245,6 +253,9 @@ impl Discord {
     fn move_me(&mut self, channel: &Value) {
         let channel: Option<u64> = channel.as_str().map(|channel| channel.parse().unwrap());
         if self.channel == channel || self.refuse_join {
+            if channel.is_some() && !self.refuse_join {
+                self.voice_state();
+            }
             return;
         }
         self.channel = channel;
@@ -704,4 +715,26 @@ fn survives_rubbish() {
     }
     discord.client.text(Socket::Gateway, b"{");
     discord.run(1000);
+}
+
+#[test]
+fn tells_discord_about_mute_and_deafen() {
+    let mut discord = Discord::joined(AES, 1);
+    assert_eq!(discord.quiet, (false, false));
+    let opens = discord.voice_opens;
+    for quiet in [(true, false), (true, true), (false, false)] {
+        discord.client.set_quiet(quiet.0, quiet.1);
+        discord.run(200);
+        assert_eq!(discord.quiet, quiet);
+        assert_eq!(discord.step(), "joined");
+    }
+    assert_eq!(discord.voice_opens, opens);
+    discord.check_talk();
+    discord.client.set_quiet(true, false);
+    discord.client.leave();
+    discord.run(200);
+    discord.client.join(SERVER, HOME);
+    discord.run(200);
+    assert_eq!(discord.step(), "joined");
+    assert_eq!(discord.quiet, (true, false));
 }

@@ -631,17 +631,30 @@ struct MainView: View {
                         recording: model.recording)
     }
 
+    private func panelSpaceRow() -> some View {
+        HStack(spacing: 8) {
+            infoRow()
+            Spacer(minLength: 0)
+            if !model.virlPanelSpace.pages.isEmpty || model.virlPanelSpace.isTyping {
+                VirlPanelSpaceButtonView(model: model, isWide: model.isPanelWide())
+            }
+        }
+    }
+
     private func portrait() -> some View {
         VStack(spacing: 8) {
-            VirlHeaderView(model: model)
-            video()
-                .frame(maxWidth: .infinity)
-                .layoutPriority(1)
-            infoRow()
+            if !model.isPanelWide() {
+                VirlHeaderView(model: model)
+                video()
+                    .frame(maxWidth: .infinity)
+                    .layoutPriority(1)
+            }
             if model.showingPanel != .none {
+                panelSpaceRow()
                 panel()
                     .frame(minHeight: 300, maxHeight: .infinity)
             } else {
+                infoRow()
                 VirlTalkBarView(model: model, voice: model.voice)
                 VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
                 VirlSourceBarView(model: model)
@@ -649,35 +662,61 @@ struct MainView: View {
                     .frame(minHeight: 120, maxHeight: .infinity)
                 StreamButton(show: model.show)
             }
-            VirlTabBarView(model: model, selected: model.currentVirlTab())
+            if !model.virlPanelSpace.isTyping {
+                VirlTabBarView(model: model, selected: model.currentVirlTab())
+            }
         }
         .padding(.horizontal, 10)
     }
 
+    private func landscapeVideo() -> some View {
+        VStack(spacing: 8) {
+            video()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            infoRow()
+            VirlTalkBarView(model: model, voice: model.voice)
+            VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
+            HStack(spacing: 8) {
+                VirlSourceBarView(model: model)
+                StreamButton(show: model.show)
+                    .frame(width: 190)
+            }
+        }
+    }
+
+    private func landscapeSideWidth() -> CGFloat? {
+        if model.isPanelWide() {
+            nil
+        } else if model.showingPanel != .none {
+            settingsHalfWidth
+        } else {
+            dockWidth
+        }
+    }
+
     private func landscape() -> some View {
         HStack(spacing: 10) {
-            VStack(spacing: 8) {
-                video()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                infoRow()
-                VirlTalkBarView(model: model, voice: model.voice)
-                VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
-                HStack(spacing: 8) {
-                    VirlSourceBarView(model: model)
-                    StreamButton(show: model.show)
-                        .frame(width: 190)
-                }
+            if !model.isPanelWide() {
+                landscapeVideo()
             }
             VStack(spacing: 6) {
+                if model.isPanelWide() {
+                    panelSpaceRow()
+                } else if model.showingPanel != .none, !model.virlPanelSpace.pages.isEmpty {
+                    VirlPanelSpaceButtonView(model: model, isWide: false)
+                }
                 if model.showingPanel != .none {
                     panel()
                 } else {
                     VirlHeaderView(model: model)
                     VirlDockView(model: model)
                 }
-                VirlTabBarView(model: model, selected: model.currentVirlTab())
+                if !model.virlPanelSpace.isTyping {
+                    VirlTabBarView(model: model, selected: model.currentVirlTab())
+                }
             }
-            .frame(width: model.showingPanel != .none ? settingsHalfWidth : dockWidth)
+            .frame(width: landscapeSideWidth())
+            .frame(maxWidth: model.isPanelWide() ? .infinity : nil)
         }
         .padding(.vertical, 8)
         .padding(.trailing, 6)
@@ -728,7 +767,7 @@ struct MainView: View {
     }
 
     private func safeAreaRegionsToIgnore() -> SafeAreaRegions {
-        orientation.isPortrait && model.showingPanel != .none ? .keyboard : []
+        orientation.isPortrait && model.showingPanel != .none && !model.isPanelWide() ? .keyboard : []
     }
 
     var body: some View {
@@ -840,6 +879,17 @@ struct MainView: View {
         .background {
             KeyPressView(model: model)
                 .frame(width: 0, height: 0)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            model.setPanelTyping(on: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            model.setPanelTyping(on: false)
+        }
+        .onChange(of: model.showingPanel) { panel in
+            if panel == .none {
+                model.virlPanelSpace = VirlPanelSpace()
+            }
         }
         .ignoresSafeArea(.container, edges: edgesToIgnore())
         .ignoresSafeArea(safeAreaRegionsToIgnore(), edges: .bottom)

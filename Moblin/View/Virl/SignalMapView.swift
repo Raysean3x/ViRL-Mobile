@@ -108,6 +108,7 @@ struct SignalMapView: View {
             }
         }
         .navigationTitle("Signal map")
+        .virlWidePage(model: model)
         .onAppear {
             model.updateSignalMapSpots()
         }

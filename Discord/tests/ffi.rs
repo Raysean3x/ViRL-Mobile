@@ -37,6 +37,7 @@ fn speaks_with_the_app() {
         virl_discord_send(client, std::ptr::null(), 0);
         virl_discord_udp(client, std::ptr::null(), 0);
         virl_discord_binary(client, std::ptr::null(), 0);
+        virl_discord_set_quiet(client, true, false);
         virl_discord_leave(client);
         virl_discord_free(client);
         virl_discord_free(std::ptr::null_mut());

@@ -11,6 +11,12 @@ class VirlDiscordState: ObservableObject {
     @Published var state: DiscordState?
     @Published var problem: String?
     @Published var headphones = false
+    @Published var muted = false
+    @Published var deafened = false
+
+    func isMuted() -> Bool {
+        muted || deafened
+    }
 
     func isInChannel() -> Bool {
         state?.step == .joining || state?.step == .joined
@@ -72,6 +78,8 @@ extension Model {
         discord.on = true
         discord.state = nil
         discord.problem = nil
+        discord.muted = false
+        discord.deafened = false
         discordCall.delegate = self
         updateIsBluetoothAudioOutput()
         discord.headphones = isBluetoothAudioOutput
@@ -117,16 +125,40 @@ extension Model {
         discordCall.setVolume(volume: volume)
     }
 
+    func toggleDiscordMuted() {
+        if discord.deafened {
+            setDiscordQuiet(muted: false, deafened: false)
+        } else {
+            setDiscordQuiet(muted: !discord.muted, deafened: false)
+        }
+    }
+
+    func toggleDiscordDeafened() {
+        setDiscordQuiet(muted: discord.muted, deafened: !discord.deafened)
+    }
+
+    private func setDiscordQuiet(muted: Bool, deafened: Bool) {
+        let wasDeafened = discord.deafened
+        discord.muted = muted
+        discord.deafened = deafened
+        discordCall.setQuiet(muted: discord.isMuted(), deafened: deafened)
+        if wasDeafened != deafened {
+            discordCall.setPlays(on: discord.headphones && !deafened)
+        }
+        updateDiscordSound()
+    }
+
     func updateDiscordSound() {
         let isInChannel = discord.on && discord.isInChannel()
-        discordCall.setSends(on: isInChannel && !audio.muted)
-        discordCall.setShares(on: isInChannel && database.virl.discord.viewersHear && !voice.viewersMuted)
+        let isSharing = database.virl.discord.viewersHear && !voice.viewersMuted && !discord.deafened
+        discordCall.setSends(on: isInChannel && !audio.muted && !discord.isMuted())
+        discordCall.setShares(on: isInChannel && isSharing)
     }
 
     func updateDiscordHeadphones() {
         discord.headphones = isBluetoothAudioOutput
         if discord.on {
-            discordCall.setPlays(on: discord.headphones)
+            discordCall.setPlays(on: discord.headphones && !discord.deafened)
         }
     }
 

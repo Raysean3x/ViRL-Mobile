@@ -20,6 +20,7 @@ void virl_discord_free(VirlDiscord *client);
 void virl_discord_tick(VirlDiscord *client, uint64_t now);
 void virl_discord_join(VirlDiscord *client, uint64_t server, uint64_t channel);
 void virl_discord_leave(VirlDiscord *client);
+void virl_discord_set_quiet(VirlDiscord *client, bool muted, bool deafened);
 void virl_discord_network_changed(VirlDiscord *client);
 void virl_discord_opened(VirlDiscord *client, int32_t socket);
 void virl_discord_closed(VirlDiscord *client, int32_t socket, int32_t code);

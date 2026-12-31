@@ -327,6 +327,7 @@ struct VirlGameMapView: View {
             privacy()
         }
         .navigationTitle("Game map")
+        .virlWidePage(model: model)
         .onChange(of: virl.gameMap) { _ in
             model.gameMapChanged()
         }

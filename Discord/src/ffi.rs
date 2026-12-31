@@ -87,6 +87,15 @@ pub unsafe extern "C" fn virl_discord_leave(client: *mut VirlDiscord) {
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn virl_discord_set_quiet(
+    client: *mut VirlDiscord,
+    muted: bool,
+    deafened: bool,
+) {
+    with(client, |client| client.set_quiet(muted, deafened));
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn virl_discord_network_changed(client: *mut VirlDiscord) {
     with(client, Client::network_changed);
 }

@@ -41,6 +41,30 @@ struct VirlDiscordBarView: View {
         .accessibilityValue(virl.discord.viewersHear ? "On" : "Off")
     }
 
+    private func quietButton(image: String,
+                             isOn: Bool,
+                             label: LocalizedStringKey,
+                             action: @escaping () -> Void) -> some View
+    {
+        Button(action: action) {
+            Image(systemName: image)
+                .foregroundStyle(.white)
+                .overlay {
+                    if isOn, image == "headphones" {
+                        Image(systemName: "line.diagonal")
+                            .foregroundStyle(.white)
+                            .rotationEffect(.degrees(90))
+                    }
+                }
+                .frame(width: 36, height: 32)
+                .background(isOn ? VirlTheme.stop : VirlTheme.tile)
+                .clipShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue(isOn ? "On" : "Off")
+    }
+
     var body: some View {
         if discord.on, discord.isInChannel() {
             VirlChipView {
@@ -51,6 +75,15 @@ struct VirlDiscordBarView: View {
                     VirlChipTextView(title: "\(title())", value: peopleText(discord: discord))
                     Spacer(minLength: 0)
                     hearButton()
+                    quietButton(image: discord.isMuted() ? "mic.slash.fill" : "mic.fill",
+                                isOn: discord.isMuted(),
+                                label: "Mute on Discord")
+                    {
+                        model.toggleDiscordMuted()
+                    }
+                    quietButton(image: "headphones", isOn: discord.deafened, label: "Deafen on Discord") {
+                        model.toggleDiscordDeafened()
+                    }
                     Button {
                         model.leaveDiscord()
                     } label: {
@@ -194,6 +227,16 @@ struct VirlDiscordView: View {
 
     private func sound() -> some View {
         Section {
+            Toggle("Mute on Discord", isOn: Binding(get: {
+                discord.isMuted()
+            }, set: { _ in
+                model.toggleDiscordMuted()
+            }))
+            Toggle("Deafen", isOn: Binding(get: {
+                discord.deafened
+            }, set: { _ in
+                model.toggleDiscordDeafened()
+            }))
             Toggle("Viewers hear Discord", isOn: Binding(get: {
                 virl.discord.viewersHear
             }, set: { on in
@@ -209,8 +252,11 @@ struct VirlDiscordView: View {
             }
         } footer: {
             Text("""
-            Tell your friends before you turn this on. Viewers hear them live, and they are in your \
-            recordings too. Your own mic always goes to both, unless it's muted.
+            Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns your \
+            friends off for you and your viewers.
+
+            Tell your friends before you let viewers hear them. They're live then, and in your recordings \
+            too. Muting your main mic mutes you for everyone.
             """)
         }
     }

@@ -75,6 +75,8 @@ pub struct Client {
     has_joined: bool,
     voice: Option<Voice>,
     problem: Option<&'static str>,
+    muted: bool,
+    deafened: bool,
     state: String,
 }
 
@@ -103,6 +105,8 @@ impl Client {
             has_joined: false,
             voice: None,
             problem: None,
+            muted: false,
+            deafened: false,
             state: String::new(),
         }
     }
@@ -160,6 +164,17 @@ impl Client {
         }
         self.join = None;
         self.end_voice();
+    }
+
+    pub fn set_quiet(&mut self, muted: bool, deafened: bool) {
+        if (self.muted, self.deafened) == (muted, deafened) {
+            return;
+        }
+        self.muted = muted;
+        self.deafened = deafened;
+        if let Some(target) = self.target {
+            self.ask(target.server, Some(target.channel));
+        }
     }
 
     pub fn network_changed(&mut self) {
@@ -567,8 +582,8 @@ impl Client {
         self.send_gateway(json!({"op": 4, "d": {
             "guild_id": server.to_string(),
             "channel_id": channel.map(|channel| channel.to_string()),
-            "self_mute": false,
-            "self_deaf": false,
+            "self_mute": self.muted,
+            "self_deaf": self.deafened,
         }}));
     }
 

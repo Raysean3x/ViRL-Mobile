@@ -47,6 +47,10 @@ final class DiscordCore {
         virl_discord_leave(client)
     }
 
+    func setQuiet(muted: Bool, deafened: Bool) {
+        virl_discord_set_quiet(client, muted, deafened)
+    }
+
     func networkChanged() {
         virl_discord_network_changed(client)
     }
@@ -131,6 +135,7 @@ final class DiscordCore {
     func tick(now _: UInt64) {}
     func join(server _: UInt64, channel _: UInt64) {}
     func leave() {}
+    func setQuiet(muted _: Bool, deafened _: Bool) {}
     func networkChanged() {}
     func opened(socket _: DiscordSocketKind) {}
     func closed(socket _: DiscordSocketKind, code _: Int) {}

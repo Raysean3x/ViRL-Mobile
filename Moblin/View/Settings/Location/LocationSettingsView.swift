@@ -134,5 +134,6 @@ struct LocationSettingsView: View {
             }
         }
         .navigationTitle("Location")
+        .virlWidePage(model: model)
     }
 }

@@ -541,6 +541,7 @@ final class Model: NSObject, ObservableObject {
     let orientation = Orientation()
     private var isDevicePortrait = false
     @Published var virlFullscreen = false
+    @Published var virlPanelSpace = VirlPanelSpace()
     let snapshot = Snapshot()
     let quickButtons = QuickButtons()
     let toolkit = ToolkitProvider()
