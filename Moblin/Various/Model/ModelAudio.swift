@@ -17,6 +17,7 @@ class AudioProvider: ObservableObject {
 @MainActor
 class Mic: ObservableObject {
     @Published var current: SettingsMicsMic = noMic
+    @Published var heard: SettingsMicsMic = noMic
     @Published var mixedMics: [SettingsMicsMic] = []
     @Published var inputGain: Float = 1.0
     @Published var inputGainSettable: Bool = false
@@ -28,7 +29,7 @@ class Mic: ObservableObject {
 
     func statusText(isMixing: Bool) -> String {
         guard isMixing else {
-            return current.name
+            return (heard == noMic ? current : heard).virlName()
         }
         guard !mixedMics.isEmpty else {
             return String(localized: "None")
@@ -57,6 +58,9 @@ extension Model {
             defaultMic = mic
         } else {
             defaultMic = getHighestPriorityConnectedMic() ?? noMic
+        }
+        if let headset = findHeadset(among: connectedHeadsetIds(), betterThan: defaultMic) {
+            defaultMic = headset
         }
         if let scene = getSelectedScene(), scene.overrideMic, let mic = getConnectedMicById(id: scene.micId) {
             selectMic(mic: mic)
@@ -249,8 +253,11 @@ extension Model {
         processorControlQueue.async {
             let audioSessionMics = listAudioSessionMics()
             DispatchQueue.main.async {
+                let headsets = self.connectedHeadsetIds()
                 self.syncMics(found: audioSessionMics, isKind: { $0.isAudioSession() }, removeMissing: false)
+                self.useNewHeadset(before: headsets)
                 onCompleted?()
+                self.updateHeardMic()
             }
         }
     }
@@ -291,6 +298,7 @@ extension Model {
 
     func manualSelectMicById(id: String) {
         if let mic = getAvailableMicById(id: id) {
+            rememberMicChoice(mic: mic)
             selectMic(mic: mic)
             defaultMic = mic
         }
@@ -523,7 +531,7 @@ extension Model {
         }
     }
 
-    private func getMicPriority(mic: SettingsMicsMic) -> Int {
+    func getMicPriority(mic: SettingsMicsMic) -> Int {
         if let priority = database.mics.mics.firstIndex(where: { $0.id == mic.id }) {
             -priority
         } else {
@@ -634,7 +642,7 @@ extension Model {
         return mic
     }
 
-    private func selectMic(mic: SettingsMicsMic) {
+    func selectMic(mic: SettingsMicsMic) {
         guard !isChatPhone(), !database.debug.audioMixer else {
             return
         }
@@ -651,7 +659,7 @@ extension Model {
             return
         }
         if self.mic.current != noMic {
-            makeMicChangeToast(name: mic.name)
+            makeMicChangeToast(name: mic.virlName())
         }
         if isRtmpMic(mic: mic) {
             attachBufferedAudio(cameraId: getRtmpMicCameraId(mic: mic), micId: mic.id)
@@ -675,6 +683,7 @@ extension Model {
             selectMicDefault(mic: mic)
         }
         self.mic.current = mic
+        self.mic.heard = mic
         updateMacScreenCaptureMics()
         updateMicDelay()
         updateAudioGain()
@@ -683,6 +692,7 @@ extension Model {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             self.mic.isSwitchTimerRunning = false
             self.trySwitchMic()
+            self.updateHeardMic()
         }
     }
 

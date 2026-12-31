@@ -6,6 +6,7 @@ import Foundation
 import Network
 
 private let connectionReceiveBatchSize = 25
+private let linkMaximumQueuedByteCount = 1_000_000
 
 private enum State {
     case idle
@@ -64,6 +65,8 @@ class RemoteConnection: @unchecked Sendable {
     var rtt: Int = 0
     let interface: NWInterface?
     private var dataPacketsToSend: [Data] = []
+    private var linkQueuedByteCount = 0
+    private var linkFailures = 0
     private var totalDataSentByteCount: UInt64 = 0
 
     private var nullPacket: Data = {
@@ -92,6 +95,7 @@ class RemoteConnection: @unchecked Sendable {
     }
 
     let isHome: Bool
+    let link: SrtlaLink?
     let relayId: UUID?
     private let relayName: String?
 
@@ -106,6 +110,7 @@ class RemoteConnection: @unchecked Sendable {
         networkInterfaces: SrtlaNetworkInterfaces,
         priority: Float,
         isHome: Bool = false,
+        link: SrtlaLink? = nil,
         relayId: UUID? = nil,
         relayName: String? = nil
     ) {
@@ -116,6 +121,7 @@ class RemoteConnection: @unchecked Sendable {
         self.networkInterfaces = networkInterfaces
         self.priority = priority
         self.isHome = isHome
+        self.link = link
         self.relayId = relayId
         self.relayName = relayName
     }
@@ -132,6 +138,47 @@ class RemoteConnection: @unchecked Sendable {
         destinationHost = host
         destinationPort = port
         startInternal()
+    }
+
+    func startLink() {
+        startInternalLink()
+    }
+
+    private func startInternalLink() {
+        guard state == .idle, let link else {
+            return
+        }
+        logger.info("srtla: \(typeString): Start link")
+        let tcp = NWProtocolTCP.Options()
+        tcp.noDelay = true
+        let params = NWParameters(tls: NWProtocolTLS.Options(), tcp: tcp)
+        params.prohibitExpensivePaths = false
+        params.requiredInterface = interface
+        let webSocket = NWProtocolWebSocket.Options()
+        webSocket.autoReplyPing = true
+        webSocket.setAdditionalHeaders([
+            (name: "X-Token", value: link.token),
+            (name: "X-Install", value: link.install),
+        ])
+        params.defaultProtocolStack.applicationProtocols.insert(webSocket, at: 0)
+        linkQueuedByteCount = 0
+        connection = NWConnection(to: .url(link.url), using: params)
+        connection!.stateUpdateHandler = handleStateUpdate(to:)
+        connection!.start(queue: srtlaClientQueue)
+        receivePackets()
+        state = .socketConnecting
+        connectTimer.startSingleShot(timeout: 8) {
+            self.reconnect(reason: "Link timeout")
+        }
+    }
+
+    private func reconnectLink(reason: String) {
+        stop(reason: reason)
+        linkFailures += 1
+        let delay = min(60, pow(2, Double(min(linkFailures, 6))))
+        connectTimer.startSingleShot(timeout: delay) {
+            self.startInternalLink()
+        }
     }
 
     private func startInternal() {
@@ -183,6 +230,10 @@ class RemoteConnection: @unchecked Sendable {
 
     func isRegistered() -> Bool {
         state == .registered
+    }
+
+    func isAlive(now: ContinuousClock.Instant) -> Bool {
+        state == .registered && latestReceivedTime.duration(to: now) < .milliseconds(2500)
     }
 
     func isSteady(now: ContinuousClock.Instant) -> Bool {
@@ -295,12 +346,14 @@ class RemoteConnection: @unchecked Sendable {
         switch state {
         case .ready:
             cancelAllTimers()
+            linkFailures = 0
             connectTimer.startSingleShot(timeout: 5) {
                 self.reconnect(reason: "Connection timeout")
             }
             latestReceivedTime = .now
             packetsInFlight.removeAll()
             nakedPacketsInFlightCount = 0
+            dataPacketsToSend.removeAll()
             totalDataSentByteCount = 0
             windowSize = windowDefault * windowMultiply
             if type == nil {
@@ -321,7 +374,9 @@ class RemoteConnection: @unchecked Sendable {
     }
 
     private func reconnect(reason: String) {
-        if isMoblink() {
+        if link != nil {
+            reconnectLink(reason: reason)
+        } else if isMoblink() {
             delegate?.remoteConnectionOnMoblinkReconnect(connection: self)
         } else {
             stop(reason: reason)
@@ -334,7 +389,7 @@ class RemoteConnection: @unchecked Sendable {
             for index in 0 ..< connectionReceiveBatchSize {
                 connection?.receiveMessage { packet, _, _, error in
                     if let packet, !packet.isEmpty {
-                        self.handlePacketFromClient(packet: packet)
+                        self.handleMessage(message: packet)
                     }
                     guard index == connectionReceiveBatchSize - 1 else {
                         return
@@ -370,7 +425,43 @@ class RemoteConnection: @unchecked Sendable {
         }
     }
 
+    private func handleMessage(message: Data) {
+        guard link != nil else {
+            handlePacketFromClient(packet: message)
+            return
+        }
+        SrtlaLinkFrames.unpack(message: message) { packet in
+            handlePacketFromClient(packet: packet)
+        }
+    }
+
+    private func sendLinkMessage(packets: [Data]) {
+        guard let connection, linkQueuedByteCount < linkMaximumQueuedByteCount else {
+            return
+        }
+        let message = SrtlaLinkFrames.pack(packets: packets)
+        let count = message.count
+        linkQueuedByteCount += count
+        let context = NWConnection.ContentContext(
+            identifier: "packets",
+            metadata: [NWProtocolWebSocket.Metadata(opcode: .binary)]
+        )
+        connection.send(content: message,
+                        contentContext: context,
+                        isComplete: true,
+                        completion: .contentProcessed { [weak self, weak connection] _ in
+                            guard let self, self.connection === connection else {
+                                return
+                            }
+                            linkQueuedByteCount -= count
+                        })
+    }
+
     private func sendControlPacketInternal(packet: Data) {
+        guard link == nil else {
+            sendLinkMessage(packets: [packet])
+            return
+        }
         connection?.send(content: packet, completion: .idempotent)
     }
 
@@ -382,6 +473,11 @@ class RemoteConnection: @unchecked Sendable {
     }
 
     private func sendDataPackets() {
+        guard link == nil else {
+            sendLinkMessage(packets: dataPacketsToSend)
+            dataPacketsToSend.removeAll()
+            return
+        }
         connection?.batch {
             for packet in dataPacketsToSend {
                 connection?.send(content: packet, completion: .idempotent)

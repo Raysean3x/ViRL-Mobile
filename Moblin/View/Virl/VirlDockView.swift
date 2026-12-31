@@ -133,6 +133,11 @@ struct VirlMicView: View {
         }
     }
 
+    private func image() -> String {
+        let image = mic.heard.virlImage()
+        return image == "iphone" ? "mic.fill" : image
+    }
+
     private func toggleMute() {
         model.toggleMute()
         model.setQuickButton(type: .mute, isOn: model.audio.muted)
@@ -142,7 +147,7 @@ struct VirlMicView: View {
     var body: some View {
         VirlChipView {
             HStack(spacing: 8) {
-                Image(systemName: audio.muted ? "mic.slash.fill" : "mic.fill")
+                Image(systemName: audio.muted ? "mic.slash.fill" : image())
                     .foregroundStyle(audio.muted ? VirlTheme.bad : VirlTheme.accent)
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 3) {

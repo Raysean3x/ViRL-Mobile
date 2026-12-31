@@ -231,7 +231,7 @@ extension Model {
         media.srtStartStream(
             isSrtla: stream.isSrtla(),
             url: route?.url ?? stream.url,
-            homeHost: route?.homeHost,
+            home: route?.home,
             reconnectTime: 5,
             targetBitrate: stream.bitrate,
             adaptiveBitrateAlgorithm: srt.adaptiveBitrateEnabled

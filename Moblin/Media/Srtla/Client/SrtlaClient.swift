@@ -47,7 +47,9 @@ class SrtlaClient: NSObject, @unchecked Sendable {
     private var host: String = ""
     private var port: Int = 0
     private var groupId: Data?
-    private let homeHost: String?
+    private let home: SrtlaHome?
+    private var linkRoutes: [String: SrtlaLinkRoute] = [:]
+    private var linkTimer = SimpleTimer(queue: srtlaClientQueue)
     private var homeRoute = SrtlaHomeRoute()
 
     private var totalByteCount: Int64 = 0
@@ -67,7 +69,7 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         connectionPriorities: SettingsStreamSrtConnectionPriorities,
         srtImplementation: SettingsStreamSrtImplementation,
         srtlaImplementation: SettingsStreamSrtlaImplementation,
-        homeHost: String? = nil
+        home: SrtlaHome? = nil
     ) {
         self.delegate = delegate
         self.passThrough = passThrough
@@ -77,7 +79,7 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         self.connectionPriorities = .init()
         self.srtImplementation = srtImplementation
         self.srtlaImplementation = srtlaImplementation
-        self.homeHost = homeHost
+        self.home = home
         super.init()
         setNetworkInterfaceNames(networkInterfaceNames: networkInterfaceNames)
         updateConnectionPriorities(connectionPriorities: connectionPriorities)
@@ -137,6 +139,11 @@ class SrtlaClient: NSObject, @unchecked Sendable {
                 self.onDisconnected(message: "connect timer expired")
             }
             self.state = .waitForRemoteSocketConnected
+            if self.home?.link != nil {
+                self.linkTimer.startPeriodic(interval: 0.5) {
+                    self.updateLinks()
+                }
+            }
             self.delegate?.moblinkStreamerDestinationAddress(address: host, port: UInt16(clamping: port))
         }
     }
@@ -149,6 +156,8 @@ class SrtlaClient: NSObject, @unchecked Sendable {
             self.remoteConnections = []
             self.stopListener()
             self.cancelConnectTimer()
+            self.linkTimer.stop()
+            self.linkRoutes = [:]
             self.state = .idle
             self.networkPathMonitor.cancel()
         }
@@ -226,7 +235,7 @@ class SrtlaClient: NSObject, @unchecked Sendable {
                     continue
                 }
                 let name = connection.typeString
-                if homeHost != nil, let index = connections.firstIndex(where: { $0.name == name }) {
+                if home != nil, let index = connections.firstIndex(where: { $0.name == name }) {
                     let other = connections[index]
                     connections[index] = BondingConnection(
                         name: name,
@@ -331,13 +340,13 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         }
         let interfaceTypes: [NWInterface.InterfaceType] = [.cellular, .wifi, .wiredEthernet]
         for interface in path.uniqueAvailableInterfaces() where interfaceTypes.contains(interface.type) {
-            var hosts = [(host, false)]
-            if let homeHost, homeHost != host, interface.type != .cellular {
-                hosts.append((homeHost, true))
+            var hosts = [(host, port, false)]
+            if let home, let homeHost = home.host, homeHost != host, interface.type != .cellular {
+                hosts.append((homeHost, home.port, true))
             }
-            for (host, isHome) in hosts {
+            for (host, port, isHome) in hosts {
                 guard !newRemoteConnections.contains(where: {
-                    $0.interface == interface && $0.isHome == isHome
+                    $0.interface == interface && $0.isHome == isHome && $0.link == nil
                 }) else {
                     continue
                 }
@@ -373,6 +382,53 @@ class SrtlaClient: NSObject, @unchecked Sendable {
                 true
             }
         })
+    }
+
+    private func updateLinks() {
+        guard state != .idle, let link = home?.link else {
+            return
+        }
+        let now = ContinuousClock.now
+        for direct in remoteConnections {
+            guard direct.link == nil, !direct.isHome, let interface = direct.interface else {
+                continue
+            }
+            let existing = remoteConnections.first { $0.link != nil && $0.interface == interface }
+            let isAlive = direct.isAlive(now: now) || remoteConnections.contains {
+                $0.isHome && $0.interface == interface && $0.isAlive(now: now)
+            }
+            var route = linkRoutes[interface.name] ?? SrtlaLinkRoute()
+            let shouldHaveLink = route.shouldHaveLink(isDirectAlive: isAlive,
+                                                      hasLink: existing != nil,
+                                                      isRunning: state == .running,
+                                                      now: now)
+            linkRoutes[interface.name] = route
+            if let existing, !shouldHaveLink {
+                stopRemote(connection: existing)
+                remoteConnections.removeAll { $0 === existing }
+            } else if existing == nil, shouldHaveLink {
+                startLink(link: link, interface: interface)
+            }
+        }
+    }
+
+    private func startLink(link: SrtlaLink, interface: NWInterface) {
+        let name = interfaceName(type: interface.type, interface: interface)
+        let connection = RemoteConnection(
+            type: interface.type,
+            mpegtsPacketsPerPacket: mpegtsPacketsPerPacket,
+            packetPadding: packetPadding,
+            interface: interface,
+            networkInterfaces: networkInterfaces,
+            priority: getConnectionPriority(name: name),
+            link: link
+        )
+        connection.delegate = self
+        remoteConnections.append(connection)
+        connection.startLink()
+        if let groupId {
+            connection.register(groupId: groupId)
+        }
     }
 
     private func startRemote(connection: RemoteConnection, host: NWEndpoint.Host, port: NWEndpoint.Port) {
@@ -445,7 +501,7 @@ class SrtlaClient: NSObject, @unchecked Sendable {
     }
 
     private func selectHomeConnection() -> RemoteConnection? {
-        guard homeHost != nil else {
+        guard home?.host != nil else {
             return nil
         }
         let now = ContinuousClock.now
@@ -457,13 +513,23 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         return onlyHome ? steady : nil
     }
 
+    private func shouldUseLinks() -> Bool {
+        guard home?.link != nil, remoteConnections.contains(where: { $0.link != nil && $0.isRegistered() })
+        else {
+            return false
+        }
+        let now = ContinuousClock.now
+        return !remoteConnections.contains { $0.link == nil && $0.isSteady(now: now) }
+    }
+
     private func selectRemoteConnection() -> RemoteConnection? {
         if let connection = selectHomeConnection() {
             return connection
         }
         var selectedConnection: RemoteConnection?
         var selectedScore = -1
-        for connection in remoteConnections {
+        let useLinks = shouldUseLinks()
+        for connection in remoteConnections where (connection.link != nil) == useLinks {
             let score = connection.score()
             if score > selectedScore {
                 selectedConnection = connection

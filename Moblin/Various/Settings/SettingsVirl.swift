@@ -245,6 +245,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var steadyColors: Bool = false
     @Published var steadyBrightness: Bool = false
     @Published var loudPlaceHelper: Bool = false
+    var skippedMics: [String] = []
     @Published var voiceFirst: Bool = true
     @Published var gameMap: SettingsVirlGameMap = .init()
     @Published var discord: SettingsVirlDiscord = .init()
@@ -303,6 +304,7 @@ class SettingsVirl: Codable, ObservableObject {
         case steadyColors
         case steadyBrightness
         case loudPlaceHelper
+        case skippedMics
         case voiceFirst
         case gameMap
         case discord
@@ -363,6 +365,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.steadyColors, steadyColors)
         try container.encode(.steadyBrightness, steadyBrightness)
         try container.encode(.loudPlaceHelper, loudPlaceHelper)
+        try container.encode(.skippedMics, skippedMics)
         try container.encode(.voiceFirst, voiceFirst)
         try container.encode(.gameMap, gameMap)
         try container.encode(.discord, discord)
@@ -426,6 +429,7 @@ class SettingsVirl: Codable, ObservableObject {
         steadyColors = container.decode(.steadyColors, Bool.self, false)
         steadyBrightness = container.decode(.steadyBrightness, Bool.self, false)
         loudPlaceHelper = container.decode(.loudPlaceHelper, Bool.self, false)
+        skippedMics = container.decode(.skippedMics, [String].self, [])
         voiceFirst = container.decode(.voiceFirst, Bool.self, true)
         gameMap = container.decode(.gameMap, SettingsVirlGameMap.self, .init())
         discord = container.decode(.discord, SettingsVirlDiscord.self, .init())

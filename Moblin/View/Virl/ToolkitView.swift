@@ -64,7 +64,7 @@ struct ToolkitInviteView: View {
             Text("Connect to \(invite.pcName)?")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
-            Text("ViRL Mobile sets up the stream, and you can control OBS from here.")
+            Text("Sets up home Wi-Fi and mobile data in one go, and switches by itself when you leave.")
                 .font(.subheadline)
                 .foregroundStyle(VirlTheme.soft)
                 .multilineTextAlignment(.center)
@@ -197,6 +197,7 @@ private struct ToolkitConnectView: View {
 }
 
 private struct ToolkitHeaderView: View {
+    let model: Model
     @ObservedObject var virl: SettingsVirl
     @ObservedObject var toolkit: ToolkitProvider
 
@@ -210,6 +211,34 @@ private struct ToolkitHeaderView: View {
             String(localized: "Can't reach your PC. Is ViRL Toolkit open?")
         case .none, .checking:
             String(localized: "Checking")
+        }
+    }
+
+    private func mobileDataText(result: MobileDataResult) -> String {
+        switch result {
+        case .ready:
+            String(localized: "Mobile data is ready. It switches by itself when you leave.")
+        case .blocked where model.hasToolkitLink():
+            String(localized: "Mobile data is ready through your secure link.")
+        case .blocked:
+            String(localized: "Mobile data can't get in yet. On your PC, open Add a device, ViRL Mobile.")
+        case .noMobileData:
+            String(localized: "Mobile data is off on this phone.")
+        }
+    }
+
+    private func isMobileDataReady(result: MobileDataResult) -> Bool {
+        result == .ready || (result == .blocked && model.hasToolkitLink())
+    }
+
+    private func mobileDataView(result: MobileDataResult) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Circle()
+                .fill(isMobileDataReady(result: result) ? VirlTheme.good : .yellow)
+                .frame(width: 8, height: 8)
+            Text(mobileDataText(result: result))
+                .font(.system(size: 12))
+                .foregroundStyle(VirlTheme.soft)
         }
     }
 
@@ -247,8 +276,14 @@ private struct ToolkitHeaderView: View {
                     Text("This phone is \(virl.deviceName)")
                         .font(.system(size: 12))
                         .foregroundStyle(VirlTheme.soft)
+                    if let mobileData = toolkit.mobileData {
+                        mobileDataView(result: mobileData)
+                    }
                 }
             }
+        }
+        .onAppear {
+            model.checkMobileData()
         }
     }
 }
@@ -443,7 +478,7 @@ struct ToolkitView: View {
                 }
             }
             if virl.isPaired() {
-                ToolkitHeaderView(virl: virl, toolkit: toolkit)
+                ToolkitHeaderView(model: model, virl: virl, toolkit: toolkit)
                 if !virl.otherPcs.isEmpty {
                     ToolkitPcsView(model: model, virl: virl, toolkit: toolkit)
                 }

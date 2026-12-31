@@ -169,18 +169,36 @@ struct ToolkitError: LocalizedError {
 
 struct ToolkitRoute: Equatable {
     let url: String
-    let homeHost: String
+    let home: SrtlaHome
 
-    init?(homeUrl: String, awayUrl: String) {
-        guard let home = URLComponents(string: homeUrl), let away = URLComponents(string: awayUrl),
-              home.scheme == "srtla", away.scheme == "srtla", home.port == away.port,
-              home.query == away.query, let homeHost = home.host, let awayHost = away.host,
-              isPrivateIpv4(host: homeHost), homeHost != awayHost
-        else {
-            return nil
+    init?(homeUrl: String, awayUrl: String, link: SrtlaLink?) {
+        func parse(_ url: String) -> (URLComponents, String, Int)? {
+            guard let components = URLComponents(string: url), components.scheme == "srtla",
+                  let host = components.host, !host.isEmpty, let port = components.port
+            else {
+                return nil
+            }
+            return (components, host, port)
+        }
+        let homeParts = parse(homeUrl)
+        guard let (away, awayHost, awayPort) = parse(awayUrl) else {
+            guard let (_, _, homePort) = homeParts, let link else {
+                return nil
+            }
+            url = homeUrl
+            home = SrtlaHome(host: nil, port: homePort, link: link)
+            return
         }
         url = awayUrl
-        self.homeHost = homeHost
+        if let (homeComponents, homeHost, homePort) = homeParts, homeComponents.query == away.query,
+           isPrivateIpv4(host: homeHost), homeHost != awayHost
+        {
+            home = SrtlaHome(host: homeHost, port: homePort, link: link)
+        } else if let link {
+            home = SrtlaHome(host: nil, port: awayPort, link: link)
+        } else {
+            return nil
+        }
     }
 }
 
@@ -188,6 +206,9 @@ struct ToolkitRoute: Equatable {
 class ToolkitProvider: ObservableObject {
     @Published var state: ToolkitState = .none
     @Published var connecting = false
+    @Published var mobileData: MobileDataResult?
+    var lastMobileDataCheck: ContinuousClock.Instant?
+    var checkingMobileData = false
     @Published var errorMessage: String?
     @Published var found: [ToolkitFound] = []
     @Published var control: ToolkitControl?
@@ -348,6 +369,7 @@ extension Model {
                 saveToolkitAddresses(addresses: addresses, fallbackName: invite.pcName)
                 toolkit.state = page.hasPrefix("https") ? .away : .home
                 useToolkitStream()
+                checkMobileData(force: true)
                 makeToast(title: String(localized: "Connected to \(database.virl.pcName)"),
                           subTitle: String(localized: "Tap Start Camera when you're ready."))
                 return true
@@ -402,7 +424,41 @@ extension Model {
         guard stream.id == database.virl.streamId else {
             return nil
         }
-        return ToolkitRoute(homeUrl: database.virl.homeUrl, awayUrl: database.virl.awayUrl)
+        return ToolkitRoute(homeUrl: database.virl.homeUrl,
+                            awayUrl: database.virl.awayUrl,
+                            link: toolkitLink())
+    }
+
+    func hasToolkitLink() -> Bool {
+        toolkitLink() != nil
+    }
+
+    func checkMobileData(force: Bool = false) {
+        guard database.virl.isPaired(), !isLive, !toolkit.checkingMobileData,
+              let url = URLComponents(string: database.virl.awayUrl), let host = url.host,
+              let port = url.port
+        else {
+            return
+        }
+        if !force, let last = toolkit.lastMobileDataCheck, last.duration(to: .now) < .seconds(30) {
+            return
+        }
+        toolkit.lastMobileDataCheck = .now
+        toolkit.checkingMobileData = true
+        Task { @MainActor in
+            toolkit.mobileData = await MobileDataCheck(host: host, port: port)?.run()
+            toolkit.checkingMobileData = false
+        }
+    }
+
+    private func toolkitLink() -> SrtlaLink? {
+        let page = database.virl.awayPage
+        guard page.hasPrefix("https://"), isToolkitPage(url: page), let token = toolkitKeychain().load(),
+              let url = URL(string: "wss\(page.dropFirst(5))/cam")
+        else {
+            return nil
+        }
+        return SrtlaLink(url: url, token: token, install: database.virl.install)
     }
 
     func toolkitNetworkChanged() {
@@ -458,6 +514,7 @@ extension Model {
         virl.awayPage = ""
         virl.pcLink = ""
         toolkit.state = .none
+        toolkit.mobileData = nil
         toolkit.control = nil
         toolkit.people = nil
         toolkit.devices = []

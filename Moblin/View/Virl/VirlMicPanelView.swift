@@ -5,15 +5,25 @@ private struct MicTileView: View {
     @ObservedObject var mic: SettingsMicsMic
     @ObservedObject var modelMic: Mic
 
-    private func image() -> String {
-        mic.isBuiltin() ? "iphone" : "mic.fill"
+    private func title() -> String {
+        mic.isBuiltin() ? String(localized: "iPhone, \(mic.name)") : mic.name
+    }
+
+    private func status() -> String? {
+        if mic == modelMic.heard {
+            String(localized: "In use")
+        } else if mic == modelMic.current {
+            String(localized: "Connecting")
+        } else {
+            nil
+        }
     }
 
     var body: some View {
-        VirlTileButton(title: mic.name,
-                       image: image(),
-                       status: mic == modelMic.current ? String(localized: "In use") : nil,
-                       isOn: mic == modelMic.current)
+        VirlTileButton(title: title(),
+                       image: mic.virlImage(),
+                       status: status(),
+                       isOn: mic == modelMic.heard)
         {
             model.manualSelectMicById(id: mic.id)
         }
@@ -80,14 +90,25 @@ struct VirlMicPanelView: View {
             QuickButtonMicView(model: model, mics: mics, modelMic: modelMic)
         } else {
             VirlPanelView(title: "Mic") {
+                HStack(spacing: 8) {
+                    Image(systemName: modelMic.heard.virlImage())
+                        .foregroundStyle(VirlTheme.accent)
+                    Text("Viewers hear \(modelMic.statusText(isMixing: false))")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                }
                 VirlTileGrid(columns: 2) {
                     ForEach(connectedMics()) { mic in
                         MicTileView(model: model, mic: mic, modelMic: modelMic)
                     }
                 }
-                Text("If a mic is unplugged, the iPhone's own mic takes over.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(VirlTheme.soft)
+                Text("""
+                AirPods and other mics are used as soon as they connect. If one drops, the iPhone's own \
+                mic takes over.
+                """)
+                .font(.system(size: 12))
+                .foregroundStyle(VirlTheme.soft)
                 LoudPlaceView(virl: model.database.virl)
                 NavigationLink {
                     QuickButtonMicView(model: model, mics: mics, modelMic: modelMic)
