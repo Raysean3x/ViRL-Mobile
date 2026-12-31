@@ -184,14 +184,18 @@ extension Model {
         replayEffect = nil
     }
 
-    func streamReplayEnabledUpdated() {
+    func updateReplayBuffering() {
         replayBuffer = ReplayBuffer()
-        media.setReplayBuffering(enabled: stream.replay.enabled)
-        if stream.replay.enabled {
+        media.setReplayBuffering(enabled: isReplayWanted())
+        if isReplayWanted() {
             startRecorderIfNeeded()
         } else {
             stopRecorderIfNeeded()
         }
+    }
+
+    func streamReplayEnabledUpdated() {
+        updateReplayBuffering()
         stream.replay.enterForegroundCountAtLatestUsage = enterForegroundCount
     }
 }

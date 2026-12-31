@@ -34,6 +34,7 @@ extension Model {
             return
         }
         virlState.hot = true
+        updateClipBuffering()
         if !virlState.powerSaving {
             virlState.dimmedByHeat = true
             setPowerSaving(on: true, quiet: true)
@@ -57,6 +58,7 @@ extension Model {
 
     private func finishCoolingDown() {
         virlState.hot = false
+        updateClipBuffering()
         guard virlState.dimmedByHeat else {
             return
         }

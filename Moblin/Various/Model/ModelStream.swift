@@ -810,6 +810,7 @@ extension Model {
 
     func setIsLive(value: Bool) {
         isLive = value
+        virlClipsLiveChanged()
         moblinCloudSendLive()
         updateLiveActivity()
         updateMacStatusItem()

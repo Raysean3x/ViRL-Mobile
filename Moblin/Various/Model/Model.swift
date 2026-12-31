@@ -602,6 +602,7 @@ final class Model: NSObject, ObservableObject {
     let raid = Raid()
     let twitchPoll = TwitchPoll()
     let chatPins = ChatPins()
+    let virlClips = VirlClips()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()
     let ingests = Ingests()
@@ -1208,6 +1209,7 @@ final class Model: NSObject, ObservableObject {
         }
         startPeriodicTimers()
         loadVirlRecaps()
+        loadVirlClips()
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
         evenVoice.setEnabled(on: database.virl.evenVoice)
         media.setVoiceFirst(on: database.virl.voiceFirst)

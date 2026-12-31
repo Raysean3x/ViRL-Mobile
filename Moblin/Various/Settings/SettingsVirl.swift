@@ -178,6 +178,25 @@ enum SettingsVirlChatColors: String, Codable, CaseIterable {
     }
 }
 
+enum SettingsVirlClipShape: String, Codable, CaseIterable {
+    case tall
+    case stream
+
+    init(from decoder: any Decoder) throws {
+        self = try SettingsVirlClipShape(rawValue: decoder.singleValueContainer().decode(String.self)) ??
+            .tall
+    }
+
+    func toString() -> String {
+        switch self {
+        case .tall:
+            String(localized: "Tall")
+        case .stream:
+            String(localized: "Same as the stream")
+        }
+    }
+}
+
 struct SettingsVirlPc: Codable, Equatable, Identifiable {
     var key: String
     var name: String
@@ -276,6 +295,10 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var theme: SettingsVirlTheme = .virl
     @Published var evenVoice: Bool = true
     @Published var fullscreenChat: Bool = false
+    @Published var clips: Bool = false
+    @Published var clipShape: SettingsVirlClipShape = .tall
+    @Published var clipsToPhotos: Bool = true
+    @Published var recapViewers: Bool = true
     @Published var smoothWalking: Bool = true
     var smoothVersion: Int = virlSmoothVersion
 
@@ -342,6 +365,10 @@ class SettingsVirl: Codable, ObservableObject {
         case theme
         case evenVoice
         case fullscreenChat
+        case clips
+        case clipShape
+        case clipsToPhotos
+        case recapViewers
         case smoothWalking
         case smoothVersion
     }
@@ -410,6 +437,10 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.theme, theme)
         try container.encode(.evenVoice, evenVoice)
         try container.encode(.fullscreenChat, fullscreenChat)
+        try container.encode(.clips, clips)
+        try container.encode(.clipShape, clipShape)
+        try container.encode(.clipsToPhotos, clipsToPhotos)
+        try container.encode(.recapViewers, recapViewers)
         try container.encode(.smoothWalking, smoothWalking)
         try container.encode(.smoothVersion, smoothVersion)
     }
@@ -481,6 +512,10 @@ class SettingsVirl: Codable, ObservableObject {
         theme = container.decode(.theme, SettingsVirlTheme.self, .virl)
         evenVoice = container.decode(.evenVoice, Bool.self, true)
         fullscreenChat = container.decode(.fullscreenChat, Bool.self, false)
+        clips = container.decode(.clips, Bool.self, false)
+        clipShape = container.decode(.clipShape, SettingsVirlClipShape.self, .tall)
+        clipsToPhotos = container.decode(.clipsToPhotos, Bool.self, true)
+        recapViewers = container.decode(.recapViewers, Bool.self, true)
         smoothWalking = container.decode(.smoothWalking, Bool.self, true)
         smoothVersion = container.decode(.smoothVersion, Int.self, 0)
     }

@@ -252,6 +252,7 @@ extension Model {
     }
 
     func createStreamMarker() {
+        saveMomentClip()
         let moment = recordRecapMoment()
         if moment != nil {
             markToolkitMoment(showToast: false)

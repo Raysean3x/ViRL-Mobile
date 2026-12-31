@@ -254,6 +254,9 @@ private struct RecordingsMenuSettingsView: View {
                 VirlTileLink(title: String(localized: "Stream recaps"), image: "chart.bar.doc.horizontal") {
                     VirlRecapsView(model: model, state: model.virlRecap)
                 }
+                VirlTileLink(title: String(localized: "Clips"), image: "scissors") {
+                    VirlClipsView(model: model, clips: model.virlClips)
+                }
                 VirlTileLink(title: String(localized: "Streaming history"), image: "text.book.closed") {
                     StreamingHistorySettingsView(model: model)
                 }

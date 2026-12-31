@@ -14,6 +14,8 @@ class VirlRecapState: ObservableObject {
     var updating = false
     var checkTime: ContinuousClock.Instant?
     var storeTime: ContinuousClock.Instant?
+    var pictureTime: ContinuousClock.Instant?
+    var momentPictureId: UUID?
 }
 
 extension Model {
@@ -27,6 +29,7 @@ extension Model {
         {
             virlRecap.tracker = tracker
         }
+        removeOldRecapPictures()
     }
 
     func updateVirlRecap() {
@@ -59,7 +62,11 @@ extension Model {
     }
 
     func recordRecapMoment() -> Int? {
-        virlRecap.tracker.addMoment(now: Date())
+        let moment = virlRecap.tracker.addMoment(now: Date())
+        if moment != nil {
+            takeRecapPicture(isMoment: true)
+        }
+        return moment
     }
 
     func deleteRecaps(offsets: IndexSet) {
@@ -79,11 +86,17 @@ extension Model {
         if let control, control.isObsConnected() {
             obs = LiveRecapObs(streaming: control.streaming, seconds: control.seconds)
         }
+        let peakViewers = virlRecap.tracker.current?.peakViewers
         let finished = virlRecap.tracker.update(now: Date(),
                                                 obs: obs,
                                                 platformsLive: platformsLive,
                                                 platformStart: twitchStreamStartTime,
                                                 viewers: totalViewers())
+        if isLive, let current = virlRecap.tracker.current,
+           peakViewers.map({ current.peakViewers > $0 }) ?? true
+        {
+            takeRecapPicture(isMoment: false)
+        }
         storeCurrentRecap(force: finished != nil)
         if let finished {
             Task { @MainActor in

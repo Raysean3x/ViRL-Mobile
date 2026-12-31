@@ -1110,7 +1110,7 @@
 				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile uses the microphone for your live stream and recordings, and to talk with friends.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile saves your recordings and snapshots to Photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile saves your recordings, clips and snapshots to Photos.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ViRL Mobile lets you pick images and videos to show on your stream.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "ViRL Mobile turns what you say into subtitles on your stream.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1178,7 +1178,7 @@
 				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile uses the microphone for your live stream and recordings, and to talk with friends.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile saves your recordings and snapshots to Photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "ViRL Mobile saves your recordings, clips and snapshots to Photos.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ViRL Mobile lets you pick images and videos to show on your stream.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "ViRL Mobile turns what you say into subtitles on your stream.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

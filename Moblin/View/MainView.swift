@@ -840,7 +840,8 @@ struct MainView: View {
             .onAppear {
                 model.setup()
             }
-            .modifier(VirlRecapSheetModifier(state: model.virlRecap))
+            .modifier(VirlRecapSheetModifier(model: model, state: model.virlRecap))
+            .modifier(VirlClipsSheetModifier(model: model, clips: model.virlClips))
             .modifier(VirlPlusSheetModifier(model: model, plus: model.virlPlus))
             .sheet(item: $toolkit.invite) { invite in
                 ToolkitInviteView(model: model, toolkit: toolkit, invite: invite)

@@ -71,7 +71,7 @@ extension Model {
     }
 
     func startRecorderIfNeeded() {
-        guard !isRecorderRecording, isRecording || stream.replay.enabled else {
+        guard !isRecorderRecording, isRecording || isReplayWanted() else {
             return
         }
         isRecorderRecording = true
@@ -80,7 +80,7 @@ extension Model {
         let audioBitrate = Int(stream.recording.audioBitrate)
         media.startRecording(
             url: isRecording ? currentRecording?.url() : nil,
-            replay: stream.replay.enabled,
+            replay: isReplayWanted(),
             videoCodec: stream.recording.videoCodec,
             videoBitrate: bitrate != 0 ? bitrate : nil,
             keyFrameInterval: keyFrameInterval != 0 ? keyFrameInterval : nil,
@@ -95,7 +95,7 @@ extension Model {
         guard isRecorderRecording else {
             return
         }
-        if forceStop || (!isRecording && !stream.replay.enabled) {
+        if forceStop || (!isRecording && !isReplayWanted()) {
             media.stopRecording()
             isRecorderRecording = false
         }

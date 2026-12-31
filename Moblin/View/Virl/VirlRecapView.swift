@@ -127,7 +127,9 @@ private struct ReportView: View {
 }
 
 struct VirlRecapView: View {
+    let model: Model
     let recap: LiveRecap
+    @ObservedObject var clips: VirlClips
 
     private func activities() -> [SettingsVirlActivity] {
         SettingsVirlActivity.allCases.filter { recap.activities[$0.rawValue] != nil }
@@ -150,6 +152,20 @@ struct VirlRecapView: View {
                     """)
                     .font(.system(size: 13))
                     .foregroundStyle(VirlTheme.soft)
+                }
+            }
+            NavigationLink {
+                VirlRecapCardView(model: model, recap: recap, virl: model.database.virl)
+                    .virlPanel()
+            } label: {
+                VirlTileLabel(title: String(localized: "Share your stream"),
+                              image: "square.and.arrow.up",
+                              isOn: true)
+            }
+            .buttonStyle(.plain)
+            if clips.clips.contains(where: { $0.recapId == recap.id }) {
+                VirlSectionView(title: "Clips") {
+                    VirlClipsGridView(model: model, clips: clips.clips.filter { $0.recapId == recap.id })
                 }
             }
             if let report = recap.report {
@@ -232,7 +248,7 @@ struct VirlRecapsView: View {
                 Section {
                     ForEach(state.recaps) { recap in
                         NavigationLink {
-                            VirlRecapView(recap: recap)
+                            VirlRecapView(model: model, recap: recap, clips: model.virlClips)
                                 .virlPanel()
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -262,13 +278,14 @@ struct VirlRecapsView: View {
 }
 
 struct VirlRecapSheetModifier: ViewModifier {
+    let model: Model
     @ObservedObject var state: VirlRecapState
 
     func body(content: Content) -> some View {
         content
             .sheet(item: $state.presented) { recap in
                 NavigationStack {
-                    VirlRecapView(recap: recap)
+                    VirlRecapView(model: model, recap: recap, clips: model.virlClips)
                         .virlPanel()
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
