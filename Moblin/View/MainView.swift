@@ -651,12 +651,14 @@ struct MainView: View {
         VStack(spacing: 8) {
             if !model.isPanelWide() {
                 VirlHeaderView(model: model)
+                    .id(model.virlTheme)
                 video()
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)
             }
             if model.showingPanel != .none {
                 panelSpaceRow()
+                    .id(model.virlTheme)
                 panel()
                     .frame(minHeight: 300, maxHeight: .infinity)
             } else {
@@ -670,6 +672,7 @@ struct MainView: View {
             }
             if !model.virlPanelSpace.isTyping {
                 VirlTabBarView(model: model, selected: model.currentVirlTab())
+                    .id(model.virlTheme)
             }
         }
         .padding(.horizontal, 10)
@@ -679,14 +682,17 @@ struct MainView: View {
         VStack(spacing: 8) {
             video()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            infoRow()
-            VirlTalkBarView(model: model, voice: model.voice)
-            VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
-            HStack(spacing: 8) {
-                VirlSourceBarView(model: model)
-                StreamButton(show: model.show)
-                    .frame(width: 190)
+            VStack(spacing: 8) {
+                infoRow()
+                VirlTalkBarView(model: model, voice: model.voice)
+                VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
+                HStack(spacing: 8) {
+                    VirlSourceBarView(model: model)
+                    StreamButton(show: model.show)
+                        .frame(width: 190)
+                }
             }
+            .id(model.virlTheme)
         }
     }
 
@@ -710,15 +716,18 @@ struct MainView: View {
                     panelSpaceRow()
                 } else if model.showingPanel != .none, !model.virlPanelSpace.pages.isEmpty {
                     VirlPanelSpaceButtonView(model: model, isWide: false)
+                        .id(model.virlTheme)
                 }
                 if model.showingPanel != .none {
                     panel()
                 } else {
                     VirlHeaderView(model: model)
+                        .id(model.virlTheme)
                     VirlDockView(model: model)
                 }
                 if !model.virlPanelSpace.isTyping {
                     VirlTabBarView(model: model, selected: model.currentVirlTab())
+                        .id(model.virlTheme)
                 }
             }
             .frame(width: landscapeSideWidth())
@@ -902,5 +911,6 @@ struct MainView: View {
         .background(VirlTheme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .tint(VirlTheme.accent)
+        .environment(\.virlTheme, model.virlTheme)
     }
 }

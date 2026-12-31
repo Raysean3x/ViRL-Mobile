@@ -91,6 +91,7 @@ extension Model {
     }
 
     func migrateVirlSettings() {
+        applyVirlTheme()
         migrateVirlStream()
         migrateVirlMic()
         guard database.virl.migrate() else {

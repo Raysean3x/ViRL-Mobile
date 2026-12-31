@@ -14,6 +14,7 @@ private struct PillItem: Identifiable {
 }
 
 private struct PillView: View {
+    @Environment(\.virlTheme) private var theme
     let label: String
     let accessibilityName: LocalizedStringKey
     let items: [PillItem]
@@ -45,7 +46,7 @@ private struct PillView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 4)
             .frame(width: width(), height: height())
-            .background(Capsule().fill(item.selected ? VirlTheme.accentStrong : .clear))
+            .background(Capsule().fill(item.selected ? theme.colors().accentStrong : .clear))
             .frame(height: 44)
             .contentShape(Rectangle())
             .onTapGesture {

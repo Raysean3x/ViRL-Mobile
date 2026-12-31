@@ -106,6 +106,7 @@ struct VirlHeaderView: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            VirlLogoView(height: 18)
             ToolkitStatusView(model: model, virl: model.database.virl, toolkit: model.toolkit)
             ClockView(status: model.statusOther)
             if isPhone() {

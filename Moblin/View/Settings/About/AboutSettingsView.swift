@@ -36,6 +36,10 @@ struct AboutSettingsView: View {
     var body: some View {
         Form {
             Section {
+                VirlLogoNameView()
+                    .listRowBackground(Color.clear)
+            }
+            Section {
                 Text("""
                 Connect: in ViRL Toolkit on your PC, press Add a device and pick ViRL Mobile, then \
                 scan the code here in Settings, ViRL Toolkit.

@@ -347,6 +347,9 @@ private struct SettingsContentView: View {
             VirlTileLink(title: String(localized: "Main screen"), image: "rectangle.inset.topright.fill") {
                 VirlScreenSettingsView(model: model, database: database, virl: database.virl)
             }
+            VirlTileLink(title: String(localized: "Look"), image: "paintpalette") {
+                VirlLookView()
+            }
             VirlTileLink(title: String(localized: "Accessories"), image: "gamecontroller") {
                 AccessoriesSettingsView(database: database)
             }
@@ -372,6 +375,9 @@ private struct SettingsContentView: View {
         VirlSectionView(title: "App") {
             app()
         }
+        VirlLogoView(height: 32)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
         Text("ViRL Mobile, version \(appVersionAndBuild())")
             .font(.system(size: 13))
             .foregroundStyle(VirlTheme.soft)

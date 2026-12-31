@@ -83,6 +83,7 @@ extension Model {
     }
 
     private func reloadAfterSettingsReplaced() {
+        applyVirlTheme()
         setDebugLogging(on: database.debug.debugLogging)
         setExternalCameraVideoRange()
         setPhotosImageQuality()

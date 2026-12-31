@@ -272,6 +272,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var fixedPc: Bool = false
     var streamVersion: Int = virlStreamVersion
     var micVersion: Int = virlMicVersion
+    @Published var theme: SettingsVirlTheme = .virl
 
     enum CodingKeys: CodingKey {
         case buttons
@@ -333,6 +334,7 @@ class SettingsVirl: Codable, ObservableObject {
         case fixedPc
         case streamVersion
         case micVersion
+        case theme
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -396,6 +398,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.fixedPc, fixedPc)
         try container.encode(.streamVersion, streamVersion)
         try container.encode(.micVersion, micVersion)
+        try container.encode(.theme, theme)
     }
 
     init() {}
@@ -462,6 +465,7 @@ class SettingsVirl: Codable, ObservableObject {
         fixedPc = container.decode(.fixedPc, Bool.self, false)
         streamVersion = container.decode(.streamVersion, Int.self, 0)
         micVersion = container.decode(.micVersion, Int.self, 0)
+        theme = container.decode(.theme, SettingsVirlTheme.self, .virl)
     }
 
     func migrate() -> Bool {

@@ -14,6 +14,8 @@ struct VirlPausedView: View {
                     VirlTheme.background.opacity(0.75),
                 ], startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 8) {
+                    VirlLogoView(height: 28)
+                        .padding(.bottom, 4)
                     Image(systemName: "pause.fill")
                         .font(.system(size: 26))
                         .foregroundStyle(.white)

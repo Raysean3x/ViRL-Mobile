@@ -132,6 +132,7 @@ struct VirlPlusView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
+                VirlLogoView(height: 44)
                 Text(title())
                     .font(.system(size: 22, weight: .bold))
                     .multilineTextAlignment(.center)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct VirlTileLabel: View {
+    @Environment(\.virlTheme) private var theme
     let title: String
     let image: String
     var status: String?
@@ -13,7 +14,7 @@ struct VirlTileLabel: View {
         if let fill {
             fill
         } else {
-            isOn ? VirlTheme.accentStrong : VirlTheme.tile
+            isOn ? theme.colors().accentStrong : theme.colors().tile
         }
     }
 
@@ -106,6 +107,7 @@ struct VirlTileGrid<Content: View>: View {
 }
 
 struct VirlSectionView<Content: View>: View {
+    @Environment(\.virlTheme) private var theme
     let title: LocalizedStringKey
     @ViewBuilder let content: () -> Content
 
@@ -113,7 +115,7 @@ struct VirlSectionView<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(VirlTheme.soft)
+                .foregroundStyle(theme.colors().soft)
                 .padding(.leading, 2)
             content()
         }
@@ -122,13 +124,14 @@ struct VirlSectionView<Content: View>: View {
 }
 
 struct VirlCardView<Content: View>: View {
+    @Environment(\.virlTheme) private var theme
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         content()
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(VirlTheme.card)
+            .background(theme.colors().card)
             .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
     }
 }
@@ -149,11 +152,20 @@ struct VirlPanelView<Content: View>: View {
     }
 }
 
+private struct VirlPanelModifier: ViewModifier {
+    @Environment(\.virlTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .scrollContentBackground(.hidden)
+            .background(theme.colors().background.ignoresSafeArea())
+            .toolbarBackground(theme.colors().background, for: .navigationBar)
+    }
+}
+
 extension View {
     func virlPanel() -> some View {
-        navigationBarTitleDisplayMode(.inline)
-            .scrollContentBackground(.hidden)
-            .background(VirlTheme.background.ignoresSafeArea())
-            .toolbarBackground(VirlTheme.background, for: .navigationBar)
+        modifier(VirlPanelModifier())
     }
 }

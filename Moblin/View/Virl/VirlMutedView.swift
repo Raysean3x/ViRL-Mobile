@@ -43,6 +43,7 @@ private extension View {
 }
 
 struct VirlVideoBorderView: View {
+    @Environment(\.virlTheme) private var theme
     @ObservedObject var streamUptime: StreamUptimeProvider
     @ObservedObject var audio: AudioProvider
     @ObservedObject var state: VirlState
@@ -66,7 +67,7 @@ struct VirlVideoBorderView: View {
                 muted()
             } else {
                 RoundedRectangle(cornerRadius: VirlTheme.corner)
-                    .strokeBorder(isLive ? VirlTheme.live : VirlTheme.line, lineWidth: isLive ? 2 : 1)
+                    .strokeBorder(isLive ? VirlTheme.live : theme.colors().line, lineWidth: isLive ? 2 : 1)
             }
         }
         .allowsHitTesting(false)

@@ -58,9 +58,7 @@ struct ToolkitInviteView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "desktopcomputer")
-                .font(.system(size: 44))
-                .foregroundStyle(VirlTheme.accent)
+            VirlLogoView(height: 44)
             Text("Connect to \(invite.pcName)?")
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)

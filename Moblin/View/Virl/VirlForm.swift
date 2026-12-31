@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct Form<Content: View>: View {
+    @Environment(\.virlTheme) private var theme
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -8,12 +9,12 @@ struct Form<Content: View>: View {
             Group {
                 content()
             }
-            .listRowBackground(VirlTheme.tile)
-            .listRowSeparatorTint(VirlTheme.line)
+            .listRowBackground(theme.colors().tile)
+            .listRowSeparatorTint(theme.colors().line)
         }
         .textCase(nil)
         .scrollContentBackground(.hidden)
-        .background(VirlTheme.background.ignoresSafeArea())
-        .toolbarBackground(VirlTheme.background, for: .navigationBar)
+        .background(theme.colors().background.ignoresSafeArea())
+        .toolbarBackground(theme.colors().background, for: .navigationBar)
     }
 }

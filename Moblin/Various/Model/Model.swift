@@ -483,6 +483,7 @@ final class Model: NSObject, ObservableObject {
 
     @Published var showingPanel: ShowingPanel = .none
     @Published var panelHidden = false
+    @Published var virlTheme: SettingsVirlTheme = .virl
     @Published var showStealthMode = false
     @Published var lockScreen = false
     @Published var isLive = false
