@@ -215,7 +215,7 @@ extension Model {
         }
         for url in urls {
             if url.url.isFileURL,
-               url.url.pathExtension.caseInsensitiveCompare("moblinSettings") == .orderedSame
+               ["virlsettings", "moblinsettings"].contains(url.url.pathExtension.lowercased())
             {
                 importSettingsWithConfirmation {
                     self.handleSettingsFileImport(url: url.url)

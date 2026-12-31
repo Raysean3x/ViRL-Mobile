@@ -18,7 +18,7 @@ extension Model {
     func importSettingsFromData(settings: Data, completion: @escaping @MainActor (Bool) -> Void) {
         let settingsUrl = FileManager.default.temporaryDirectory
             .appendingPathComponent("data_import")
-            .appendingPathExtension("moblinSettings")
+            .appendingPathExtension("virlSettings")
         try? settings.write(to: settingsUrl)
         importSettingsFromFile(url: settingsUrl) {
             try? FileManager.default.removeItem(at: settingsUrl)

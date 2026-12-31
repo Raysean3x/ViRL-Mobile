@@ -44,7 +44,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin小工具"
+            "value" : "ViRL Mobile小工具"
           }
         }
       }
@@ -62,19 +62,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "MoblinWidget"
+            "value" : "ViRL MobileWidget"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MoblinWidget"
+            "value" : "ViRL MobileWidget"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MoblinWidget"
+            "value" : "ViRL MobileWidget"
           }
         },
         "zh-Hant" : {
@@ -92,7 +92,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin小工具"
+            "value" : "ViRL Mobile小工具"
           }
         }
       }

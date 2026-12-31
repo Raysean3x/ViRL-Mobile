@@ -301672,7 +301672,7 @@
         }
       }
     },
-    "The alias must not start with !moblin." : {
+    "The alias must not start with !virl." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -301689,19 +301689,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El alias no debe empezar por !moblin."
+            "value" : "El alias no debe empezar por !virl."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alias ei saa alkaa ”!moblin”."
+            "value" : "Alias ei saa alkaa ”!virl”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L'alias ne doit pas commencer par !moblin."
+            "value" : "L'alias ne doit pas commencer par !virl."
           }
         },
         "hi" : {
@@ -301713,13 +301713,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alias tidak boleh diawali dengan !moblin."
+            "value" : "Alias tidak boleh diawali dengan !virl."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'alias non deve iniziare con !moblin."
+            "value" : "L'alias non deve iniziare con !virl."
           }
         },
         "ja" : {
@@ -301731,49 +301731,49 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "!moblin으로 시작할 수 없습니다."
+            "value" : "!virl으로 시작할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De alias mag niet beginnen met !moblin."
+            "value" : "De alias mag niet beginnen met !virl."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alias nie może zaczynać się od: !moblin."
+            "value" : "Alias nie może zaczynać się od: !virl."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O alias não pode começar com !moblin."
+            "value" : "O alias não pode começar com !virl."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O alias não pode começar por !moblin."
+            "value" : "O alias não pode começar por !virl."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Псевдоним не должен начинаться с !moblin."
+            "value" : "Псевдоним не должен начинаться с !virl."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alias ​​nesmie začať s !moblin."
+            "value" : "Alias ​​nesmie začať s !virl."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aliaset får inte börja med !moblin."
+            "value" : "Aliaset får inte börja med !virl."
           }
         },
         "tr" : {
@@ -301785,19 +301785,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Псевдонім не має починатися з !moblin."
+            "value" : "Псевдонім не має починатися з !virl."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bí danh không được bắt đầu bằng !moblin."
+            "value" : "Bí danh không được bắt đầu bằng !virl."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "别名一定不能以!moblin开头"
+            "value" : "别名一定不能以!virl开头"
           }
         },
         "zh-Hant" : {
@@ -307228,7 +307228,7 @@
         }
       }
     },
-    "The replacement must start with !moblin." : {
+    "The replacement must start with !virl." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -307245,19 +307245,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El reemplazo debe empezar con !moblin."
+            "value" : "El reemplazo debe empezar con !virl."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korvaajan on alettava ”!moblin”."
+            "value" : "Korvaajan on alettava ”!virl”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Le remplacement doit commencer par !moblin."
+            "value" : "Le remplacement doit commencer par !virl."
           }
         },
         "hi" : {
@@ -307269,13 +307269,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pengganti harus diawali dengan !moblin."
+            "value" : "Pengganti harus diawali dengan !virl."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sostituzione deve iniziare con !moblin."
+            "value" : "La sostituzione deve iniziare con !virl."
           }
         },
         "ja" : {
@@ -307287,49 +307287,49 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "!moblin으로 시작해야합니다."
+            "value" : "!virl으로 시작해야합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De vervanging moet beginnen met !moblin."
+            "value" : "De vervanging moet beginnen met !virl."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nowe polecenie musi zaczynać się od !moblin."
+            "value" : "nowe polecenie musi zaczynać się od !virl."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A substituição deve começar com !moblin."
+            "value" : "A substituição deve começar com !virl."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A substituição deve começar com !moblin."
+            "value" : "A substituição deve começar com !virl."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Замена должна начинаться с !moblin"
+            "value" : "Замена должна начинаться с !virl"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výmena musí začať! !moblin."
+            "value" : "Výmena musí začať! !virl."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersättningen måste börja med !moblin."
+            "value" : "Ersättningen måste börja med !virl."
           }
         },
         "tr" : {
@@ -307341,13 +307341,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Заміна має починатися з !moblin."
+            "value" : "Заміна має починатися з !virl."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nội dung thay thế phải bắt đầu bằng !moblin."
+            "value" : "Nội dung thay thế phải bắt đầu bằng !virl."
           }
         },
         "zh-Hans" : {
@@ -307371,7 +307371,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "必需以!moblin作開端"
+            "value" : "必需以!virl作開端"
           }
         }
       }

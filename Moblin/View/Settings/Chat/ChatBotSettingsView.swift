@@ -620,8 +620,8 @@ private func chatBotAliasError(value: String) -> String? {
     guard value.count > 1 else {
         return String(localized: "The alias is too short.")
     }
-    guard !value.starts(with: "!moblin") else {
-        return String(localized: "The alias must not start with !moblin.")
+    guard !value.starts(with: "!virl"), !value.starts(with: "!moblin") else {
+        return String(localized: "The alias must not start with !virl.")
     }
     guard value.split(separator: " ").count == 1 else {
         return String(localized: "The alias must be exactly one word.")
@@ -633,8 +633,8 @@ private func chatBotAliasReplacementError(value: String) -> String? {
     guard !value.isEmpty else {
         return String(localized: "The replacement must not be empty.")
     }
-    guard value.starts(with: "!moblin") else {
-        return String(localized: "The replacement must start with !moblin.")
+    guard value.starts(with: "!virl") || value.starts(with: "!moblin") else {
+        return String(localized: "The replacement must start with !virl.")
     }
     guard value.split(separator: " ").count > 1 else {
         return String(localized: "The replacement must be more than one word.")
@@ -925,7 +925,7 @@ private struct CreateChatBotAliasView: View {
                     FormFieldError(error: aliasError() ?? "")
                 }
                 Section {
-                    TextField(String("!moblin"), text: $replacement)
+                    TextField(String("!virl"), text: $replacement)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                 } header: {

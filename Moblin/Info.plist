@@ -104,6 +104,7 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
+					<string>virlSettings</string>
 					<string>moblinSettings</string>
 				</array>
 			</dict>

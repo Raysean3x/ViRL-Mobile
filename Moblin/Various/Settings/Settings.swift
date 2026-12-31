@@ -2630,7 +2630,7 @@ final class Settings {
         DispatchQueue.global().async {
             let url = FileManager.default.temporaryDirectory
                 .appendingPathComponent("\(name)_\(formatFilenameDateAndTime())")
-                .appendingPathExtension("moblinSettings")
+                .appendingPathExtension("virlSettings")
             try? FileManager.default.removeItem(at: url)
             do {
                 try ZipArchiveWriter.withFile(
