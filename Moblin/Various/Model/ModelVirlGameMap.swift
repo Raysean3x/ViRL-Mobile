@@ -83,6 +83,11 @@ extension Model {
         }
     }
 
+    func reloadGameMap() {
+        stopGameMap()
+        setupGameMap()
+    }
+
     func toggleGameMap() {
         guard database.virl.gameMap.askedHome else {
             makeToast(title: String(localized: "Set up the game map first"),

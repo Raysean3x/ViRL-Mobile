@@ -151,6 +151,7 @@ extension Model {
     func setIsRecording(value: Bool) {
         isRecording = value
         updateLocationInBackground()
+        updateScreenAutoOff()
         updateLiveActivity()
         updateMacStatusItem()
         setQuickButton(type: .record, isOn: value)

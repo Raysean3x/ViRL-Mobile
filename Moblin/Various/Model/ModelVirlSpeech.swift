@@ -66,6 +66,7 @@ extension Model {
         else {
             return
         }
-        manualSelectMicById(id: builtInMic.id)
+        selectMic(mic: builtInMic)
+        defaultMic = builtInMic
     }
 }

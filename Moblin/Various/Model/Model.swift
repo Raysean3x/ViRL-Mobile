@@ -1660,6 +1660,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     func stopForBackground() {
+        stopVirlForBackground()
         storeSettings()
         replaysStorage.store()
         stopAll()
@@ -1719,6 +1720,7 @@ final class Model: NSObject, ObservableObject {
                 }
                 showBackgroundStreamingDisabledToast = false
             }
+            resumeVirlAfterBackground()
             reloadCameraLevel()
             updateIsStreamDeckDeviceDriverInstalled()
             startStreamIfAutoGoLive()
@@ -2466,7 +2468,8 @@ final class Model: NSObject, ObservableObject {
     }
 
     func updateScreenAutoOff() {
-        UIApplication.shared.isIdleTimerDisabled = (showingRemoteControl || isLive || isChatPhone())
+        UIApplication.shared.isIdleTimerDisabled = (showingRemoteControl || isLive || isRecording
+            || isChatPhone())
     }
 
     func reloadConnections() {

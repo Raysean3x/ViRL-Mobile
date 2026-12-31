@@ -44,6 +44,10 @@ class VirlState: ObservableObject {
     var savedBrightness: CGFloat?
     var powerSavingSuggested = false
     var stoppedInBackground = false
+    var followsAfterBackground = false
+    var discordAfterBackground = false
+    var leftCallInBackground = false
+    var pausedBeforeSaving = false
     var hot = false
     var dimmedByHeat = false
     let coolTimer = MainTimer()
@@ -161,7 +165,12 @@ extension Model {
         }
         virlState.powerSaving = on
         setQuickButton(type: .powerSaving, isOn: on)
-        setPreviewPaused(on: on)
+        if on {
+            virlState.pausedBeforeSaving = virlState.previewPaused
+            setPreviewPaused(on: true)
+        } else if !virlState.pausedBeforeSaving {
+            setPreviewPaused(on: false)
+        }
         if on {
             dimScreen()
         } else {
