@@ -263,13 +263,16 @@ struct CameraSettingsView: View {
                     }
                 }
             }
+            SmoothWalkingView(model: model,
+                              virl: database.virl,
+                              state: model.smoothWalking,
+                              mode: database.videoStabilizationMode)
             Section {
                 NavigationLink {
                     ZoomSettingsView(zoom: database.zoom)
                 } label: {
                     Text("Zoom")
                 }
-                VideoStabilizationSettingsView(model: model, mode: database.videoStabilizationMode)
                 FixedHorizonView(model: model, database: database)
                 MirrorFrontCameraView(model: model, database: database)
                 SelfieStickDoesNotWorkView(database: database, selfieStick: database.selfieStick)

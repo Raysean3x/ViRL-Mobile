@@ -562,6 +562,7 @@ final class AudioUnit: NSObject, @unchecked Sendable {
             numberOfDiscardedSampleBuffers = 0
         }
         latestSampleBufferAppendTime = presentationTimeStamp
+        evenVoice.process(sampleBuffer: sampleBuffer)
         if let audioLevel = measurement.input(sampleBuffer: sampleBuffer) {
             let numberOfAudioChannels = Int(
                 sampleBuffer.formatDescription?.numberOfAudioChannels() ?? 0

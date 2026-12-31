@@ -172,8 +172,8 @@ private struct VideoSourceView: View {
             Text("Video source")
         } footer: {
             Text("""
-            Enable Override video stabilization to override Settings → Camera → Video \
-            stabilization in this scene.
+            Enable Override video stabilization to override Settings → Camera → Smooth \
+            walking in this scene.
             """)
         }
     }

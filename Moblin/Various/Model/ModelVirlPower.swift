@@ -94,6 +94,7 @@ extension Model {
         applyVirlTheme()
         migrateVirlStream()
         migrateVirlMic()
+        migrateVirlSmoothWalking()
         guard database.virl.migrate() else {
             return
         }

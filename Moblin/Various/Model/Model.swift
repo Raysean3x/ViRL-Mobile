@@ -755,6 +755,7 @@ final class Model: NSObject, ObservableObject {
     let moblinCloudTipEffects = MoblinCloudTipEffects()
     let moblinCloudMediaShare = MoblinCloudMediaShare()
     let moblinCloudPlaces = MoblinCloudPlaces()
+    let smoothWalking = SmoothWalkingState()
     var isRemoteControlAssistantRequestingPreview = false
     var isRemoteControlAssistantRequestingStatus = false
     var isRemoteControlAssistantRequestingStats = false
@@ -1205,6 +1206,7 @@ final class Model: NSObject, ObservableObject {
         startPeriodicTimers()
         loadVirlRecaps()
         loudPlaceHelper.setEnabled(on: database.virl.loudPlaceHelper)
+        evenVoice.setEnabled(on: database.virl.evenVoice)
         media.setVoiceFirst(on: database.virl.voiceFirst)
         setupGameMap()
         setupThermalState()
@@ -3128,11 +3130,18 @@ final class Model: NSObject, ObservableObject {
         attachCamera(scene: scene, position: .unspecified, resolver: resolver)
     }
 
+    func updateSmoothWalking() {
+        guard let scene = getSelectedScene() else {
+            return
+        }
+        media.setVideoStabilization(mode: getVideoStabilizationMode(scene: scene))
+    }
+
     private func getVideoStabilizationMode(scene: SettingsScene) -> AVCaptureVideoStabilizationMode {
         if scene.overrideVideoStabilizationMode {
             getVideoStabilization(mode: scene.videoStabilizationMode)
         } else {
-            getVideoStabilization(mode: database.videoStabilizationMode)
+            getVideoStabilization(mode: smoothWalkingMode())
         }
     }
 

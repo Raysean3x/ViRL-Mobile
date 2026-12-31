@@ -366,6 +366,18 @@ final class VideoCaptureSession: NSObject, @unchecked Sendable {
         updateDevicesFormat()
     }
 
+    func setVideoStabilization(mode: AVCaptureVideoStabilizationMode) {
+        session.beginConfiguration()
+        updateVideoStabilization(mode: mode)
+        session.commitConfiguration()
+    }
+
+    private func updateVideoStabilization(mode: AVCaptureVideoStabilizationMode) {
+        for device in devices where device.connection.isVideoStabilizationSupported {
+            device.connection.preferredVideoStabilizationMode = mode
+        }
+    }
+
     func setCameraControl(enabled: Bool) {
         cameraControlsEnabled = enabled
         session.beginConfiguration()
@@ -404,12 +416,10 @@ final class VideoCaptureSession: NSObject, @unchecked Sendable {
             if device.connection.isVideoMirroringSupported {
                 device.connection.isVideoMirrored = device.device.isVideoMirrored
             }
-            if device.connection.isVideoStabilizationSupported {
-                device.connection.preferredVideoStabilizationMode = params.preferredVideoStabilizationMode
-            }
             updateOrientation(device: device)
             device.output.setSampleBufferDelegate(device.outputHandler, queue: processorPipelineQueue)
         }
+        updateVideoStabilization(mode: params.preferredVideoStabilizationMode)
         updateCameraControls()
         attachCameraPreviewLayers(params: params)
     }

@@ -1313,7 +1313,7 @@ class Database: Codable, ObservableObject {
     @Published var tapToFocus: Bool = false
     @Published var bitratePresets: [SettingsBitratePreset] = []
     var iconImage: String = plainIcon.image()
-    var videoStabilizationMode: SettingsVideoStabilizationMode = .off
+    var videoStabilizationMode: SettingsVideoStabilizationMode = .standard
     var chat: SettingsChat = .init()
     var mic: SettingsMic = getDefaultMic()
     var mics: SettingsMics = .init()

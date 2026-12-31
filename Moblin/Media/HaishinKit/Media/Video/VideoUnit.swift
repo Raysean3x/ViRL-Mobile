@@ -240,6 +240,10 @@ final class VideoUnit: NSObject, @unchecked Sendable {
         }
     }
 
+    func setVideoStabilization(mode: AVCaptureVideoStabilizationMode) {
+        captureSession.setVideoStabilization(mode: mode)
+    }
+
     func setCameraControl(enabled: Bool) {
         captureSession.setCameraControl(enabled: enabled)
     }

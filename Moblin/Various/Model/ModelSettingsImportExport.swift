@@ -84,6 +84,8 @@ extension Model {
 
     private func reloadAfterSettingsReplaced() {
         applyVirlTheme()
+        migrateVirlSmoothWalking()
+        evenVoice.setEnabled(on: database.virl.evenVoice)
         setDebugLogging(on: database.debug.debugLogging)
         setExternalCameraVideoRange()
         setPhotosImageQuality()

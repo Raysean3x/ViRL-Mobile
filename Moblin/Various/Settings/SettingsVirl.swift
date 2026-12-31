@@ -196,6 +196,7 @@ struct SettingsVirlPc: Codable, Equatable, Identifiable {
 private let virlLayoutVersion = 5
 let virlStreamVersion = 1
 let virlMicVersion = 1
+let virlSmoothVersion = 1
 
 private let defaultVirlButtons: [SettingsQuickButtonType] = [
     .ingests,
@@ -273,6 +274,9 @@ class SettingsVirl: Codable, ObservableObject {
     var streamVersion: Int = virlStreamVersion
     var micVersion: Int = virlMicVersion
     @Published var theme: SettingsVirlTheme = .virl
+    @Published var evenVoice: Bool = true
+    @Published var smoothWalking: Bool = true
+    var smoothVersion: Int = virlSmoothVersion
 
     enum CodingKeys: CodingKey {
         case buttons
@@ -335,6 +339,9 @@ class SettingsVirl: Codable, ObservableObject {
         case streamVersion
         case micVersion
         case theme
+        case evenVoice
+        case smoothWalking
+        case smoothVersion
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -399,6 +406,9 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.streamVersion, streamVersion)
         try container.encode(.micVersion, micVersion)
         try container.encode(.theme, theme)
+        try container.encode(.evenVoice, evenVoice)
+        try container.encode(.smoothWalking, smoothWalking)
+        try container.encode(.smoothVersion, smoothVersion)
     }
 
     init() {}
@@ -466,6 +476,9 @@ class SettingsVirl: Codable, ObservableObject {
         streamVersion = container.decode(.streamVersion, Int.self, 0)
         micVersion = container.decode(.micVersion, Int.self, 0)
         theme = container.decode(.theme, SettingsVirlTheme.self, .virl)
+        evenVoice = container.decode(.evenVoice, Bool.self, true)
+        smoothWalking = container.decode(.smoothWalking, Bool.self, true)
+        smoothVersion = container.decode(.smoothVersion, Int.self, 0)
     }
 
     func migrate() -> Bool {

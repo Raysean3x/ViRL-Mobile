@@ -76,6 +76,29 @@ private struct LoudPlaceView: View {
     }
 }
 
+private struct EvenVoiceView: View {
+    @ObservedObject var virl: SettingsVirl
+
+    var body: some View {
+        VirlCardView {
+            Toggle(isOn: $virl.evenVoice) {
+                Text("Even voice volume")
+                    .font(.system(size: 14))
+            }
+            .foregroundStyle(.white)
+            .onChange(of: virl.evenVoice) { on in
+                evenVoice.setEnabled(on: on)
+            }
+        }
+        Text("""
+        Brings you up when you talk quietly and eases you down when you yell. Turn it off if you \
+        stream music.
+        """)
+        .font(.system(size: 12))
+        .foregroundStyle(VirlTheme.soft)
+    }
+}
+
 struct VirlMicPanelView: View {
     let model: Model
     @ObservedObject var mics: SettingsMics
@@ -117,6 +140,7 @@ struct VirlMicPanelView: View {
                 """)
                 .font(.system(size: 12))
                 .foregroundStyle(VirlTheme.soft)
+                EvenVoiceView(virl: model.database.virl)
                 LoudPlaceView(virl: model.database.virl)
                 NavigationLink {
                     QuickButtonMicView(model: model, mics: mics, modelMic: modelMic)

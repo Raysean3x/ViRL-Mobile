@@ -93,6 +93,7 @@ class Gimbal {
             }
         case .undocked:
             stopAccessoryEventsHandler()
+            model.setGimbalDocked(on: false)
         default:
             break
         }
@@ -101,6 +102,7 @@ class Gimbal {
     private func startAccessoryEventsHandler(accessory: DockAccessory) {
         stopAccessoryEventsHandler()
         self.accessory = accessory
+        model.setGimbalDocked(on: true)
         shutterCount = 0
         accessoryTask = Task { [weak self] in
             do {

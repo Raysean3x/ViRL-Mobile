@@ -184,6 +184,12 @@ final class Processor: @unchecked Sendable {
         }
     }
 
+    func setVideoStabilization(mode: AVCaptureVideoStabilizationMode) {
+        processorControlQueue.async {
+            self.video.setVideoStabilization(mode: mode)
+        }
+    }
+
     func setCameraControls(enabled: Bool) {
         processorControlQueue.async {
             self.video.setCameraControl(enabled: enabled)

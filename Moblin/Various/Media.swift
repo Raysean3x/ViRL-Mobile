@@ -822,6 +822,10 @@ final class Media: NSObject, @unchecked Sendable {
         processor?.setSceneSwitchTransition(sceneSwitchTransition: sceneSwitchTransition)
     }
 
+    func setVideoStabilization(mode: AVCaptureVideoStabilizationMode) {
+        processor?.setVideoStabilization(mode: mode)
+    }
+
     func setCameraControls(enabled: Bool) {
         processor?.setCameraControls(enabled: enabled)
     }

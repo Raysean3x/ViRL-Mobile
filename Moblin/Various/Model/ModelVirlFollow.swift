@@ -248,6 +248,7 @@ extension Model: SubjectFollowerDelegate {
     nonisolated func subjectFollowerGimbal(state: OsmoMobileState) {
         DispatchQueue.main.async {
             self.virlFollow.gimbal = state
+            self.gimbalConnectionChanged()
             if state != .connected {
                 self.virlFollow.batteryPercent = nil
                 if state != .off, !self.virlFollow.on {
