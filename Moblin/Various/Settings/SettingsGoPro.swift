@@ -126,6 +126,7 @@ class SettingsGoProDevice: Codable, Identifiable, ObservableObject, Named {
     @Published var lens: SettingsGoProLens = .auto
     @Published var autoRestartStream: Bool = false
     @Published var isStarted: Bool = false
+    var toolkitId: String = ""
     @Published var state: GoProDeviceState?
     let autoRestartStreamTimer = MainTimer()
 
@@ -147,6 +148,7 @@ class SettingsGoProDevice: Codable, Identifiable, ObservableObject, Named {
         case lens
         case autoRestartStream
         case isStarted
+        case toolkitId
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -166,6 +168,7 @@ class SettingsGoProDevice: Codable, Identifiable, ObservableObject, Named {
         try container.encode(.lens, lens)
         try container.encode(.autoRestartStream, autoRestartStream)
         try container.encode(.isStarted, isStarted)
+        try container.encode(.toolkitId, toolkitId)
     }
 
     required init(from decoder: any Decoder) throws {
@@ -184,7 +187,8 @@ class SettingsGoProDevice: Codable, Identifiable, ObservableObject, Named {
         bitrate = container.decode(.bitrate, UInt32.self, 6_000_000)
         lens = container.decode(.lens, SettingsGoProLens.self, .auto)
         autoRestartStream = container.decode(.autoRestartStream, Bool.self, false)
-        isStarted = container.decode(.isStarted, Bool.self, false)
+        toolkitId = container.decode(.toolkitId, String.self, "")
+        isStarted = toolkitId.isEmpty && container.decode(.isStarted, Bool.self, false)
     }
 
     func canStartLive(_ isConnectedToIpv4WiFi: Bool) -> Bool {

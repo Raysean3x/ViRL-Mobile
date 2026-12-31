@@ -217,6 +217,10 @@ extension OpenGopro_ResponseGetApEntries.ScanEntry {
         scanEntryFlags & Int32(OpenGopro_EnumScanEntryFlags.scanFlagConfigured.rawValue) != 0
     }
 
+    func isAuthenticated() -> Bool {
+        scanEntryFlags & Int32(OpenGopro_EnumScanEntryFlags.scanFlagAuthenticated.rawValue) != 0
+    }
+
     func isUnsupportedType() -> Bool {
         scanEntryFlags & Int32(OpenGopro_EnumScanEntryFlags.scanFlagUnsupportedType.rawValue) != 0
     }

@@ -606,6 +606,7 @@ final class Model: NSObject, ObservableObject {
     let virlClips = VirlClips()
     let virlRaid = VirlRaidState()
     let calls = VirlCalls()
+    let goPros = VirlGoPros()
     let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()
     let moblink = Moblink()

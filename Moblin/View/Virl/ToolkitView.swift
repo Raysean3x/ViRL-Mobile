@@ -412,6 +412,22 @@ struct ToolkitView: View {
         .buttonStyle(.plain)
     }
 
+    private func goProTile() -> some View {
+        NavigationLink {
+            VirlGoProView(model: model,
+                          goPro: model.database.goPro,
+                          goPros: model.goPros,
+                          toolkit: toolkit)
+                .virlPanel()
+        } label: {
+            VirlTileLabel(title: String(localized: "GoPros"),
+                          image: "camera.fill",
+                          status: String(localized: "Send to this PC"),
+                          height: 74)
+        }
+        .buttonStyle(.plain)
+    }
+
     private func tiles() -> some View {
         VirlTileGrid(columns: 2) {
             VirlTileButton(title: String(localized: "Ingests"),
@@ -429,6 +445,7 @@ struct ToolkitView: View {
                 model.toggleShowingPanel(type: .obs, panel: .obs)
             }
             peopleTile()
+            goProTile()
             VirlTileButton(title: String(localized: "Check again"),
                            image: "arrow.clockwise",
                            status: String(localized: "Connection"),

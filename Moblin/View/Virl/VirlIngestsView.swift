@@ -66,6 +66,8 @@ private struct IngestTileView: View {
             "person.fill"
         } else if device.kind == "pc" {
             "desktopcomputer"
+        } else if device.kind == "gopro" {
+            "camera.fill"
         } else {
             "iphone"
         }

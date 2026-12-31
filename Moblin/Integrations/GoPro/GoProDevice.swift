@@ -7,12 +7,24 @@ enum GoProDeviceState: Equatable {
     case connecting
     case pairing
     case settingUpWifi
+    case choosingWifi
     case wifiSetupFailed
     case configuring
     case startingStream
     case streaming
     case stoppingStream
     case failed
+}
+
+struct GoProNetwork: Identifiable, Equatable {
+    var id: String {
+        name
+    }
+
+    let name: String
+    let bars: Int32
+    let isLocked: Bool
+    let isConfigured: Bool
 }
 
 private let startLiveStreamTimeout = 90.0
@@ -29,6 +41,7 @@ private let batteryPollKeepAlives = 10
 @MainActor
 protocol GoProDeviceDelegate: AnyObject {
     func goProDeviceStreamingState(_ device: GoProDevice, state: GoProDeviceState)
+    func goProDeviceNetworks(_ device: GoProDevice, networks: [GoProNetwork])
 }
 
 @MainActor
@@ -59,6 +72,8 @@ final class GoProDevice: NSObject {
     private var scanTotalEntries: Int32 = 0
     private var scanFetchedEntries: Int32 = 0
     private var scanMatch: OpenGopro_ResponseGetApEntries.ScanEntry?
+    private var scanEntries: [OpenGopro_ResponseGetApEntries.ScanEntry] = []
+    private var isPasswordNew = false
     private var supportedLenses: [OpenGopro_EnumLens]?
 
     private let operationTimeoutTimer = MainTimer()
@@ -87,9 +102,7 @@ final class GoProDevice: NSObject {
         self.deviceId = deviceId
         resetConnection()
         setState(state: .discovering)
-        operationTimeoutTimer.startSingleShot(timeout: startLiveStreamTimeout) { [weak self] in
-            self?.fail()
-        }
+        startOperationTimeout()
         centralManager = CBCentralManager(delegate: self, queue: .main)
     }
 
@@ -139,6 +152,8 @@ final class GoProDevice: NSObject {
         scanTotalEntries = 0
         scanFetchedEntries = 0
         scanMatch = nil
+        scanEntries = []
+        isPasswordNew = false
         supportedLenses = nil
     }
 
@@ -205,12 +220,61 @@ final class GoProDevice: NSObject {
         )
     }
 
+    func chooseWifi(ssid: String, password: String) {
+        guard state == .choosingWifi else {
+            return
+        }
+        wifiSsid = ssid
+        wifiPassword = password
+        isPasswordNew = !password.isEmpty
+        scanMatch = scanEntries.first { $0.ssid == ssid }
+        setState(state: .settingUpWifi)
+        startOperationTimeout()
+        wifiTimeoutTimer.startSingleShot(timeout: wifiScanTimeout) { [weak self] in
+            self?.fail(state: .wifiSetupFailed)
+        }
+        connectToScannedWifi()
+    }
+
+    private func startOperationTimeout() {
+        operationTimeoutTimer.startSingleShot(timeout: startLiveStreamTimeout) { [weak self] in
+            self?.fail()
+        }
+    }
+
+    private func offerNetworks() {
+        var networks: [String: GoProNetwork] = [:]
+        for entry in scanEntries where !entry.ssid.isEmpty && !entry.isUnsupportedType() {
+            let known = networks[entry.ssid]
+            networks[entry.ssid] = GoProNetwork(
+                name: entry.ssid,
+                bars: max(entry.signalStrengthBars, known?.bars ?? 0),
+                isLocked: entry.isAuthenticated(),
+                isConfigured: entry.isConfigured() || known?.isConfigured == true
+            )
+        }
+        guard !networks.isEmpty else {
+            fail(state: .wifiSetupFailed)
+            return
+        }
+        operationTimeoutTimer.stop()
+        wifiTimeoutTimer.stop()
+        setState(state: .choosingWifi)
+        delegate?.goProDeviceNetworks(self, networks: networks.values.sorted {
+            ($1.bars, $0.name) < ($0.bars, $1.name)
+        })
+    }
+
     private func connectToScannedWifi() {
+        guard !wifiSsid.isEmpty else {
+            offerNetworks()
+            return
+        }
         guard let scanMatch, !scanMatch.isUnsupportedType() else {
             fail(state: .wifiSetupFailed)
             return
         }
-        if scanMatch.isConfigured() {
+        if scanMatch.isConfigured(), !isPasswordNew {
             send(
                 goProConnectToProvisionedWifiMessage(ssid: wifiSsid),
                 to: goProNetworkManagementId
@@ -380,7 +444,8 @@ final class GoProDevice: NSObject {
             fail(state: .wifiSetupFailed)
             return
         }
-        if scanMatch == nil {
+        scanEntries += response.entries
+        if scanMatch == nil, !wifiSsid.isEmpty {
             scanMatch = response.entries.first(where: { $0.ssid == wifiSsid })
         }
         scanFetchedEntries += Int32(response.entries.count)

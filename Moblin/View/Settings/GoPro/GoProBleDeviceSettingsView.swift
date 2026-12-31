@@ -12,6 +12,8 @@ func formatGoProDeviceState(_ state: GoProDeviceState?) -> String {
         String(localized: "Pairing")
     case .settingUpWifi:
         String(localized: "Setting up WiFi")
+    case .choosingWifi:
+        String(localized: "Waiting for WiFi")
     case .wifiSetupFailed:
         String(localized: "WiFi setup failed")
     case .configuring:

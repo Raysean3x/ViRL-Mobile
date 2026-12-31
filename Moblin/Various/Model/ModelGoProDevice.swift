@@ -2,6 +2,14 @@ import Foundation
 
 extension Model {
     func startGoProDeviceLiveStream(device: SettingsGoProDevice) {
+        if device.isForToolkit() {
+            startToolkitGoPro(device: device)
+        } else {
+            startGoProDeviceNow(device: device)
+        }
+    }
+
+    func startGoProDeviceNow(device: SettingsGoProDevice) {
         if !goProDevices.keys.contains(device.id) {
             let goProDevice = GoProDevice()
             goProDevice.delegate = self
@@ -129,11 +137,24 @@ extension Model {
 }
 
 extension Model: GoProDeviceDelegate {
+    func goProDeviceNetworks(_ goProDevice: GoProDevice, networks: [GoProNetwork]) {
+        guard let device = getGoProDeviceSettings(goProDevice), device.isForToolkit() else {
+            goProDevice.stopLiveStream()
+            return
+        }
+        goPros.networks[device.id] = networks
+    }
+
     func goProDeviceStreamingState(_ goProDevice: GoProDevice, state: GoProDeviceState) {
         guard let device = getGoProDeviceSettings(goProDevice) else {
             return
         }
+        let before = device.state
         device.state = state
+        if device.isForToolkit() {
+            toolkitGoProChanged(device: device, before: before, state: state)
+            return
+        }
         switch state {
         case .connecting:
             makeToast(title: String(localized: "Connecting to GoPro \(device.name)"))
