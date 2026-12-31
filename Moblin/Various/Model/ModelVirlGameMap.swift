@@ -215,6 +215,10 @@ extension Model {
     }
 
     private func addGameMapHome(location: CLLocation) {
+        guard !isLocationInPrivacyRegion(location: location) else {
+            makeToast(title: String(localized: "The map already hides around here"))
+            return
+        }
         let angle = Double.random(in: 0 ..< 2 * .pi)
         let shift = Double.random(in: 0 ... homeShiftMeters)
         let center = location.coordinate.translateMeters(x: cos(angle) * shift, y: sin(angle) * shift)

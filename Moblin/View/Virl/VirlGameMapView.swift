@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 
 private extension GameMapColor {
@@ -204,6 +205,60 @@ private struct DestinationView: View {
     }
 }
 
+private struct HiddenPlaceRowView: View {
+    let model: Model
+    let region: SettingsPrivacyRegion
+    let onDelete: () -> Void
+    @State private var name = ""
+
+    private func whereText() -> String? {
+        guard let me = model.gameMap.location.getLatestKnownLocation()
+            ?? model.locationManager.getLatestKnownLocation()
+        else {
+            return nil
+        }
+        guard !region.contains(coordinate: me.coordinate) else {
+            return String(localized: "You're here now")
+        }
+        let place = CLLocation(latitude: region.latitude, longitude: region.longitude)
+        let distance = Measurement(value: me.distance(from: place), unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .road))
+        return String(localized: "\(distance) from you")
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "eye.slash.fill")
+                .foregroundStyle(VirlTheme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                TextField("Name it, like Home", text: $name)
+                    .submitLabel(.done)
+                    .onChange(of: name) { name in
+                        region.name = name.isEmpty ? nil : name
+                    }
+                if let whereText = whereText() {
+                    Text(whereText)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Button {
+                onDelete()
+            } label: {
+                Image(systemName: "trash")
+                    .foregroundStyle(VirlTheme.bad)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop hiding this place")
+        }
+        .onAppear {
+            name = region.name ?? ""
+        }
+    }
+}
+
 struct VirlGameMapView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
@@ -211,6 +266,8 @@ struct VirlGameMapView: View {
     @ObservedObject var database: SettingsLocation
     @ObservedObject var location: Location
     @State private var presentingHome = false
+    @State private var presentingDelete = false
+    @State private var regionToDelete: UUID?
 
     init(model: Model, virl: SettingsVirl, gameMap: GameMapState) {
         self.model = model
@@ -227,6 +284,12 @@ struct VirlGameMapView: View {
             virl.gameMap.askedHome = true
             model.setGameMap(on: on)
         }
+    }
+
+    private func deleteHiddenPlace() {
+        database.privacyRegions.removeAll { $0.id == regionToDelete }
+        regionToDelete = nil
+        model.reloadLocation()
     }
 
     private func looks() -> some View {
@@ -277,13 +340,20 @@ struct VirlGameMapView: View {
                 Text(gameMap.waitingForHome ? "Finding where you are…" : "Hide the map around here")
             }
             .disabled(!virl.gameMap.isOn || gameMap.waitingForHome)
-            if !database.privacyRegions.isEmpty {
-                NavigationLink {
-                    LocationSettingsView(location: database,
-                                         locationManager: model.locationManager,
-                                         stream: Binding(get: { model.stream }, set: { model.stream = $0 }))
-                } label: {
-                    Text("Hidden places: \(database.privacyRegions.count)")
+            .confirmationDialog("Stop hiding this place?",
+                                isPresented: $presentingDelete,
+                                titleVisibility: .visible)
+            {
+                Button("Stop hiding it", role: .destructive) {
+                    deleteHiddenPlace()
+                }
+            } message: {
+                Text("Viewers can see you there again, on the map or anything else that shows where you are.")
+            }
+            ForEach(database.privacyRegions) { region in
+                HiddenPlaceRowView(model: model, region: region) {
+                    regionToDelete = region.id
+                    presentingDelete = true
                 }
             }
             Picker("Show me", selection: $virl.gameMap.delayMinutes) {

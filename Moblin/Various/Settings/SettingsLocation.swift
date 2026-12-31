@@ -6,6 +6,7 @@ class SettingsPrivacyRegion: Codable, Identifiable {
     var longitude: Double = 0
     var latitudeDelta: Double = 30
     var longitudeDelta: Double = 30
+    var name: String?
 }
 
 private func formatMeters(value: Int) -> String {
