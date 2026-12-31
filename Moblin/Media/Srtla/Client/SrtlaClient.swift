@@ -227,6 +227,16 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         }
     }
 
+    func isSendingHome() -> Bool {
+        srtlaClientQueue.sync {
+            let now = ContinuousClock.now
+            let isHostHome = isPrivateIpv4(host: host)
+            return remoteConnections.contains {
+                $0.isAlive(now: now) && ($0.isHome || (isHostHome && $0.link == nil))
+            }
+        }
+    }
+
     func connectionStatistics() -> [BondingConnection] {
         var connections: [BondingConnection] = []
         srtlaClientQueue.sync {

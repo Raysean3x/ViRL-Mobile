@@ -39,6 +39,9 @@ extension Model {
             makeWarningToast(title: String(localized: "\(device.name) isn't connected"))
             return
         }
+        guard device.name == database.virl.deviceName || allowPlus(reason: .devices) else {
+            return
+        }
         toolkit.selecting = device.id
         Task { @MainActor in
             do {

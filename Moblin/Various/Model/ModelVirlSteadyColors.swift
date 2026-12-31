@@ -24,6 +24,9 @@ private func sendGains(device: AVCaptureDevice, effect: SteadyColorsEffect) {
 
 extension Model {
     func setSteadyColors(on: Bool) {
+        guard !on || allowPlus(reason: .steady) else {
+            return
+        }
         database.virl.steadyColors = on
         updateSteadyColors()
         sceneUpdated(updateRemoteScene: false)
@@ -54,6 +57,9 @@ extension Model {
     }
 
     func setSteadyBrightness(on: Bool) {
+        guard !on || allowPlus(reason: .steady) else {
+            return
+        }
         database.virl.steadyBrightness = on
         updateSteadyBrightness()
         sceneUpdated(updateRemoteScene: false)

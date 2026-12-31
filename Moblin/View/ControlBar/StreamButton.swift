@@ -124,6 +124,9 @@ private struct StartButtonView: View {
     @State private var presentingGoLiveConfirm = false
 
     private func start() {
+        guard model.allowGoLive() else {
+            return
+        }
         model.startStream()
         if model.isGoLiveNotificationConfigured() {
             presentingGoLiveNotificationConfirm = true

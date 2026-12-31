@@ -92,6 +92,10 @@ final class Media: NSObject, @unchecked Sendable {
         srtlaClient?.logStatistics()
     }
 
+    func isSendingHome() -> Bool {
+        srtlaClient?.isSendingHome() ?? false
+    }
+
     func srtlaConnectionStatistics() -> [BondingConnection]? {
         srtlaClient?.connectionStatistics()
     }

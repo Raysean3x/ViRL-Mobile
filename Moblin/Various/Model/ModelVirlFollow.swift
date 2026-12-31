@@ -29,7 +29,7 @@ extension Model {
     }
 
     func setFollowMe(on: Bool) {
-        guard on != virlFollow.on else {
+        guard on != virlFollow.on, !on || allowPlus(reason: .followMe) else {
             return
         }
         virlFollow.on = on

@@ -550,6 +550,7 @@ final class Model: NSObject, ObservableObject {
     let discord = VirlDiscordState()
     let virlNight = VirlNightState()
     let virlRecap = VirlRecapState()
+    let virlPlus = VirlPlusState()
     var twitchStreamStartTime: Date?
     let signalMap = SignalMapProvider()
     let gameMap = GameMapState()
@@ -1134,6 +1135,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     func setup() {
+        setupPlus()
         battery.level = Double(UIDevice.current.batteryLevel)
         bluetoothCentralManger = CBCentralManager(delegate: self, queue: .main)
         deleteTrash()
@@ -1907,6 +1909,7 @@ final class Model: NSObject, ObservableObject {
         let monotonicNow = ContinuousClock.now
         updateDigitalClock(now: now)
         removeOldChatMessages(now: monotonicNow)
+        updatePlusHours(now: monotonicNow)
         guard !inServiceBackground else {
             return
         }

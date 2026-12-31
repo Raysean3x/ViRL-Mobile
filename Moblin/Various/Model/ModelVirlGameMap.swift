@@ -93,6 +93,9 @@ extension Model {
     }
 
     func setGameMap(on: Bool) {
+        guard !on || allowPlus(reason: .gameMap) else {
+            return
+        }
         database.virl.gameMap.isOn = on
         gameMapChanged()
         if on {

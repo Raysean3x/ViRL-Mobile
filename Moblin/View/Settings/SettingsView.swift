@@ -268,6 +268,7 @@ private struct SettingsContentView: View {
 
     private func connection() -> some View {
         VirlTileGrid {
+            VirlPlusTileView(model: model)
             VirlTileLink(title: String(localized: "ViRL Toolkit"), image: "desktopcomputer") {
                 ToolkitView(model: model, virl: database.virl, toolkit: model.toolkit)
             }
