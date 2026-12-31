@@ -197,6 +197,7 @@ final class Media: NSObject, @unchecked Sendable {
     func srtStartStream(
         isSrtla: Bool,
         url: String,
+        homeHost: String?,
         reconnectTime: Double,
         targetBitrate: UInt32,
         adaptiveBitrateAlgorithm: SettingsStreamSrtAdaptiveBitrateAlgorithm?,
@@ -214,6 +215,7 @@ final class Media: NSObject, @unchecked Sendable {
         srtUrl = url
         srtInitStream(
             isSrtla: isSrtla,
+            homeHost: homeHost,
             targetBitrate: targetBitrate,
             adaptiveBitrateAlgorithm: adaptiveBitrateAlgorithm,
             latency: latency,
@@ -232,6 +234,7 @@ final class Media: NSObject, @unchecked Sendable {
 
     private func srtInitStream(
         isSrtla: Bool,
+        homeHost: String?,
         targetBitrate: UInt32,
         adaptiveBitrateAlgorithm: SettingsStreamSrtAdaptiveBitrateAlgorithm?,
         latency: Int32,
@@ -262,7 +265,8 @@ final class Media: NSObject, @unchecked Sendable {
             networkInterfaceNames: networkInterfaceNames,
             connectionPriorities: connectionPriorities,
             srtImplementation: srtImplementation,
-            srtlaImplementation: srtlaImplementation
+            srtlaImplementation: srtlaImplementation,
+            homeHost: homeHost
         )
         srtSetAdaptiveBitrateAlgorithm(
             targetBitrate: targetBitrate,

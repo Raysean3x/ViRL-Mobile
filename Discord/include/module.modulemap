@@ -1,0 +1,6 @@
+module CVirlDiscord {
+    header "virldiscord.h"
+    link "virldiscord"
+    link framework "Security"
+    export *
+}

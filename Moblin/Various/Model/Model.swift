@@ -546,6 +546,7 @@ final class Model: NSObject, ObservableObject {
     let virlState = VirlState()
     let virlFollow = VirlFollowState()
     let voice = VoiceTalkState()
+    let discord = VirlDiscordState()
     let virlNight = VirlNightState()
     let virlRecap = VirlRecapState()
     var twitchStreamStartTime: Date?
@@ -1577,6 +1578,7 @@ final class Model: NSObject, ObservableObject {
 
     private func handleIpStatusUpdate(statuses: [IPMonitor.Status]) {
         statusOther.ipStatuses = statuses
+        toolkitNetworkChanged()
         for status in statuses where status.interfaceType == .wiredEthernet {
             for stream in database.streams
                 where !stream.srt.connectionPriorities.priorities.contains(where: { $0.name == status.name })

@@ -307,6 +307,11 @@ private struct SettingsContentView: View {
             VirlTileLink(title: String(localized: "Game map"), image: "map.fill") {
                 VirlGameMapView(model: model, virl: database.virl, gameMap: model.gameMap)
             }
+            if isDiscordAvailable {
+                VirlTileLink(title: String(localized: "Discord"), image: "headphones") {
+                    VirlDiscordView(model: model, virl: database.virl, discord: model.discord)
+                }
+            }
             VirlTileLink(title: String(localized: "Gimbal"), image: "iphone.dock.motorized.viewfinder") {
                 GimbalSettingsView(model: model, gimbal: database.gimbal)
             }

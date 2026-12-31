@@ -21,6 +21,7 @@ class VoiceTalkState: ObservableObject {
     @Published var viewersMuted = false
     @Published var headphones = false
     var wantsPrivate = false
+    var isOwnRoom = false
     let publicTimer = MainTimer()
     var checking = false
     var checkTime: ContinuousClock.Instant?
@@ -45,6 +46,16 @@ extension Model {
             return
         }
         startVoiceTalk(request: request)
+        voice.isOwnRoom = true
+    }
+
+    func moveVoiceTalk() {
+        guard voice.on, voice.isOwnRoom, let request = makeVoiceTalkRequest() else {
+            return
+        }
+        voice.room = nil
+        voiceTalk.start(request: request, plays: voice.headphones)
+        updateVoiceMute()
     }
 
     func joinVoiceTalk(invite: VoiceTalkInvite) {
@@ -79,6 +90,7 @@ extension Model {
 
     func updateVoiceMute() {
         voiceTalk.setSends(on: voice.on && !audio.muted)
+        updateDiscordSound()
     }
 
     func updateVoiceHeadphones() {
@@ -87,6 +99,7 @@ extension Model {
         if voice.on {
             voiceTalk.setPlays(on: voice.headphones)
         }
+        updateDiscordHeadphones()
     }
 
     func checkVoiceInvite() {
@@ -125,6 +138,7 @@ extension Model {
         updateVoiceHeadphones()
         voiceTalk.delegate = self
         voice.on = true
+        voice.isOwnRoom = false
         voice.invite = nil
         voiceTalk.start(request: request, plays: voice.headphones)
         updateVoiceMute()

@@ -227,9 +227,11 @@ extension Model {
         let srt = stream.srt
         payloadSize = srt.mpegtsPacketsPerPacket() * MpegTsPacket.size
         previousSrtDroppedPacketsTotal = 0
+        let route = toolkitRoute(stream: stream)
         media.srtStartStream(
             isSrtla: stream.isSrtla(),
-            url: stream.url,
+            url: route?.url ?? stream.url,
+            homeHost: route?.homeHost,
             reconnectTime: 5,
             targetBitrate: stream.bitrate,
             adaptiveBitrateAlgorithm: srt.adaptiveBitrateEnabled

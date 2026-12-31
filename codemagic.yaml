@@ -18,6 +18,16 @@ workflows:
           sed -i '' "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = ${PROJECT_BUILD_NUMBER:-1}/" Config/Base.xcconfig
           grep VERSION Config/Base.xcconfig
           xcodebuild -version
+      - name: Discord
+        script: |
+          cp Config/User.xcconfig User.before
+          if utils/build_discord.sh > discord.log 2>&1; then
+            echo "DISCORD: ready"
+          else
+            cp User.before Config/User.xcconfig
+            tail -40 discord.log
+            echo "DISCORD: failed. This build goes on without it."
+          fi
       - name: Build
         script: |
           xcodebuild -downloadComponent MetalToolchain || echo "Metal toolchain download failed"
@@ -38,6 +48,7 @@ workflows:
     artifacts:
       - ViRL-Mobile.ipa
       - build.log
+      - discord.log
 
   virl-mobile-store:
     name: ViRL Mobile for TestFlight and the App Store

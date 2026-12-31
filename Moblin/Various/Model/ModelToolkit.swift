@@ -167,6 +167,23 @@ struct ToolkitError: LocalizedError {
     }
 }
 
+struct ToolkitRoute: Equatable {
+    let url: String
+    let homeHost: String
+
+    init?(homeUrl: String, awayUrl: String) {
+        guard let home = URLComponents(string: homeUrl), let away = URLComponents(string: awayUrl),
+              home.scheme == "srtla", away.scheme == "srtla", home.port == away.port,
+              home.query == away.query, let homeHost = home.host, let awayHost = away.host,
+              isPrivateIpv4(host: homeHost), homeHost != awayHost
+        else {
+            return nil
+        }
+        url = awayUrl
+        self.homeHost = homeHost
+    }
+}
+
 @MainActor
 class ToolkitProvider: ObservableObject {
     @Published var state: ToolkitState = .none
@@ -189,6 +206,7 @@ class ToolkitProvider: ObservableObject {
     var browser: NWBrowser?
     var refreshing = false
     var lastRefresh: ContinuousClock.Instant?
+    let networkTimer = MainTimer()
 }
 
 func isToolkitPage(url: String) -> Bool {
@@ -380,6 +398,22 @@ extension Model {
         return useHome && !virl.homeUrl.isEmpty ? virl.homeUrl : virl.awayUrl
     }
 
+    func toolkitRoute(stream: SettingsStream) -> ToolkitRoute? {
+        guard stream.id == database.virl.streamId else {
+            return nil
+        }
+        return ToolkitRoute(homeUrl: database.virl.homeUrl, awayUrl: database.virl.awayUrl)
+    }
+
+    func toolkitNetworkChanged() {
+        guard database.virl.isPaired(), isAppActive || isLive else {
+            return
+        }
+        toolkit.networkTimer.startSingleShot(timeout: 1.5) { [weak self] in
+            self?.refreshToolkit(force: true)
+        }
+    }
+
     func useToolkitStream() {
         let stream: SettingsStream
         if let existing = toolkitStream() {
@@ -534,7 +568,12 @@ extension Model {
             toolkit.control = nil
         }
         if toolkit.state != state {
+            let hasMoved = (toolkit.state == .home && state == .away) ||
+                (toolkit.state == .away && state == .home)
             toolkit.state = state
+            if hasMoved {
+                moveVoiceTalk()
+            }
         }
         if !isLive, let stream = toolkitStream() {
             let url = toolkitStreamUrl()

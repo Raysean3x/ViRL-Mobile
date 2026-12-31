@@ -91,6 +91,7 @@ class RemoteConnection: @unchecked Sendable {
         }
     }
 
+    let isHome: Bool
     let relayId: UUID?
     private let relayName: String?
 
@@ -104,6 +105,7 @@ class RemoteConnection: @unchecked Sendable {
         interface: NWInterface?,
         networkInterfaces: SrtlaNetworkInterfaces,
         priority: Float,
+        isHome: Bool = false,
         relayId: UUID? = nil,
         relayName: String? = nil
     ) {
@@ -113,6 +115,7 @@ class RemoteConnection: @unchecked Sendable {
         self.interface = interface
         self.networkInterfaces = networkInterfaces
         self.priority = priority
+        self.isHome = isHome
         self.relayId = relayId
         self.relayName = relayName
     }
@@ -176,6 +179,18 @@ class RemoteConnection: @unchecked Sendable {
                 return score
             }
         }
+    }
+
+    func isRegistered() -> Bool {
+        state == .registered
+    }
+
+    func isSteady(now: ContinuousClock.Instant) -> Bool {
+        guard state == .registered, priority > 0 else {
+            return false
+        }
+        let isAnswering = packetsInFlight.isEmpty || latestReceivedTime.duration(to: now) < .milliseconds(500)
+        return isAnswering && windowSize > windowStableMinimum * windowMultiply
     }
 
     func isEnabled() -> Bool {

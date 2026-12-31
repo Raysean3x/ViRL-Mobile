@@ -124,23 +124,28 @@ private struct VoiceQueue {
         samples.count - position
     }
 
-    mutating func append(_ new: [Float]) {
+    mutating func append(_ new: [Float], scale: Int) {
         if position > 0 {
             samples.removeFirst(position)
             position = 0
         }
         samples += new
-        if samples.count > mostSamples {
-            samples.removeFirst(samples.count - startSamples)
+        if samples.count > mostSamples * scale {
+            samples.removeFirst(samples.count - startSamples * scale)
         }
     }
 }
 
 struct VoiceMixer {
     private var queues: [Int: VoiceQueue] = [:]
+    private let scale: Int
+
+    init(sampleRate: Double = voiceSampleRate) {
+        scale = Int(sampleRate / voiceSampleRate)
+    }
 
     mutating func append(speaker: Int, samples: [Float]) {
-        queues[speaker, default: VoiceQueue()].append(samples)
+        queues[speaker, default: VoiceQueue()].append(samples, scale: scale)
     }
 
     mutating func keep(speakers: Set<Int>) {
@@ -154,7 +159,7 @@ struct VoiceMixer {
                 continue
             }
             queues[speaker] = nil
-            if !queue.playing, queue.count >= startSamples {
+            if !queue.playing, queue.count >= startSamples * scale {
                 queue.playing = true
             }
             if queue.playing {

@@ -47,6 +47,8 @@ class SrtlaClient: NSObject, @unchecked Sendable {
     private var host: String = ""
     private var port: Int = 0
     private var groupId: Data?
+    private let homeHost: String?
+    private var homeRoute = SrtlaHomeRoute()
 
     private var totalByteCount: Int64 = 0
     private var networkInterfaces: SrtlaNetworkInterfaces
@@ -64,7 +66,8 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         networkInterfaceNames: [SettingsNetworkInterfaceName],
         connectionPriorities: SettingsStreamSrtConnectionPriorities,
         srtImplementation: SettingsStreamSrtImplementation,
-        srtlaImplementation: SettingsStreamSrtlaImplementation
+        srtlaImplementation: SettingsStreamSrtlaImplementation,
+        homeHost: String? = nil
     ) {
         self.delegate = delegate
         self.passThrough = passThrough
@@ -74,6 +77,7 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         self.connectionPriorities = .init()
         self.srtImplementation = srtImplementation
         self.srtlaImplementation = srtlaImplementation
+        self.homeHost = homeHost
         super.init()
         setNetworkInterfaceNames(networkInterfaceNames: networkInterfaceNames)
         updateConnectionPriorities(connectionPriorities: connectionPriorities)
@@ -221,8 +225,18 @@ class SrtlaClient: NSObject, @unchecked Sendable {
                 guard let byteCount = connection.getDataSentDelta() else {
                     continue
                 }
+                let name = connection.typeString
+                if homeHost != nil, let index = connections.firstIndex(where: { $0.name == name }) {
+                    let other = connections[index]
+                    connections[index] = BondingConnection(
+                        name: name,
+                        usage: other.usage + byteCount,
+                        rtt: byteCount > other.usage ? connection.rtt : other.rtt
+                    )
+                    continue
+                }
                 connections.append(BondingConnection(
-                    name: connection.typeString,
+                    name: name,
                     usage: byteCount,
                     rtt: connection.rtt
                 ))
@@ -317,23 +331,33 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         }
         let interfaceTypes: [NWInterface.InterfaceType] = [.cellular, .wifi, .wiredEthernet]
         for interface in path.uniqueAvailableInterfaces() where interfaceTypes.contains(interface.type) {
-            guard !newRemoteConnections.contains(where: { $0.interface == interface }) else {
-                continue
+            var hosts = [(host, false)]
+            if let homeHost, homeHost != host, interface.type != .cellular {
+                hosts.append((homeHost, true))
             }
-            let name = interfaceName(type: interface.type, interface: interface)
-            newRemoteConnections.append(RemoteConnection(
-                type: interface.type,
-                mpegtsPacketsPerPacket: mpegtsPacketsPerPacket,
-                packetPadding: self.packetPadding,
-                interface: interface,
-                networkInterfaces: networkInterfaces,
-                priority: getConnectionPriority(name: name)
-            ))
-            startRemote(connection: newRemoteConnections.last!,
-                        host: NWEndpoint.Host(host),
-                        port: NWEndpoint.Port(integer: port))
-            if let groupId {
-                newRemoteConnections.last!.register(groupId: groupId)
+            for (host, isHome) in hosts {
+                guard !newRemoteConnections.contains(where: {
+                    $0.interface == interface && $0.isHome == isHome
+                }) else {
+                    continue
+                }
+                let name = interfaceName(type: interface.type, interface: interface)
+                let connection = RemoteConnection(
+                    type: interface.type,
+                    mpegtsPacketsPerPacket: mpegtsPacketsPerPacket,
+                    packetPadding: packetPadding,
+                    interface: interface,
+                    networkInterfaces: networkInterfaces,
+                    priority: getConnectionPriority(name: name),
+                    isHome: isHome
+                )
+                newRemoteConnections.append(connection)
+                startRemote(connection: connection,
+                            host: NWEndpoint.Host(host),
+                            port: NWEndpoint.Port(integer: port))
+                if let groupId {
+                    connection.register(groupId: groupId)
+                }
             }
         }
         remoteConnections = newRemoteConnections.sorted(by: { first, second in
@@ -420,7 +444,23 @@ class SrtlaClient: NSObject, @unchecked Sendable {
         state = .idle
     }
 
+    private func selectHomeConnection() -> RemoteConnection? {
+        guard homeHost != nil else {
+            return nil
+        }
+        let now = ContinuousClock.now
+        let homes = remoteConnections.filter(\.isHome)
+        let steady = homes.filter { $0.isSteady(now: now) }.max { $0.score() < $1.score() }
+        let onlyHome = homeRoute.shouldUseOnlyHome(isRegistered: homes.contains { $0.isRegistered() },
+                                                   isSteady: steady != nil,
+                                                   now: now)
+        return onlyHome ? steady : nil
+    }
+
     private func selectRemoteConnection() -> RemoteConnection? {
+        if let connection = selectHomeConnection() {
+            return connection
+        }
         var selectedConnection: RemoteConnection?
         var selectedScore = -1
         for connection in remoteConnections {

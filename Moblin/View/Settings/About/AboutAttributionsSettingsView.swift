@@ -192,6 +192,22 @@ private struct AboutAttributionsImagesSettingsView: View {
 
 private let codeAttributions: [Attribution] = [
     Attribution(
+        name: "davey",
+        text: [
+            "https://github.com/Snazzah/davey",
+            "-- Copyright (c) 2025 Snazzah",
+            "-- License: MIT",
+        ]
+    ),
+    Attribution(
+        name: "OpenMLS and RustCrypto",
+        text: [
+            "https://github.com/openmls/openmls",
+            "https://github.com/RustCrypto",
+            "-- License: MIT",
+        ]
+    ),
+    Attribution(
         name: "om6-ble-protocol",
         text: [
             "Osmo Mobile 6 Bluetooth protocol",

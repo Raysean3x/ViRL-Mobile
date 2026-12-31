@@ -58,6 +58,8 @@ Data leaves your iPhone only for features you use. Each service has its own priv
   answer.
 - **Google Maps:** if you paste a Google Maps link, the app opens that link to find the route.
 - **Chat pictures:** emotes and profile pictures are loaded from services such as BTTV, FFZ and 7TV.
+- **Discord voice:** if you connect your own bot, your voice goes to the people in the channel you join. If you let
+  viewers hear them, their voices are in your stream and recordings.
 - **Extras you set up yourself:** for example Discord, OpenAI, ElevenLabs, TTS Monster, RealtimeIRL or a web page
   shown on your stream. They get what they need to work, such as a snapshot, a chat message or your location.
 

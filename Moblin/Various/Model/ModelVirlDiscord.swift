@@ -1,0 +1,159 @@
+import SwiftUI
+
+private func discordKeychain() -> Keychain {
+    Keychain(streamId: "bot", server: "Discord", logPrefix: "discord")
+}
+
+@MainActor
+class VirlDiscordState: ObservableObject {
+    @Published var on = false
+    @Published var hasToken = false
+    @Published var state: DiscordState?
+    @Published var problem: String?
+    @Published var headphones = false
+
+    func isInChannel() -> Bool {
+        state?.step == .joining || state?.step == .joined
+    }
+
+    func people() -> [DiscordPerson] {
+        state?.people ?? []
+    }
+}
+
+private func discordProblemText(problem: String) -> String {
+    switch problem {
+    case "token":
+        String(
+            localized: "Discord didn't accept that token. Reset it on Discord's site and paste the new one."
+        )
+    case "refused":
+        String(localized: "Discord refused the connection. Try again later.")
+    case "removed":
+        String(localized: "Your bot was taken out of the channel.")
+    case "join":
+        String(localized: "Couldn't join. Check that your bot may see, join and speak in that channel.")
+    case "encryption":
+        String(localized: "Discord changed how calls are protected. ViRL Mobile needs an update.")
+    case "network":
+        String(localized: "Can't reach Discord. Still trying.")
+    default:
+        String(localized: "Discord stopped working. Turn it off and on again.")
+    }
+}
+
+extension Model {
+    func loadDiscord() {
+        discord.hasToken = discordKeychain().load() != nil
+    }
+
+    func setDiscordToken(token: String) {
+        let token = token.trim()
+        guard !token.isEmpty else {
+            return
+        }
+        discordKeychain().store(value: token)
+        discord.hasToken = true
+        startDiscord()
+    }
+
+    func removeDiscordToken() {
+        stopDiscord()
+        discordKeychain().remove()
+        discord.hasToken = false
+        database.virl.discord = .init()
+        storeSettings()
+    }
+
+    func startDiscord() {
+        guard isDiscordAvailable, let token = discordKeychain().load() else {
+            return
+        }
+        discord.on = true
+        discord.state = nil
+        discord.problem = nil
+        discordCall.delegate = self
+        updateIsBluetoothAudioOutput()
+        discord.headphones = isBluetoothAudioOutput
+        discordCall.start(token: token, plays: discord.headphones)
+        discordCall.setVolume(volume: database.virl.discord.volume)
+        updateDiscordSound()
+    }
+
+    func stopDiscord() {
+        discordCall.stop()
+        discord.on = false
+        discord.state = nil
+        updateDiscordSound()
+    }
+
+    func joinDiscord(server: String, channel: String) {
+        guard let serverId = UInt64(server), let channelId = UInt64(channel) else {
+            return
+        }
+        database.virl.discord.server = server
+        database.virl.discord.channel = channel
+        storeSettings()
+        discord.problem = nil
+        discordCall.join(server: serverId, channel: channelId)
+        if !discord.headphones {
+            makeWarningToast(title: String(localized: "Connect headphones to hear them"),
+                             subTitle: String(localized: "On the speaker, viewers would hear an echo."))
+        }
+    }
+
+    func leaveDiscord() {
+        discordCall.leave()
+    }
+
+    func setDiscordViewersHear(on: Bool) {
+        database.virl.discord.viewersHear = on
+        storeSettings()
+        updateDiscordSound()
+    }
+
+    func setDiscordVolume(volume: Float) {
+        database.virl.discord.volume = volume
+        discordCall.setVolume(volume: volume)
+    }
+
+    func updateDiscordSound() {
+        let isInChannel = discord.on && discord.isInChannel()
+        discordCall.setSends(on: isInChannel && !audio.muted)
+        discordCall.setShares(on: isInChannel && database.virl.discord.viewersHear && !voice.viewersMuted)
+    }
+
+    func updateDiscordHeadphones() {
+        discord.headphones = isBluetoothAudioOutput
+        if discord.on {
+            discordCall.setPlays(on: discord.headphones)
+        }
+    }
+
+    private func setDiscordState(state: DiscordState) {
+        let wasInChannel = discord.isInChannel()
+        let hadProblem = discord.state?.problem
+        discord.state = state
+        if wasInChannel != discord.isInChannel() {
+            updateDiscordSound()
+        }
+        guard state.problem != hadProblem else {
+            return
+        }
+        discord.problem = state.problem.map { discordProblemText(problem: $0) }
+        if let problem = discord.problem, wasInChannel {
+            makeErrorToast(title: String(localized: "Discord"), subTitle: problem)
+        }
+    }
+}
+
+extension Model: DiscordCallDelegate {
+    nonisolated func discordCallState(state: DiscordState) {
+        DispatchQueue.main.async {
+            guard self.discord.on else {
+                return
+            }
+            self.setDiscordState(state: state)
+        }
+    }
+}

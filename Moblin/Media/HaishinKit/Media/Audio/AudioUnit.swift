@@ -575,6 +575,7 @@ final class AudioUnit: NSObject, @unchecked Sendable {
         if speechToTextEnabled {
             processor.delegate.streamAudio(sampleBuffer: sampleBuffer)
         }
+        discordCall.mix(into: sampleBuffer)
         inputSourceFormat = sampleBuffer.formatDescription?.audioStreamBasicDescription
         encoder.appendSampleBuffer(sampleBuffer, presentationTimeStamp)
         processor.recorder.appendAudio(sampleBuffer, presentationTimeStamp)
@@ -636,6 +637,7 @@ extension AudioUnit: AVCaptureAudioDataOutputSampleBufferDelegate {
         }
         loudPlaceHelper.process(sampleBuffer: sampleBuffer)
         voiceTalk.append(sampleBuffer: sampleBuffer)
+        discordCall.append(sampleBuffer: sampleBuffer)
         // Workaround for audio drift on iPhone 15 Pro Max running iOS 17. Probably issue on more models.
         let presentationTimeStamp = syncTimeToHost(processor: processor, sampleBuffer: sampleBuffer)
         if let mixer {
