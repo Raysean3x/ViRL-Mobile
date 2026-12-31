@@ -2052,6 +2052,10 @@ private func addMissingQuickButtonsPageOne(database: Database) {
                                  imageOff: "map",
                                  page: page)
     updateQuickButton(database: database, button: button)
+    button = SettingsQuickButton(type: .discord,
+                                 imageOn: "headphones",
+                                 page: page)
+    updateQuickButton(database: database, button: button)
     button = SettingsQuickButton(type: .hideAll,
                                  imageOn: "eye.slash.fill",
                                  imageOff: "eye.slash",

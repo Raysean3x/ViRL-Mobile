@@ -46,6 +46,7 @@ enum ShowingPanel {
     case virlButtons
     case virlCamera
     case virlIngests
+    case discord
 
     func buttonsBackgroundColor() -> Color {
         if self == .chat {

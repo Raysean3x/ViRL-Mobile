@@ -407,6 +407,10 @@ struct QuickButtonsInnerView: View {
         model.setHideAll(on: !model.virlState.hidden)
     }
 
+    private func discordAction() {
+        model.toggleShowingPanel(type: nil, panel: .discord)
+    }
+
     private func gameMapAction() {
         model.toggleGameMap()
     }
@@ -955,6 +959,14 @@ struct QuickButtonsInnerView: View {
                                          buttonSize: size)
                         {
                             gameMapAction()
+                            stopFilteringUnlessPresentingDialog()
+                        }
+                    case .discord:
+                        QuickButtonImage(model: model,
+                                         button: button,
+                                         buttonSize: size)
+                        {
+                            discordAction()
                             stopFilteringUnlessPresentingDialog()
                         }
                     case .hideAll:

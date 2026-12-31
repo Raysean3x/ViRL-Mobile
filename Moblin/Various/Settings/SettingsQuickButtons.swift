@@ -74,6 +74,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
     case ingests = "Ingests"
     case followMe = "Follow Me"
     case gameMap = "Game map"
+    case discord = "Discord"
 
     init(from decoder: any Decoder) throws {
         var value = try decoder.singleValueContainer().decode(RawValue.self)
@@ -227,6 +228,8 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
             String(localized: "Follow Me")
         case .gameMap:
             String(localized: "Game map")
+        case .discord:
+            String(localized: "Discord")
         case .hideAll:
             String(localized: "Privacy")
         case .powerSaving:

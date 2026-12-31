@@ -150,6 +150,9 @@ extension Model {
 
     func updateDiscordSound() {
         let isInChannel = discord.on && discord.isInChannel()
+        if let button = getQuickButton(type: .discord), button.isOn != isInChannel {
+            setQuickButton(type: .discord, isOn: isInChannel)
+        }
         let isSharing = database.virl.discord.viewersHear && !voice.viewersMuted && !discord.deafened
         discordCall.setSends(on: isInChannel && !audio.muted && !discord.isMuted())
         discordCall.setShares(on: isInChannel && isSharing)

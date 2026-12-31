@@ -130,6 +130,11 @@ private struct MenuView: View {
                 VirlIngestsView(model: model, virl: model.database.virl, toolkit: model.toolkit)
                     .virlPanel()
             }
+        case .discord:
+            NavigationStack {
+                VirlDiscordView(model: model, virl: model.database.virl, discord: model.discord)
+                    .virlPanel()
+            }
         case .virlButtons:
             NavigationStack {
                 VirlButtonsEditView(model: model, virl: model.database.virl)

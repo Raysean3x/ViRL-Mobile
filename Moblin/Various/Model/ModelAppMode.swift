@@ -7,6 +7,9 @@ extension Model {
     }
 
     func isQuickButtonAllowed(type: SettingsQuickButtonType) -> Bool {
+        guard type != .discord || isDiscordAvailable else {
+            return false
+        }
         guard isChatPhone() else {
             return true
         }
