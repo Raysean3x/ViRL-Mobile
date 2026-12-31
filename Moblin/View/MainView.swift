@@ -56,7 +56,7 @@ private struct PanelButtonsInPanelView: View {
     }
 
     var body: some View {
-        if !panelState.searching, ![.chat, .toolkit, .settings].contains(model.showingPanel) {
+        if !panelState.searching, ![.none, .chat, .toolkit, .settings].contains(model.showingPanel) {
             CloseButtonTopRightView(onClose: close)
                 .padding(-8)
         }
@@ -65,9 +65,10 @@ private struct PanelButtonsInPanelView: View {
 
 private struct MenuView: View {
     @EnvironmentObject var model: Model
+    let panel: ShowingPanel
 
     var body: some View {
-        switch model.showingPanel {
+        switch panel {
         case .settings:
             NavigationStack {
                 SettingsView(database: model.database)
@@ -607,7 +608,9 @@ struct MainView: View {
 
     private func panel() -> some View {
         ZStack {
-            MenuView()
+            MenuView(panel: model.showingPanel)
+                .id(model.showingPanel)
+                .transition(.virlPanel())
             PanelButtonsInPanelView(panelState: model.panelState)
         }
         .background(VirlTheme.background)
@@ -656,20 +659,29 @@ struct MainView: View {
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)
             }
-            if model.showingPanel != .none {
-                panelSpaceRow()
-                    .id(model.virlTheme)
-                panel()
-                    .frame(minHeight: 300, maxHeight: .infinity)
-            } else {
-                infoRow()
-                VirlTalkBarView(model: model, voice: model.voice)
-                VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
-                VirlSourceBarView(model: model)
-                VirlDockView(model: model)
-                    .frame(minHeight: 120, maxHeight: .infinity)
-                StreamButton(show: model.show)
+            ZStack(alignment: .top) {
+                if model.showingPanel != .none {
+                    VStack(spacing: 8) {
+                        panelSpaceRow()
+                            .id(model.virlTheme)
+                        panel()
+                            .frame(minHeight: 300, maxHeight: .infinity)
+                    }
+                    .transition(.virlPanel())
+                } else {
+                    VStack(spacing: 8) {
+                        infoRow()
+                        VirlTalkBarView(model: model, voice: model.voice)
+                        VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
+                        VirlSourceBarView(model: model)
+                        VirlDockView(model: model)
+                            .frame(minHeight: 120, maxHeight: .infinity)
+                        StreamButton(show: model.show)
+                    }
+                    .transition(.virlPanel())
+                }
             }
+            .animation(.virlOpen, value: model.showingPanel)
             if !model.virlPanelSpace.isTyping {
                 VirlTabBarView(model: model, selected: model.currentVirlTab())
                     .id(model.virlTheme)
@@ -718,13 +730,20 @@ struct MainView: View {
                     VirlPanelSpaceButtonView(model: model, isWide: false)
                         .id(model.virlTheme)
                 }
-                if model.showingPanel != .none {
-                    panel()
-                } else {
-                    VirlHeaderView(model: model)
-                        .id(model.virlTheme)
-                    VirlDockView(model: model)
+                ZStack(alignment: .top) {
+                    if model.showingPanel != .none {
+                        panel()
+                            .transition(.virlPanel())
+                    } else {
+                        VStack(spacing: 6) {
+                            VirlHeaderView(model: model)
+                                .id(model.virlTheme)
+                            VirlDockView(model: model)
+                        }
+                        .transition(.virlPanel())
+                    }
                 }
+                .animation(.virlOpen, value: model.showingPanel)
                 if !model.virlPanelSpace.isTyping {
                     VirlTabBarView(model: model, selected: model.currentVirlTab())
                         .id(model.virlTheme)
@@ -746,7 +765,14 @@ struct MainView: View {
             ZStack(alignment: .bottom) {
                 video(covered: max(fullscreenBarHeight - below, 0))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isTall ? .top : .center)
+                VirlFullscreenChatView(model: model,
+                                       chat: model.quickButtonChat,
+                                       virl: model.database.virl,
+                                       size: metrics.size,
+                                       barHeight: fullscreenBarHeight)
+                    .virlAppear(distance: 0)
                 VirlFullscreenBarView(model: model, isPortrait: orientation.isPortrait)
+                    .virlAppear()
                     .background {
                         GeometryReader { bar in
                             Color.clear
@@ -801,9 +827,13 @@ struct MainView: View {
                         orientation: orientation
                     )
                 }
-                if model.lockScreen {
-                    LockScreenView(model: model)
+                ZStack {
+                    if model.lockScreen {
+                        LockScreenView(model: model)
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.virlOpen, value: model.lockScreen)
                 SnapshotCountdownView(snapshot: model.snapshot)
                 InstantReplayCountdownView(replay: model.replay)
             }

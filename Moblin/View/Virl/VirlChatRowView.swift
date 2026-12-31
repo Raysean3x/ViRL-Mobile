@@ -23,17 +23,30 @@ private func siteHue(platform: Platform?) -> Double? {
 }
 
 @MainActor
-func virlChatterColor(slots: ChatterSlots?, platform: Platform?, colors: SettingsVirlChatColors) -> Color? {
+private func chatterColor(slots: ChatterSlots?,
+                          platform: Platform?,
+                          colors: SettingsVirlChatColors) -> (color: Color, opacity: Double)?
+{
     guard let slots, colors != .off else {
         return nil
     }
     if colors == .site, let hue = siteHue(platform: platform) {
         let shade = siteShades[slots.site % siteShades.count]
         let shadeHue = (hue + shade.hue + 1).truncatingRemainder(dividingBy: 1)
-        return Color(hue: shadeHue, saturation: 0.75, brightness: 0.9).opacity(shade.opacity)
+        return (Color(hue: shadeHue, saturation: 0.75, brightness: 0.9), shade.opacity)
     }
     let hue = Double(slots.different) / Double(ChatterColors.numberOfDifferentSlots)
-    return Color(hue: hue, saturation: 0.75, brightness: 0.9).opacity(0.24)
+    return (Color(hue: hue, saturation: 0.75, brightness: 0.9), 0.24)
+}
+
+@MainActor
+func virlChatterColor(slots: ChatterSlots?, platform: Platform?, colors: SettingsVirlChatColors) -> Color? {
+    chatterColor(slots: slots, platform: platform, colors: colors).map { $0.color.opacity($0.opacity) }
+}
+
+@MainActor
+func virlChatterTint(slots: ChatterSlots?, platform: Platform?, colors: SettingsVirlChatColors) -> Color? {
+    chatterColor(slots: slots, platform: platform, colors: colors)?.color
 }
 
 struct VirlChatRowModifier: ViewModifier {

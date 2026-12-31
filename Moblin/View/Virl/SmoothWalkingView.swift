@@ -24,7 +24,9 @@ struct SmoothWalkingView: View {
             Toggle("Smooth walking", isOn: Binding(get: {
                 virl.smoothWalking
             }, set: { on in
-                model.setSmoothWalking(on: on)
+                withAnimation(.virlOpen) {
+                    model.setSmoothWalking(on: on)
+                }
             }))
             if virl.smoothWalking {
                 Picker("Strength", selection: $mode) {

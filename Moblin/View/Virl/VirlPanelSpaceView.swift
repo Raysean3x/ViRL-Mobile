@@ -20,13 +20,13 @@ extension Model {
         guard virlPanelSpace.isTyping != isTyping else {
             return
         }
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(.virlOpen) {
             virlPanelSpace.isTyping = isTyping
         }
     }
 
     func openWidePage(id: UUID) {
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(.virlOpen) {
             if virlPanelSpace.pages.isEmpty {
                 virlPanelSpace.showsVideo = false
             }
@@ -35,7 +35,7 @@ extension Model {
     }
 
     func closeWidePage(id: UUID) {
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(.virlOpen) {
             _ = virlPanelSpace.pages.remove(id)
         }
     }
@@ -47,7 +47,7 @@ extension Model {
                                             from: nil,
                                             for: nil)
         }
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(.virlOpen) {
             virlPanelSpace.showsVideo = on
             virlPanelSpace.isTyping = false
         }

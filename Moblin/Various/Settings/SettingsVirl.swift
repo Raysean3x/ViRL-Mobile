@@ -275,6 +275,7 @@ class SettingsVirl: Codable, ObservableObject {
     var micVersion: Int = virlMicVersion
     @Published var theme: SettingsVirlTheme = .virl
     @Published var evenVoice: Bool = true
+    @Published var fullscreenChat: Bool = false
     @Published var smoothWalking: Bool = true
     var smoothVersion: Int = virlSmoothVersion
 
@@ -340,6 +341,7 @@ class SettingsVirl: Codable, ObservableObject {
         case micVersion
         case theme
         case evenVoice
+        case fullscreenChat
         case smoothWalking
         case smoothVersion
     }
@@ -407,6 +409,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.micVersion, micVersion)
         try container.encode(.theme, theme)
         try container.encode(.evenVoice, evenVoice)
+        try container.encode(.fullscreenChat, fullscreenChat)
         try container.encode(.smoothWalking, smoothWalking)
         try container.encode(.smoothVersion, smoothVersion)
     }
@@ -477,6 +480,7 @@ class SettingsVirl: Codable, ObservableObject {
         micVersion = container.decode(.micVersion, Int.self, 0)
         theme = container.decode(.theme, SettingsVirlTheme.self, .virl)
         evenVoice = container.decode(.evenVoice, Bool.self, true)
+        fullscreenChat = container.decode(.fullscreenChat, Bool.self, false)
         smoothWalking = container.decode(.smoothWalking, Bool.self, true)
         smoothVersion = container.decode(.smoothVersion, Int.self, 0)
     }

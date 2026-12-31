@@ -57,7 +57,7 @@ struct SignalMapView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Remember my signal", isOn: $virl.signalMap)
+                Toggle("Remember my signal", isOn: $virl.signalMap.animation(.virlOpen))
                     .onChange(of: virl.signalMap) { _ in
                         model.signalMapChanged()
                     }

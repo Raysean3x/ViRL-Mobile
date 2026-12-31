@@ -5,10 +5,12 @@ private let latestPostId = "latest"
 private struct LatestPostView: View {
     let onLatestAppear: () -> Void
     let onLatestDisappear: () -> Void
+    let onShown: () -> Void
 
     var body: some View {
         Color.clear
             .onAppear {
+                onShown()
                 DispatchQueue.main.async {
                     onLatestAppear()
                 }
@@ -34,7 +36,20 @@ struct ChatScrollView<Row: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 1) {
-                    LatestPostView(onLatestAppear: onLatestAppear, onLatestDisappear: onLatestDisappear)
+                    LatestPostView(onLatestAppear: {
+                        guard chat.numberOfLatestShowing > 0 else {
+                            return
+                        }
+                        onLatestAppear()
+                    }, onLatestDisappear: {
+                        chat.numberOfLatestShowing -= 1
+                        guard chat.numberOfLatestShowing == 0 else {
+                            return
+                        }
+                        onLatestDisappear()
+                    }, onShown: {
+                        chat.numberOfLatestShowing += 1
+                    })
                     ForEach(chat.posts.reversed()) { post in
                         row(post)
                             .scaleEffect(y: scaleY)

@@ -76,7 +76,7 @@ struct VirlVoiceView: View {
                 }, set: { on in
                     model.setReadChat(on: on)
                 }))
-                Toggle("Read Twitch activity", isOn: $virl.readActivity)
+                Toggle("Read Twitch activity", isOn: $virl.readActivity.animation(.virlOpen))
             } footer: {
                 Text("The voice is only for you. It's never sent to your stream directly.")
             }

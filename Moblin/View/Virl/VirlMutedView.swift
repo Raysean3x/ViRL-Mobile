@@ -79,16 +79,20 @@ struct VirlMutedSymbolView: View {
     @ObservedObject var state: VirlState
 
     var body: some View {
-        if audio.muted {
-            Image(systemName: "microphone.slash")
-                .font(.system(size: 80))
-                .foregroundStyle(.red)
-                .padding(10)
-                .background(.black.opacity(0.75))
-                .cornerRadius(10)
-                .pulse(isPaused: state.powerSaving, smallestOpacity: 0.65, largestScale: 1.12)
-                .allowsHitTesting(false)
-                .accessibilityLabel("Muted")
+        ZStack {
+            if audio.muted {
+                Image(systemName: "microphone.slash")
+                    .font(.system(size: 80))
+                    .foregroundStyle(.red)
+                    .padding(10)
+                    .background(.black.opacity(0.75))
+                    .cornerRadius(10)
+                    .pulse(isPaused: state.powerSaving, smallestOpacity: 0.65, largestScale: 1.12)
+                    .allowsHitTesting(false)
+                    .accessibilityLabel("Muted")
+                    .transition(.opacity)
+            }
         }
+        .animation(.virlOpen, value: audio.muted)
     }
 }

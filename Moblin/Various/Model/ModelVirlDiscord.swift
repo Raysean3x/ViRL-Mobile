@@ -75,8 +75,10 @@ extension Model {
         guard isDiscordAvailable, let token = discordKeychain().load() else {
             return
         }
-        discord.on = true
-        discord.state = nil
+        withAnimation(.virlOpen) {
+            discord.on = true
+            discord.state = nil
+        }
         discord.problem = nil
         discord.muted = false
         discord.deafened = false
@@ -90,8 +92,10 @@ extension Model {
 
     func stopDiscord() {
         discordCall.stop()
-        discord.on = false
-        discord.state = nil
+        withAnimation(.virlOpen) {
+            discord.on = false
+            discord.state = nil
+        }
         updateDiscordSound()
     }
 
@@ -168,7 +172,10 @@ extension Model {
     private func setDiscordState(state: DiscordState) {
         let wasInChannel = discord.isInChannel()
         let hadProblem = discord.state?.problem
-        discord.state = state
+        let isOpening = discord.state?.step != state.step
+        withAnimation(isOpening ? .virlOpen : nil) {
+            discord.state = state
+        }
         if wasInChannel != discord.isInChannel() {
             updateDiscordSound()
         }

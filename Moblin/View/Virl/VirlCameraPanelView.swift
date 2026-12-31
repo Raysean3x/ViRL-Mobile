@@ -18,7 +18,9 @@ private struct SecondCameraView: View {
                            status: virl.pipEnabled ? String(localized: "On") : String(localized: "Off"),
                            isOn: virl.pipEnabled)
             {
-                model.setPipCamera(on: !virl.pipEnabled)
+                withAnimation(.virlOpen) {
+                    model.setPipCamera(on: !virl.pipEnabled)
+                }
             }
             if virl.pipEnabled {
                 VirlTileGrid(columns: 4) {

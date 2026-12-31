@@ -5,39 +5,43 @@ struct VirlPausedView: View {
     @ObservedObject var state: VirlState
 
     var body: some View {
-        if state.previewPaused {
-            ZStack {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                LinearGradient(colors: [
-                    VirlTheme.accentStrong.opacity(0.45),
-                    VirlTheme.background.opacity(0.75),
-                ], startPoint: .topLeading, endPoint: .bottomTrailing)
-                VStack(spacing: 8) {
-                    VirlLogoView(height: 28)
-                        .padding(.bottom, 4)
-                    Image(systemName: "pause.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(.white)
-                        .frame(width: 64, height: 64)
-                        .background(Circle().fill(.black.opacity(0.35)))
-                    Text(model.isLive ? "Preview paused. You're still live." : "Preview paused")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(.white)
+        ZStack {
+            if state.previewPaused {
+                ZStack {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                    LinearGradient(colors: [
+                        VirlTheme.accentStrong.opacity(0.45),
+                        VirlTheme.background.opacity(0.75),
+                    ], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    VStack(spacing: 8) {
+                        VirlLogoView(height: 28)
+                            .padding(.bottom, 4)
+                        Image(systemName: "pause.fill")
+                            .font(.system(size: 26))
+                            .foregroundStyle(.white)
+                            .frame(width: 64, height: 64)
+                            .background(Circle().fill(.black.opacity(0.35)))
+                        Text(model.isLive ? "Preview paused. You're still live." : "Preview paused")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.white)
+                    }
                 }
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) {
+                    model.flipVirlCamera()
+                }
+                .onTapGesture {
+                    model.setPreviewPaused(on: false)
+                }
+                .onLongPressGesture(minimumDuration: 0.4) {
+                    model.holdPreview()
+                }
+                .accessibilityAddTraits(.isButton)
+                .transition(.opacity)
             }
-            .contentShape(Rectangle())
-            .onTapGesture(count: 2) {
-                model.flipVirlCamera()
-            }
-            .onTapGesture {
-                model.setPreviewPaused(on: false)
-            }
-            .onLongPressGesture(minimumDuration: 0.4) {
-                model.holdPreview()
-            }
-            .accessibilityAddTraits(.isButton)
         }
+        .animation(.virlOpen, value: state.previewPaused)
     }
 }
 
@@ -46,22 +50,26 @@ struct VirlPrivacyView: View {
     @ObservedObject var state: VirlState
 
     var body: some View {
-        if state.hidden {
-            VStack {
-                Button {
-                    model.setHideAll(on: false)
-                } label: {
-                    Label("Hidden and muted. Tap to show again", systemImage: "eye.slash.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(10)
-                        .background(Capsule().fill(.black.opacity(0.6)))
+        ZStack {
+            if state.hidden {
+                VStack {
+                    Button {
+                        model.setHideAll(on: false)
+                    } label: {
+                        Label("Hidden and muted. Tap to show again", systemImage: "eye.slash.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(10)
+                            .background(Capsule().fill(.black.opacity(0.6)))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(10)
+                    Spacer()
                 }
-                .buttonStyle(.plain)
-                .padding(10)
-                Spacer()
+                .transition(.opacity)
             }
         }
+        .animation(.virlOpen, value: state.hidden)
     }
 }
 
@@ -125,5 +133,6 @@ struct VirlTabBarView: View {
                 .buttonStyle(.plain)
             }
         }
+        .animation(.easeOut(duration: 0.2), value: selected)
     }
 }

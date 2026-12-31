@@ -69,7 +69,9 @@ extension Model {
 
     func stopVoiceTalk() {
         voiceTalk.stop()
-        voice.on = false
+        withAnimation(.virlOpen) {
+            voice.on = false
+        }
         voice.room = nil
         voice.wantsPrivate = false
         unmuteViewersSoon()
@@ -137,7 +139,9 @@ extension Model {
     private func startVoiceTalk(request: URLRequest) {
         updateVoiceHeadphones()
         voiceTalk.delegate = self
-        voice.on = true
+        withAnimation(.virlOpen) {
+            voice.on = true
+        }
         voice.isOwnRoom = false
         voice.invite = nil
         voiceTalk.start(request: request, plays: voice.headphones)
@@ -178,7 +182,9 @@ extension Model {
         guard !voice.viewersMuted else {
             return
         }
-        voice.viewersMuted = true
+        withAnimation(.virlOpen) {
+            voice.viewersMuted = true
+        }
         updateMute()
     }
 
@@ -190,7 +196,9 @@ extension Model {
             guard let self, !voice.isRoomPrivate(), !voice.wantsPrivate else {
                 return
             }
-            voice.viewersMuted = false
+            withAnimation(.virlOpen) {
+                voice.viewersMuted = false
+            }
             updateMute()
         }
     }
@@ -211,7 +219,9 @@ extension Model: VoiceTalkDelegate {
             guard self.voice.on else {
                 return
             }
-            self.voice.on = false
+            withAnimation(.virlOpen) {
+                self.voice.on = false
+            }
             self.voice.room = nil
             self.voice.wantsPrivate = false
             self.makeToast(title: message)

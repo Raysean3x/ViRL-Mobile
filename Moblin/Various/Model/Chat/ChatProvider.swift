@@ -8,6 +8,7 @@ class ChatProvider: ObservableObject {
     @Published var posts: Deque<ChatPost> = []
     @Published var pausedPostsCount: Int = 0
     @Published var paused = false
+    var numberOfLatestShowing = 0
     @Published var moreThanOneStreamingPlatform = false
     @Published var interactiveChat = false
     @Published var triggerScrollToBottom = false
@@ -86,6 +87,9 @@ class ChatProvider: ObservableObject {
     }
 
     func pause() {
+        guard !paused else {
+            return
+        }
         paused = true
         pausedPostsCount = 0
         pausedPosts = []

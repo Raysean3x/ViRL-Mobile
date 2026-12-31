@@ -97,6 +97,7 @@ struct VirlDiscordBarView: View {
                     .accessibilityLabel("Leave Discord channel")
                 }
             }
+            .transition(.virlBar())
         }
     }
 }
