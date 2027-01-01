@@ -14,7 +14,7 @@ struct VirlAccount: Equatable, Identifiable {
 extension Model {
     private func isReadyForLogin() -> Bool {
         guard isStreamConfigured() else {
-            makeWarningToast(title: String(localized: "Connect ViRL Toolkit first"))
+            makeWarningToast(title: String(localized: "Connect ViRL Desktop first"))
             return false
         }
         return true

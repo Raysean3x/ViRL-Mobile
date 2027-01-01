@@ -7,7 +7,7 @@ struct ToolkitScannerView: View {
     private func handleCode(code: String) {
         presenting = false
         guard let url = URL(string: code) else {
-            model.makeErrorToast(title: String(localized: "This code isn't from ViRL Toolkit"))
+            model.makeErrorToast(title: String(localized: "This code isn't from ViRL Desktop"))
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -25,7 +25,7 @@ struct ToolkitScannerView: View {
                 .ignoresSafeArea()
             VStack {
                 Spacer()
-                Text("Point at the code in ViRL Toolkit")
+                Text("Point at the code in ViRL Desktop")
                     .font(.headline)
                     .padding()
                     .background(.black.opacity(0.6))
@@ -206,7 +206,7 @@ private struct ToolkitHeaderView: View {
         case .away:
             String(localized: "Connected from away")
         case .offline:
-            String(localized: "Can't reach your PC. Is ViRL Toolkit open?")
+            String(localized: "Can't reach your PC. Is ViRL Desktop open?")
         case .none, .checking:
             String(localized: "Checking")
         }
@@ -491,7 +491,7 @@ struct ToolkitView: View {
     }
 
     var body: some View {
-        VirlPanelView(title: "ViRL Toolkit") {
+        VirlPanelView(title: "ViRL Desktop") {
             if let errorMessage = toolkit.errorMessage {
                 VirlCardView {
                     Text(errorMessage)

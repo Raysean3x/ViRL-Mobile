@@ -121,7 +121,7 @@ struct VirlTabBarView: View {
         case .chat:
             "Chat"
         case .toolkit:
-            "Toolkit"
+            "Desktop"
         case .settings:
             "Settings"
         }

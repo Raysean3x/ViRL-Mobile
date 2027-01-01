@@ -565,7 +565,7 @@ struct VirlWelcomeView: View {
             } label: {
                 WelcomeCardView(image: "desktopcomputer",
                                 title: "With my PC and OBS",
-                                text: "Your phone is the camera. Needs ViRL Toolkit on your PC",
+                                text: "Your phone is the camera. Needs ViRL Desktop on your PC",
                                 isOn: hasPicked && !isPhone)
             }
             .buttonStyle(WelcomePressStyle())
@@ -631,7 +631,7 @@ struct VirlWelcomeView: View {
         place(.first, x: 450, y: 150) {
             WelcomeCardView(image: "qrcode.viewfinder",
                             title: "Scan the code",
-                            text: "Open ViRL Toolkit on your PC and point your phone at its code")
+                            text: "Open ViRL Desktop on your PC and point your phone at its code")
         }
         place(.button, x: 450, y: 262) {
             button("Scan") {

@@ -176,8 +176,8 @@ struct VirlNotConnectedView: View {
     var body: some View {
         VirlCardView {
             Text(virl.isPaired()
-                ? "Can't reach your PC. Is ViRL Toolkit open?"
-                : "Connect this phone to ViRL Toolkit first.")
+                ? "Can't reach your PC. Is ViRL Desktop open?"
+                : "Connect this phone to ViRL Desktop first.")
                 .font(.system(size: 13))
                 .foregroundStyle(VirlTheme.soft)
         }

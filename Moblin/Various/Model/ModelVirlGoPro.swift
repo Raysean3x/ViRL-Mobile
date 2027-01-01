@@ -190,7 +190,7 @@ extension Model {
 
     private func showGoProAddressError(error: any Error) {
         if let error = error as? ToolkitError, error.status == 404 || error.status == 405 {
-            makeErrorToast(title: String(localized: "Update ViRL Toolkit on your PC"),
+            makeErrorToast(title: String(localized: "Update ViRL Desktop on your PC"),
                            subTitle: String(localized: "GoPros need version 45 or newer."))
         } else {
             makeErrorToast(title: String(localized: "Your PC didn't answer"),

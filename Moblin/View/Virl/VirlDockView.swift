@@ -30,7 +30,7 @@ private struct ToolkitStatusView: View {
 
     private func text() -> String {
         guard virl.isPaired() else {
-            return String(localized: "Connect ViRL Toolkit")
+            return String(localized: "Connect ViRL Desktop")
         }
         return switch toolkit.state {
         case .home:

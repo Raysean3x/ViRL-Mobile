@@ -43,7 +43,7 @@ struct ToolkitInvite: Equatable, Identifiable {
         guard !pages.isEmpty else {
             return nil
         }
-        self.init(code: code, pages: pages, pcName: value("n") ?? "ViRL Toolkit")
+        self.init(code: code, pages: pages, pcName: value("n") ?? "ViRL Desktop")
     }
 }
 
@@ -262,7 +262,7 @@ private func toolkitRequest(page: String,
                             body: Data? = nil) async throws -> Data
 {
     guard isToolkitPage(url: page), let url = URL(string: page + path) else {
-        throw ToolkitError(message: String(localized: "That address isn't a ViRL Toolkit."), status: 0)
+        throw ToolkitError(message: String(localized: "That address isn't ViRL Desktop."), status: 0)
     }
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
     if let token {
@@ -282,7 +282,7 @@ private func toolkitRequest(page: String,
     guard (200 ... 299).contains(status) else {
         let text = String(data: data, encoding: .utf8)?.trim() ?? ""
         let isPlain = !text.isEmpty && text.count <= 200
-        let message = isPlain ? text : String(localized: "ViRL Toolkit didn't answer.")
+        let message = isPlain ? text : String(localized: "ViRL Desktop didn't answer.")
         throw ToolkitError(message: message, status: status)
     }
     return data
@@ -295,7 +295,7 @@ extension Model {
 
     func openToolkitUrl(url: URL) {
         guard let invite = ToolkitInvite(url: url) else {
-            makeErrorToast(title: String(localized: "This code isn't from ViRL Toolkit"))
+            makeErrorToast(title: String(localized: "This code isn't from ViRL Desktop"))
             return
         }
         guard !isLive, !isRecording else {
@@ -353,7 +353,7 @@ extension Model {
             "device": phoneTitle(),
         ]
         var message = String(localized: """
-        Couldn't reach your PC. Check that ViRL Toolkit is open, that this phone is on the same Wi-Fi, and \
+        Couldn't reach your PC. Check that ViRL Desktop is open, that this phone is on the same Wi-Fi, and \
         that Local Network is on for ViRL Mobile in iPhone Settings.
         """)
         for page in invite.pages {
@@ -365,7 +365,7 @@ extension Model {
                                                     body: JSONEncoder().encode(body))
                 let addresses = try JSONDecoder().decode(ToolkitAddresses.self, from: data)
                 guard let token = addresses.token, addresses.home != nil || addresses.away != nil else {
-                    message = String(localized: "Update ViRL Toolkit on your PC, then try again.")
+                    message = String(localized: "Update ViRL Desktop on your PC, then try again.")
                     break
                 }
                 forgetOtherPcs()
@@ -479,7 +479,7 @@ extension Model {
         if let existing = toolkitStream() {
             stream = existing
         } else {
-            stream = SettingsStream(name: makeUniqueName(name: "ViRL Toolkit",
+            stream = SettingsStream(name: makeUniqueName(name: "ViRL Desktop",
                                                          existingNames: database.streams))
             stream.resolution = .r1920x1080
             stream.fps = 30
@@ -624,7 +624,7 @@ extension Model {
         case .removed:
             toolkit.control = nil
             toolkit.errorMessage = String(localized: """
-            This phone was removed in ViRL Toolkit. Connect it again.
+            This phone was removed in ViRL Desktop. Connect it again.
             """)
         case .offline:
             toolkit.control = nil
@@ -819,7 +819,7 @@ extension Model {
 
     func toolkitCall(path: String, timeout: Double, body: Data? = nil) async throws -> Data {
         guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
-            throw ToolkitError(message: String(localized: "ViRL Toolkit isn't connected"), status: 0)
+            throw ToolkitError(message: String(localized: "ViRL Desktop isn't connected"), status: 0)
         }
         return try await toolkitRequest(page: page,
                                         path: path,
@@ -851,7 +851,7 @@ extension Model {
 
     func sendToolkitOrder(_ order: [String: String]) {
         guard let page = toolkitControlPage(), let token = toolkitKeychain().load() else {
-            makeErrorToast(title: String(localized: "ViRL Toolkit isn't connected"))
+            makeErrorToast(title: String(localized: "ViRL Desktop isn't connected"))
             return
         }
         Task { @MainActor in

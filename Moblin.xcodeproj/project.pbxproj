@@ -1106,7 +1106,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ViRL Mobile can show your heart rate and workout on your stream.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ViRL Mobile can save the workout you record while streaming.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds ViRL Toolkit, cameras and other gear on your Wi-Fi.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds ViRL Desktop, cameras and other gear on your Wi-Fi.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile uses the microphone for your live stream and recordings, and to talk with friends.";
@@ -1174,7 +1174,7 @@
 				INFOPLIST_KEY_NSHealthClinicalHealthRecordsShareUsageDescription = "ViRL Mobile can show your heart rate on stream.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "ViRL Mobile can show your heart rate and workout on your stream.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "ViRL Mobile can save the workout you record while streaming.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds ViRL Toolkit, cameras and other gear on your Wi-Fi.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ViRL Mobile finds ViRL Desktop, cameras and other gear on your Wi-Fi.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "ViRL Mobile can show a map, your speed or the weather on your stream, and remember where your signal is weak.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ViRL Mobile uses the microphone for your live stream and recordings, and to talk with friends.";

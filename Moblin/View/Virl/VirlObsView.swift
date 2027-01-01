@@ -130,7 +130,7 @@ struct VirlObsView: View {
                     ObsControlsView(model: model, control: control)
                 } else {
                     VirlCardView {
-                        Text("OBS isn't open on your PC, or isn't connected to ViRL Toolkit yet.")
+                        Text("OBS isn't open on your PC, or isn't connected to ViRL Desktop yet.")
                             .font(.system(size: 13))
                             .foregroundStyle(VirlTheme.soft)
                     }

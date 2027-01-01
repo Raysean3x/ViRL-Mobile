@@ -15,10 +15,10 @@ and your iOS version. Issues are public, so never post a stream key, password, Q
 
 ## Connect your PC
 
-ViRL Toolkit is a free Windows app that puts your phone's camera in OBS. You don't need it to stream.
+ViRL Desktop is a free Windows app that puts your phone's camera in OBS. You don't need it to stream.
 
-1. In ViRL Toolkit on your PC, press **Add a device** and pick **ViRL Mobile**.
-2. In ViRL Mobile, open **Toolkit** and scan the code.
+1. In ViRL Desktop on your PC, press **Add a camera** and pick **My iPhone**.
+2. In ViRL Mobile, open **Desktop** and scan the code.
 
 Only scan codes from your own PC or someone you trust.
 

@@ -1,8 +1,8 @@
 # ViRL Mobile
 
-The iPhone app for IRL streaming with ViRL Toolkit.
+The iPhone app for IRL streaming with ViRL Desktop.
 
-- Connects to ViRL Toolkit on a PC with one scan, and picks the right address at home and away.
+- Connects to ViRL Desktop on a PC with one scan, and picks the right address at home and away.
 - Controls OBS on that PC: scenes, sound, stream and recording.
 - Buttons you arrange yourself, with the camera and mic in use always in view.
 - Takes an external camera, like a Sony A7S III with an HDMI encoder, as its video source.

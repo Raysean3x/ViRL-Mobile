@@ -41,8 +41,8 @@ struct AboutSettingsView: View {
             }
             Section {
                 Text("""
-                Connect: in ViRL Toolkit on your PC, press Add a camera and pick My iPhone, then \
-                scan the code here in Settings, ViRL Toolkit.
+                Connect: in ViRL Desktop on your PC, press Add a camera and pick My iPhone, then \
+                scan the code here in Settings, ViRL Desktop.
                 """)
                 Text("""
                 Change your buttons: hold any button on the main screen, or tap Edit after the last one.

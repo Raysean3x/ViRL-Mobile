@@ -108,7 +108,7 @@ private struct InviteView: View {
                         if !guest.page {
                             Text("""
                             This link needs the Moblin app. For links that open in any browser, turn on Use it \
-                            away from home in ViRL Toolkit.
+                            away from home in ViRL Desktop.
                             """)
                             .font(.system(size: 12))
                             .foregroundStyle(VirlTheme.soft)

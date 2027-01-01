@@ -31,7 +31,7 @@ If you back up your iPhone, Apple's backup may include some of this.
 | Location | The map, speed and weather on your stream, and the signal map |
 | Photos | Saving recordings and snapshots, and picking images to show |
 | Bluetooth | Your gimbal, cameras and heart rate monitor |
-| Local network | Finding ViRL Toolkit and other gear on your Wi-Fi |
+| Local network | Finding ViRL Desktop and other gear on your Wi-Fi |
 | Speech recognition | Subtitles, if you turn them on |
 | Health | Your heart rate and workout on your stream, if you turn them on |
 | Apple Music | Playing music while you stream |
@@ -52,7 +52,7 @@ Data leaves your iPhone only for features you use. Each service has its own priv
 
 - **Where you stream to:** Twitch, YouTube, Kick or another service or server you set up gets your video and sound.
   The app also reads chat and viewer counts from them.
-- **ViRL Toolkit:** if you connect it, your video, sound, phone name and stream status go to your own PC. Friends
+- **ViRL Desktop:** if you connect it, your video, sound, phone name and stream status go to your own PC. Friends
   you connect with can see or hear what you share with them.
 - **Apple:** maps, routes, weather and speech recognition can send your location, search or voice to Apple to get an
   answer.

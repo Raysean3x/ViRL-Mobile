@@ -166,7 +166,7 @@ struct VirlAccountsView: View {
                     logo. Viewer counts show under your video.
                     """)
                 } else {
-                    Text("Connect ViRL Toolkit first.")
+                    Text("Connect ViRL Desktop first.")
                 }
             }
             ForEach(virlAccountPlatforms, id: \.self) { platform in

@@ -222,7 +222,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
         case .reactions:
             String(localized: "Reactions")
         case .toolkit:
-            String(localized: "ViRL Toolkit")
+            String(localized: "ViRL Desktop")
         case .ingests:
             String(localized: "Ingests")
         case .followMe:

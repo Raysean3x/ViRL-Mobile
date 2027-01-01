@@ -66,9 +66,9 @@ extension Model {
                 try setPeople(data: data)
             }
         } catch let error as ToolkitError where error.status == 404 {
-            toolkit.peopleError = String(localized: "Update ViRL Toolkit on your PC to use this.")
+            toolkit.peopleError = String(localized: "Update ViRL Desktop on your PC to use this.")
         } catch {
-            toolkit.peopleError = String(localized: "Can't reach your PC. Is ViRL Toolkit open?")
+            toolkit.peopleError = String(localized: "Can't reach your PC. Is ViRL Desktop open?")
             refreshToolkit()
         }
     }

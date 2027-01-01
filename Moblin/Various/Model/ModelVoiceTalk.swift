@@ -42,7 +42,7 @@ extension Model {
 
     func startVoiceTalk() {
         guard let request = makeVoiceTalkRequest() else {
-            makeErrorToast(title: String(localized: "ViRL Toolkit isn't connected"))
+            makeErrorToast(title: String(localized: "ViRL Desktop isn't connected"))
             return
         }
         startVoiceTalk(request: request)
