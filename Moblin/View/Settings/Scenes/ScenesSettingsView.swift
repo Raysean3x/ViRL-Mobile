@@ -124,7 +124,8 @@ private struct SceneSwitching: View {
                     VirlHelpView {
                         Text("""
                         Video inputs, screen captures and media players can instantly be switched \
-                        to, but if you want consistency you can force scene switch transitions to these as well.
+                        to, but if you want consistency you can force scene switch transitions to these \
+                        as well.
                         """)
                     }
                 }

@@ -34,7 +34,7 @@ private struct ToolkitStatusView: View {
         }
         return switch toolkit.state {
         case .home:
-            String(localized: "\(virl.pcName), at home")
+            virl.pcName
         case .away:
             String(localized: "\(virl.pcName), away")
         case .offline:
@@ -51,7 +51,7 @@ private struct ToolkitStatusView: View {
             HStack(spacing: 6) {
                 ToolkitDotView(state: toolkit.state)
                 Text(text())
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
             }
@@ -62,24 +62,17 @@ private struct ToolkitStatusView: View {
     }
 }
 
-private struct ClockView: View {
+private struct HeatView: View {
     @ObservedObject var status: StatusOther
     @State private var presentingThermalState = false
 
     var body: some View {
-        HStack(spacing: 4) {
-            Button {
-                presentingThermalState = true
-            } label: {
-                ThermalStateView(thermalState: status.thermalState)
-            }
-            .buttonStyle(.plain)
-            Text(status.digitalClock)
-                .font(.system(size: 12))
-                .foregroundStyle(VirlTheme.soft)
-                .monospacedDigit()
-                .fixedSize()
+        Button {
+            presentingThermalState = true
+        } label: {
+            ThermalStateView(thermalState: status.thermalState)
         }
+        .buttonStyle(.plain)
         .sheet(isPresented: $presentingThermalState) {
             ThermalStateSheetView(presenting: $presentingThermalState)
         }
@@ -108,12 +101,27 @@ struct VirlHeaderView: View {
         HStack(spacing: 8) {
             VirlLogoView(height: 18)
             ToolkitStatusView(model: model, virl: model.database.virl, toolkit: model.toolkit)
-            ClockView(status: model.statusOther)
+            HeatView(status: model.statusOther)
             if isPhone() {
                 BatteryView(model: model, battery: model.battery)
                 BatteryTimeView(state: model.virlState)
             }
         }
+    }
+}
+
+private struct VirlSourceTextView: View {
+    let title: LocalizedStringKey
+    let value: String
+
+    var body: some View {
+        Text(value)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .accessibilityLabel(title)
+            .accessibilityValue(value)
     }
 }
 
@@ -144,18 +152,19 @@ struct VirlMicView: View {
     }
 
     var body: some View {
-        VirlChipView {
+        VirlChipView(isPlain: true) {
             HStack(spacing: 8) {
                 Image(systemName: audio.muted ? "mic.slash.fill" : image())
                     .foregroundStyle(audio.muted ? VirlTheme.bad : VirlTheme.accent)
                     .frame(width: 18)
-                VStack(alignment: .leading, spacing: 3) {
-                    VirlChipTextView(title: "Mic", value: name())
+                VStack(alignment: .leading, spacing: 5) {
+                    VirlSourceTextView(title: "Mic", value: name())
                     if !state.powerSaving {
                         VirlMeterView(getLevel: {
                             model.audio.muted ? -.infinity : model.media.getAudioLevel()
                         })
-                        .frame(height: 4)
+                        .frame(maxWidth: 110)
+                        .frame(height: 3)
                     }
                 }
             }
@@ -164,11 +173,6 @@ struct VirlMicView: View {
             if audio.muted {
                 RoundedRectangle(cornerRadius: VirlTheme.corner)
                     .strokeBorder(VirlTheme.bad, lineWidth: 1.5)
-            } else if !state.powerSaving {
-                VirlMicRingView(getLevel: {
-                    model.media.getAudioLevel()
-                })
-                .allowsHitTesting(false)
             }
         }
         .onTapGesture(count: 2) {
@@ -210,12 +214,12 @@ struct VirlCameraView: View {
     }
 
     var body: some View {
-        VirlChipView {
+        VirlChipView(isPlain: true) {
             HStack(spacing: 8) {
                 Image(systemName: "camera.fill")
                     .foregroundStyle(VirlTheme.accent)
                     .frame(width: 18)
-                VirlChipTextView(title: "Camera", value: name())
+                VirlSourceTextView(title: "Camera", value: name())
             }
         }
         .onTapGesture(count: 2) {
@@ -248,11 +252,45 @@ private struct VirlButtonsView: View {
     let model: Model
     @ObservedObject var virl: SettingsVirl
     let quickButtons: QuickButtons
+    @State private var isShowingAll = false
 
     private func buttons() -> [SettingsQuickButton] {
         virl.buttons.compactMap { type in
             model.isQuickButtonAllowed(type: type) ? model.getQuickButton(type: type) : nil
         }
+    }
+
+    private func calmCount() -> Int {
+        max(2 * virl.columns - 1, 5)
+    }
+
+    private func hasMore() -> Bool {
+        buttons().count > calmCount()
+    }
+
+    private func shownButtons() -> [SettingsQuickButton] {
+        isShowingAll ? buttons() : Array(buttons().prefix(calmCount()))
+    }
+
+    private func lastButton(title: LocalizedStringKey,
+                            image: String,
+                            action: @escaping () -> Void) -> some View
+    {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: image)
+                    .font(.system(size: virl.buttonSize.height() * 0.36))
+                    .frame(height: virl.buttonSize.height() * 0.44)
+                Text(title)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(VirlTheme.soft)
+            .frame(maxWidth: .infinity)
+            .frame(height: virl.buttonSize.height())
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func columns() -> [GridItem] {
@@ -262,32 +300,26 @@ private struct VirlButtonsView: View {
     var body: some View {
         ScrollView(.vertical) {
             LazyVGrid(columns: columns(), spacing: 8) {
-                ForEach(buttons()) { button in
+                ForEach(shownButtons()) { button in
                     QuickButtonsInnerView(model: model,
                                           quickButtons: quickButtons,
                                           button: button,
                                           size: virl.buttonSize.height())
                 }
-                Button {
-                    model.toggleShowingPanel(type: nil, panel: .virlButtons)
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 16))
-                        Text("Edit")
-                            .font(.system(size: 12))
+                if isShowingAll || !hasMore() {
+                    lastButton(title: "Edit", image: "slider.horizontal.3") {
+                        model.toggleShowingPanel(type: nil, panel: .virlButtons)
                     }
-                    .foregroundStyle(VirlTheme.soft)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: virl.buttonSize.height())
-                    .overlay {
-                        RoundedRectangle(cornerRadius: VirlTheme.corner)
-                            .strokeBorder(VirlTheme.line)
-                    }
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit buttons")
+                if hasMore() {
+                    lastButton(title: isShowingAll ? "Less" : "More",
+                               image: isShowingAll ? "chevron.up" : "ellipsis")
+                    {
+                        withAnimation(.virlOpen) {
+                            isShowingAll.toggle()
+                        }
+                    }
+                }
             }
         }
         .scrollIndicators(.hidden)

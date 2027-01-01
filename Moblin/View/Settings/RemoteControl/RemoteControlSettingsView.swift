@@ -184,7 +184,8 @@ private struct RemoteControlSettingsStreamerView: View {
             VirlHelpView {
                 VStack(alignment: .leading) {
                     Text("""
-                    Receive chat and events from the assistant instead of directly from the streaming platform.
+                    Receive chat and events from the assistant instead of directly from the streaming \
+                    platform.
                     """)
                     Text("")
                     Text("Only works for Twitch.")

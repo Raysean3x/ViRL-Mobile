@@ -635,6 +635,7 @@ struct MainView: View {
                                     audio: model.audio,
                                     state: model.virlState)
             }
+            .modifier(GoLiveGlowModifier(goLive: model.goLive))
     }
 
     private func infoRow() -> some View {
@@ -713,8 +714,10 @@ struct MainView: View {
                 VirlDiscordBarView(model: model, virl: model.database.virl, discord: model.discord)
                 HStack(spacing: 8) {
                     VirlSourceBarView(model: model)
-                    StreamButton(show: model.show)
-                        .frame(width: 190)
+                    if model.showingPanel != .none {
+                        StreamButton(show: model.show)
+                            .frame(width: 190)
+                    }
                 }
             }
             .id(model.virlTheme)
@@ -756,6 +759,7 @@ struct MainView: View {
                             VirlHeaderView(model: model)
                                 .id(model.virlTheme)
                             VirlDockView(model: model)
+                            StreamButton(show: model.show)
                         }
                         .transition(.virlPanel())
                     }
@@ -957,6 +961,9 @@ struct MainView: View {
         .ignoresSafeArea(.container, edges: edgesToIgnore())
         .ignoresSafeArea(safeAreaRegionsToIgnore(), edges: .bottom)
         .background(VirlTheme.background.ignoresSafeArea())
+        .overlay {
+            GoLiveSplashView(model: model, goLive: model.goLive, state: model.virlState)
+        }
         .overlay {
             VirlEdgeGlowView(model: model, edgeGlow: model.edgeGlow, state: model.virlState)
         }

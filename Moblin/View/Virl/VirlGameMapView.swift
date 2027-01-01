@@ -388,8 +388,8 @@ struct VirlGameMapView: View {
             } footer: {
                 VirlHelpView {
                     Text("""
-                    A small map on your stream, like in a game. You can also add a Game map button to your main \
-                    screen.
+                    A small map on your stream, like in a game. You can also add a Game map button to \
+                    your main screen.
                     """)
                 }
             }

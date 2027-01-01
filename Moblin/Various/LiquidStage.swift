@@ -108,6 +108,12 @@ struct LiquidStage {
         leaveStart = time
     }
 
+    mutating func burst(x: Double, y: Double, time: Double) {
+        orb = SIMD2(x, y)
+        button = SIMD2(x, y)
+        leaveStart = time - hitTime
+    }
+
     func isCovered(time: Double) -> Bool {
         leaveStart.map { time < $0 + pullStart } ?? true
     }

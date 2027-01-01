@@ -255,8 +255,8 @@ struct MoblinkSettingsView: View {
         Form {
             Section {
                 Text("""
-                Use phones as additional SRTLA and RIST bonding connections. Install the Moblink app on Android \
-                phones to use them.
+                Use phones as additional SRTLA and RIST bonding connections. Install the Moblink app on \
+                Android phones to use them.
                 """)
             }
             Section {
@@ -274,7 +274,10 @@ struct MoblinkSettingsView: View {
                 }
             } footer: {
                 Text(
-                    "Used by both relay and streamer devices. Copy the streamer's password to the relay device."
+                    """
+                    Used by both relay and streamer devices. Copy the streamer's password to \
+                    the relay device.
+                    """
                 )
             }
             RelayView(relay: model.database.moblink.relay)

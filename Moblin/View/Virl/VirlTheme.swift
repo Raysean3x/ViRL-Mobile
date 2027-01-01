@@ -132,13 +132,14 @@ enum VirlTheme {
 }
 
 struct VirlChipView<Content: View>: View {
+    var isPlain = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         content()
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44, alignment: .leading)
-            .background(VirlTheme.card)
+            .background(isPlain ? .clear : VirlTheme.card)
             .clipShape(RoundedRectangle(cornerRadius: VirlTheme.corner))
             .contentShape(Rectangle())
     }

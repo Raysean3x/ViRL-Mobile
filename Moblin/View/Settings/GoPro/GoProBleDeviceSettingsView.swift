@@ -236,7 +236,10 @@ private struct GoProDeviceRtmpSection: View {
         } footer: {
             VirlHelpView {
                 Text(
-                    "Select Server to stream into ViRL Mobile, or Custom to stream directly to another RTMP destination."
+                    """
+                    Select Server to stream into ViRL Mobile, or Custom to stream directly to \
+                    another RTMP destination.
+                    """
                 )
             }
         }

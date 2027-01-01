@@ -611,6 +611,7 @@ final class Model: NSObject, ObservableObject {
     let missedChats = VirlMissedChats()
     let edgeGlow = VirlGlowState()
     let welcome = VirlWelcome()
+    let goLive = VirlGoLive()
     let supportSounds = VirlSupportSounds()
     let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()

@@ -2,6 +2,7 @@ import SwiftUI
 
 private struct StreamButtonLabel: View {
     let welcome: VirlWelcome
+    let goLive: VirlGoLive
     let title: String
     let detail: String?
     let image: String
@@ -18,6 +19,7 @@ private struct StreamButtonLabel: View {
         ZStack {
             fill
             VirlWelcomeFillView(welcome: welcome)
+            GoLiveFillView(goLive: goLive)
             if let slide, slide.isActive() {
                 VirlTheme.card
                     .transition(.opacity)
@@ -69,6 +71,7 @@ private struct StreamButtonLabel: View {
                 .opacity(isSliding() ? 0.2 : 1)
         }
         .modifier(VirlWelcomeGlowModifier(welcome: welcome))
+        .modifier(GoLiveGlowModifier(goLive: goLive))
         .contentShape(Rectangle())
     }
 }
@@ -217,7 +220,7 @@ private struct StopButtonView: View {
     }
 
     private func slidingLabel() -> some View {
-        StreamButtonLabel(welcome: model.welcome, title: slideTitle() ?? title(),
+        StreamButtonLabel(welcome: model.welcome, goLive: model.goLive, title: slideTitle() ?? title(),
                           detail: slide == .idle ? detail() : nil,
                           image: "chevron.right.2",
                           fill: isConnected() ? VirlTheme.live : VirlTheme.waiting,
@@ -300,6 +303,7 @@ private struct StartButtonView: View {
         guard model.allowGoLive() else {
             return
         }
+        model.startGoLiveLiquid()
         model.startStream()
         if model.isGoLiveNotificationConfigured() {
             presentingGoLiveNotificationConfirm = true
@@ -309,6 +313,7 @@ private struct StartButtonView: View {
     var body: some View {
         StreamButtonLabel(
             welcome: model.welcome,
+            goLive: model.goLive,
             title: model.isSendingToObs() ? String(localized: "Start Camera")
                 : String(localized: "Go Live"),
             detail: nil,
@@ -316,6 +321,9 @@ private struct StartButtonView: View {
             fill: VirlTheme.stop,
             outline: nil
         )
+        .onAppear {
+            model.goLive.cancel()
+        }
         .onTapGesture {
             model.refreshToolkit(force: true)
             if model.isSendingToObs() {
@@ -357,14 +365,18 @@ struct StreamButton: View {
                 .disabled(show.chatPhone)
                 .opacity(show.chatPhone ? 0.5 : 1)
         } else {
-            StreamButtonLabel(welcome: model.welcome, title: String(localized: "Connect to your PC"),
-                              detail: nil,
-                              image: "qrcode.viewfinder",
-                              fill: VirlTheme.accentStrong,
-                              outline: nil)
-                .onTapGesture {
-                    model.selectVirlTab(tab: .toolkit)
-                }
+            StreamButtonLabel(
+                welcome: model.welcome,
+                goLive: model.goLive,
+                title: String(localized: "Connect to your PC"),
+                detail: nil,
+                image: "qrcode.viewfinder",
+                fill: VirlTheme.accentStrong,
+                outline: nil
+            )
+            .onTapGesture {
+                model.selectVirlTab(tab: .toolkit)
+            }
         }
     }
 

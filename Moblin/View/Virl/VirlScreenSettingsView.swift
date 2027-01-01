@@ -64,9 +64,9 @@ struct VirlScreenSettingsView: View {
                 } footer: {
                     VirlHelpView {
                         Text("""
-                        The app stays sideways and flips so the volume buttons can be on the top or the bottom. \
-                        Vertical streams are always upright. If you turn this on with a wide stream, viewers \
-                        see a closer picture while you hold the phone upright.
+                        The app stays sideways and flips so the volume buttons can be on the top or the \
+                        bottom. Vertical streams are always upright. If you turn this on with a wide \
+                        stream, viewers see a closer picture while you hold the phone upright.
                         """)
                     }
                 }
@@ -191,8 +191,8 @@ struct VirlSignalSettingsView: View {
             } footer: {
                 VirlHelpView {
                     Text("""
-                    When the signal is too weak for video, viewers see your last picture with a small note, and \
-                    still hear you. The video comes back by itself.
+                    When the signal is too weak for video, viewers see your last picture with a small \
+                    note, and still hear you. The video comes back by itself.
                     """)
                 }
             }

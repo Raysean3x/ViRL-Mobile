@@ -196,8 +196,8 @@ private struct ChannelsView: View {
             } footer: {
                 VirlHelpView {
                     Text("""
-                    You need Manage Server on that server. Its voice channels show up here a moment later. The \
-                    bot can't join private calls.
+                    You need Manage Server on that server. Its voice channels show up here a moment \
+                    later. The bot can't join private calls.
                     """)
                 }
             }
@@ -275,11 +275,11 @@ struct VirlDiscordView: View {
         } footer: {
             VirlHelpView {
                 Text("""
-                Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns your \
-                friends off for you and your viewers.
+                Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns \
+                your friends off for you and your viewers.
 
-                Tell your friends before you let viewers hear them. They're live then, and in your recordings \
-                too. Muting your main mic mutes you for everyone.
+                Tell your friends before you let viewers hear them. They're live then, and in your \
+                recordings too. Muting your main mic mutes you for everyone.
                 """)
             }
         }
@@ -309,8 +309,8 @@ struct VirlDiscordView: View {
             VirlHelpView {
                 Text("""
                 Strong only lets your voice through. Use Standard if it cuts you off when you talk quietly. \
-                People talking close to you, and music, can still get through. Only changes what Discord hears, \
-                not your stream.
+                People talking close to you, and music, can still get through. Only changes what Discord \
+                hears, not your stream.
                 """)
             }
         }

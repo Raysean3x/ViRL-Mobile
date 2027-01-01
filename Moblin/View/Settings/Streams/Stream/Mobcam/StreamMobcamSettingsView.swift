@@ -11,8 +11,8 @@ struct StreamMobcamSettingsView: View {
                 VirlHelpView {
                     VStack(alignment: .leading) {
                         Text("""
-                        Connect this device to a computer with a USB cable and run the ViRL Mobile Mobcam host \
-                        tool on the computer to receive the stream. The computer connects to the port \
+                        Connect this device to a computer with a USB cable and run the ViRL Mobile Mobcam \
+                        host tool on the computer to receive the stream. The computer connects to the port \
                         above over the cable.
                         """)
                         Text("")

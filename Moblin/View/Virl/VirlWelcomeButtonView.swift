@@ -46,7 +46,7 @@ struct VirlWelcomeLabelModifier: ViewModifier {
     }
 }
 
-private struct WelcomeGlowView: View {
+struct WelcomeGlowView: View {
     let since: Date
 
     private func glow(color: Color, age: Double, turn: Double) -> some View {

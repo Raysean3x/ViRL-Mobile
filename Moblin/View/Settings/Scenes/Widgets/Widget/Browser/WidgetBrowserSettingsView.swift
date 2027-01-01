@@ -208,7 +208,10 @@ struct WidgetBrowserSettingsView: View {
         } footer: {
             VirlHelpView {
                 Text(
-                    "Give the webpage access to various data in ViRL Mobile, for example chat messages and your location."
+                    """
+                    Give the webpage access to various data in ViRL Mobile, for example chat \
+                    messages and your location.
+                    """
                 )
             }
         }

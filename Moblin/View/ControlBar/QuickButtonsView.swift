@@ -14,7 +14,7 @@ private struct QuickButtonImage: View {
         if button.isOn {
             VirlTheme.accentStrong
         } else if button.backgroundColor == defaultQuickButtonColor {
-            VirlTheme.tile
+            .clear
         } else {
             button.color
         }
@@ -23,8 +23,8 @@ private struct QuickButtonImage: View {
     var body: some View {
         VStack(spacing: 3) {
             Image(systemName: button.isOn ? button.imageOn : button.imageOff)
-                .font(.system(size: buttonSize * 0.32))
-                .frame(height: buttonSize * 0.4)
+                .font(.system(size: buttonSize * 0.36))
+                .frame(height: buttonSize * 0.44)
             Text(button.name)
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
