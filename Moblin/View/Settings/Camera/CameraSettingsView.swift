@@ -204,10 +204,12 @@ private struct CameraPreviewSettingsView: View {
                     model.attachCamera()
                 }
         } footer: {
-            Text("""
-            The Camera preview quick button shows and hides the camera preview instantly, without \
-            the scene switch transition. Uses slightly more system resources.
-            """)
+            VirlHelpView {
+                Text("""
+                The Camera preview quick button shows and hides the camera preview instantly, without \
+                the scene switch transition. Uses slightly more system resources.
+                """)
+            }
         }
     }
 }
@@ -223,10 +225,12 @@ private struct PhotoShootSettingsView: View {
                     model.attachCamera()
                 }
         } footer: {
-            Text("""
-            The Photo shoot quick button starts and stops the photo shoot instantly, without \
-            the scene switch transition. Uses slightly more system resources.
-            """)
+            VirlHelpView {
+                Text("""
+                The Photo shoot quick button starts and stops the photo shoot instantly, without \
+                the scene switch transition. Uses slightly more system resources.
+                """)
+            }
         }
     }
 }

@@ -115,10 +115,12 @@ struct WidgetBrowserSettingsView: View {
                                        keyboardType: .numbersAndPunctuation)
             }
         } footer: {
-            Text("""
-            When \"Match size in scene\" is enabled, the webpage is rendered in the width and \
-            height the widget has in each scene, without scaling.
-            """)
+            VirlHelpView {
+                Text("""
+                When \"Match size in scene\" is enabled, the webpage is rendered in the width and \
+                height the widget has in each scene, without scaling.
+                """)
+            }
         }
         Section {
             Toggle("Local only", isOn: $browser.localOnly)
@@ -176,17 +178,19 @@ struct WidgetBrowserSettingsView: View {
                     }
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("""
-                    When \"Audio and video only\" mode is selected, images, text, GIFs etc. \
-                    will only be shown when a video (.mp4/.mov) is playing, reducing overall \
-                    energy consumption.
-                    """)
-                    Text("")
-                    Text("""
-                    When \"Audio only\" mode is selected, no video will be rendered at all. \
-                    Only audio will play.
-                    """)
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("""
+                        When \"Audio and video only\" mode is selected, images, text, GIFs etc. \
+                        will only be shown when a video (.mp4/.mov) is playing, reducing overall \
+                        energy consumption.
+                        """)
+                        Text("")
+                        Text("""
+                        When \"Audio only\" mode is selected, no video will be rendered at all. \
+                        Only audio will play.
+                        """)
+                    }
                 }
             }
         }
@@ -202,9 +206,11 @@ struct WidgetBrowserSettingsView: View {
                     }
             }
         } footer: {
-            Text(
-                "Give the webpage access to various data in ViRL Mobile, for example chat messages and your location."
-            )
+            VirlHelpView {
+                Text(
+                    "Give the webpage access to various data in ViRL Mobile, for example chat messages and your location."
+                )
+            }
         }
         WidgetEffectsView(model: model, widget: widget)
     }

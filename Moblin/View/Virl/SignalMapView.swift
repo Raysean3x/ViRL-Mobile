@@ -65,10 +65,12 @@ struct SignalMapView: View {
                     Toggle("Warn me before weak spots", isOn: $virl.signalMapWarnings)
                 }
             } footer: {
-                Text("""
-                While you're live away from home, the app notes how good your signal is where you are. \
-                The map stays on this phone.
-                """)
+                VirlHelpView {
+                    Text("""
+                    While you're live away from home, the app notes how good your signal is where you are. \
+                    The map stays on this phone.
+                    """)
+                }
             }
             if virl.signalMap, location.isDenied {
                 Section {

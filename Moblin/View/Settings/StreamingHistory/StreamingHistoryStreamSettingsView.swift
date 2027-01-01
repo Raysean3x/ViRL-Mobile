@@ -54,7 +54,7 @@ private struct StreamingHistoryStreamSettingsSettingsView: View {
             TextValueView(name: "Resolution", value: stream.settings.resolutionString())
             TextValueView(name: "FPS", value: "\(stream.settings.fps)")
             TextValueView(name: "Protocol", value: stream.settings.protocolString())
-            TextValueView(name: "Codec", value: stream.settings.codecString())
+            TextValueView(name: "Format", value: stream.settings.codecString())
             TextValueView(name: "Bitrate", value: stream.settings.bitrateString())
             TextValueView(name: "Audio codec", value: stream.settings.audioCodecString())
             TextValueView(name: "Audio bitrate", value: stream.settings.audioBitrateString())

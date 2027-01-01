@@ -284,11 +284,13 @@ private struct DjiDeviceRtmpSettingsView: View {
         } header: {
             Text("RTMP")
         } footer: {
-            Text("""
-            Select \(String(localized: "Server")) if you want the DJI camera to stream to \
-            ViRL Mobile's RTMP server on this device. Select \(String(localized: "Custom")) to \
-            make the DJI camera stream to any destination.
-            """)
+            VirlHelpView {
+                Text("""
+                Select \(String(localized: "Server")) if you want the DJI camera to stream to \
+                ViRL Mobile's RTMP server on this device. Select \(String(localized: "Custom")) to \
+                make the DJI camera stream to any destination.
+                """)
+            }
         }
         .onAppear {
             let streams = rtmpServer.streams
@@ -338,7 +340,7 @@ private struct DjiDeviceSettingsSettingsView: View {
                 .disabled(device.isStarted)
             }
             if device.model.hasVideoCodec() {
-                Picker("Video codec", selection: $device.videoCodec) {
+                Picker("Video format", selection: $device.videoCodec) {
                     ForEach(SettingsDjiDeviceVideoCodec.allCases, id: \.self) {
                         Text($0.rawValue)
                     }
@@ -360,7 +362,7 @@ private struct DjiDeviceAutoRestartSettingsView: View {
         if device.rtmpUrlType == .server {
             Section {
                 Toggle(isOn: $device.autoRestartStream) {
-                    Text("Auto-restart live stream when broken")
+                    Text("Start again if it stops")
                 }
             }
         }

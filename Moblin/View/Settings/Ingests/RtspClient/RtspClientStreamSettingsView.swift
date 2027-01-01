@@ -136,7 +136,7 @@ struct RtspClientStreamSettingsView: View {
                 }
                 Section {
                     TextEditNavigationView(
-                        title: String(localized: "Latency"),
+                        title: String(localized: "Delay"),
                         value: String(stream.latency),
                         onChange: isValidIngestLatency,
                         onSubmit: {

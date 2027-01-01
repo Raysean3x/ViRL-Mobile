@@ -162,10 +162,12 @@ struct RistServerSettingsView: View {
                 } header: {
                     Text("Streams")
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("Each stream can receive video from one RIST publisher.")
-                        Text("")
-                        SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                    VirlHelpView {
+                        VStack(alignment: .leading) {
+                            Text("Each stream can receive video from one RIST publisher.")
+                            Text("")
+                            SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                        }
                     }
                 }
             }

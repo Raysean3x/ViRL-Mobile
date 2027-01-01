@@ -7,7 +7,7 @@ private struct AudioMixerView: View {
     @ObservedObject var debug: SettingsDebug
 
     var body: some View {
-        Toggle("Audio mixer", isOn: $debug.audioMixer)
+        Toggle("Sound mixer", isOn: $debug.audioMixer)
             .disabled(model.isLive || model.isRecording)
             .onChange(of: debug.audioMixer) { _ in
                 if model.stream.enabled {

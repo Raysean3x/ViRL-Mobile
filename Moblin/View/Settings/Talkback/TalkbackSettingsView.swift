@@ -13,7 +13,7 @@ struct TalkbackSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Text("Play audio from an Ingest in your speakers.")
+                Text("Play audio from a video input in your speakers.")
             }
             Section {
                 Toggle("Enabled", isOn: $talkback.enabled)

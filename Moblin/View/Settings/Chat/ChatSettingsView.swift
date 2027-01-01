@@ -21,14 +21,14 @@ private struct ChatSettingsGeneralView: View {
                 chat.botEnabled = value
                 model.chatBotCustomCommandsTextChanged()
             })) {
-                Text("Bot")
+                Text("Chat bot")
             }
         }
         ChatFiltersSettingsView(chat: chat)
         ChatNicknamesSettingsView(model: model, nicknames: chat.nicknames)
         NavigationLink {
             TextEditView(
-                title: String(localized: "Maximum age"),
+                title: String(localized: "Hide messages after"),
                 value: String(chat.maximumAge),
                 footers: [String(localized: "Maximum message age in seconds.")]
             ) {
@@ -36,7 +36,7 @@ private struct ChatSettingsGeneralView: View {
             }
         } label: {
             Toggle(isOn: $chat.maximumAgeEnabled) {
-                TextItemLocalizedView(name: "Maximum age", value: String(chat.maximumAge))
+                TextItemLocalizedView(name: "Hide messages after", value: String(chat.maximumAge))
             }
         }
         Toggle("Show deleted messages", isOn: $chat.showDeletedMessages)
@@ -82,10 +82,12 @@ struct ChatSettingsView: View {
             Section {
                 Toggle("Background chat", isOn: $chat.background)
             } footer: {
-                Text("""
-                Enable to keep chat alive when the app is in background mode, even if not \
-                streaming.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Enable to keep chat alive when the app is in background mode, even if not \
+                    streaming.
+                    """)
+                }
             }
             if chat.enabled {
                 Section {
@@ -93,9 +95,11 @@ struct ChatSettingsView: View {
                         model.reloadEmotes()
                     }
                 } footer: {
-                    Text(
-                        "Fetch BTTV, FFZ and 7TV emotes again, for example after the channel added new ones."
-                    )
+                    VirlHelpView {
+                        Text(
+                            "Fetch BTTV, FFZ and 7TV emotes again, for example after the channel added new ones."
+                        )
+                    }
                 }
             }
             if stream !== fallbackStream {

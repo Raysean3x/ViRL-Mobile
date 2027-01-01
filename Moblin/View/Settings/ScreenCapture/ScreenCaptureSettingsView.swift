@@ -27,7 +27,10 @@ private struct DisplayPickerView: View {
     }
 
     var body: some View {
-        Picker("Display", selection: Binding(get: { screenCapture.displayUuid }, set: setDisplayUuid)) {
+        Picker(
+            "Display",
+            selection: Binding(get: { screenCapture.displayUuid }, set: setDisplayUuid)
+        ) {
             Text("-- None --")
                 .tag("")
             ForEach(uuids(), id: \.self) {
@@ -168,11 +171,13 @@ struct ScreenCaptureTargetView: View {
             }
             Toggle("Show cursor", isOn: Binding(get: { screenCapture.showCursor }, set: setShowCursor))
         } footer: {
-            if screenCapture.type == .window {
-                Text("""
-                A window is captured until it is closed. Select a window again to capture \
-                another one.
-                """)
+            VirlHelpView {
+                if screenCapture.type == .window {
+                    Text("""
+                    A window is captured until it is closed. Select a window again to capture \
+                    another one.
+                    """)
+                }
             }
         }
         Section {

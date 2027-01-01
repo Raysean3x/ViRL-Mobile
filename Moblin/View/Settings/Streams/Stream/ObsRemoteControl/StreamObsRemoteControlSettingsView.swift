@@ -61,7 +61,7 @@ struct StreamObsRemoteControlSettingsInnerView: View {
                 capitalize: true
             )
             TextEditNavigationView(
-                title: String(localized: "BRB scene"),
+                title: String(localized: "Break scene"),
                 value: stream.obsBrbScene,
                 onSubmit: submitBrbScene,
                 capitalize: true
@@ -69,12 +69,12 @@ struct StreamObsRemoteControlSettingsInnerView: View {
             Toggle("Streaming directly to OBS", isOn: $stream.streamingDirectlyToObs)
         } footer: {
             Text("""
-            ViRL Mobile will periodically try to switch to the BRB scene if the stream is \
+            ViRL Mobile will periodically try to switch to the break scene if the stream is \
             likely broken, and back to the main scene once everything seems to work again.
             """)
         }
         Section {
-            Toggle("BRB scene when video source is broken", isOn: Binding(get: {
+            Toggle("Break scene when the video drops", isOn: Binding(get: {
                 stream.obsBrbSceneVideoSourceBroken
             }, set: { value in
                 stream.obsBrbSceneVideoSourceBroken = value
@@ -82,7 +82,7 @@ struct StreamObsRemoteControlSettingsInnerView: View {
             .disabled(stream.obsBrbScene.isEmpty)
         } footer: {
             Text("""
-            ViRL Mobile will switch to the BRB scene configured above when the current scene's \
+            ViRL Mobile will switch to the break scene configured above when the current scene's \
             SRT(LA) or RTMP video source is disconnected. Typically enable when using ViRL Mobile \
             as SRT(LA) server at home, streaming to OBS on the same computer.
             """)
@@ -131,6 +131,6 @@ struct StreamObsRemoteControlSettingsView: View {
         Form {
             StreamObsRemoteControlSettingsInnerView(stream: stream)
         }
-        .navigationTitle("OBS remote control")
+        .navigationTitle("Control OBS")
     }
 }

@@ -288,10 +288,12 @@ private struct TwitchCheerBitsView: View {
                     model.updateAlertsSettings()
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("The first item that matches cheered bits will be played.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: "an item")
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("The first item that matches cheered bits will be played.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: "an item")
+                    }
                 }
             }
         }

@@ -67,10 +67,12 @@ private struct QuickButtonMicListView: View {
                     }
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Highest priority mic at the top of the list.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: String(localized: "a mic"))
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("Highest priority mic at the top of the list.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: String(localized: "a mic"))
+                    }
                 }
             }
         }

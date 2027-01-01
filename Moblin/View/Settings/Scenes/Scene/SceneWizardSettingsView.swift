@@ -53,7 +53,7 @@ private struct SceneWizardSettingsView: View {
                 .disabled(isValidName() != nil)
             }
         }
-        .navigationTitle("Create scene wizard")
+        .navigationTitle("New scene")
         .toolbar {
             CloseToolbar(presenting: $presentingCreateWizard)
         }

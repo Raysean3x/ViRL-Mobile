@@ -165,7 +165,7 @@ struct SrtlaServerStreamSettingsView: View {
                         )
                     }
                 } header: {
-                    Text("Publish URLs")
+                    Text("Addresses to send video to")
                 } footer: {
                     VStack(alignment: .leading) {
                         Text("""

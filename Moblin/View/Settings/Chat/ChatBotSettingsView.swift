@@ -31,10 +31,12 @@ private struct PermissionsSettingsInnerView: View {
         Section {
             Toggle("Send chat responses", isOn: $permissions.sendChatMessages)
         } footer: {
-            Text("""
-            Typically sends a chat message if the user is not allowed to execute the command. Some \
-            commands responds on success as well.
-            """)
+            VirlHelpView {
+                Text("""
+                Typically sends a chat message if the user is not allowed to execute the command. Some \
+                commands responds on success as well.
+                """)
+            }
         }
     }
 }
@@ -147,10 +149,12 @@ private struct SnapshotPermissionsSettingsView: View {
                             )
                         }
                     } footer: {
-                        Text("""
-                        Take the snapshot on this device, or fetch it from another device's web remote \
-                        control.
-                        """)
+                        VirlHelpView {
+                            Text("""
+                            Take the snapshot on this device, or fetch it from another device's web remote \
+                            control.
+                            """)
+                        }
                     }
                     PermissionsSettingsInnerView(permissions: permissions)
                 }
@@ -174,13 +178,15 @@ private struct ReactionPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text("Perform reaction.")
-                Text("")
-                Text("""
-                <reaction> is hearts, fireworks, balloons, confetti, lasers, glasses, sparkle, pope, \
-                pizzachef, clown, poop, dragon, megacook or swarmit.
-                """)
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("Perform reaction.")
+                    Text("")
+                    Text("""
+                    <reaction> is hearts, fireworks, balloons, confetti, lasers, glasses, sparkle, pope, \
+                    pizzachef, clown, poop, dragon, megacook or swarmit.
+                    """)
+                }
             }
         }
     }
@@ -247,18 +253,20 @@ private struct StreamPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl stream start"))
-                Text("Start the stream.")
-                Text("")
-                Text(String("!virl stream stop"))
-                Text("Stop the stream.")
-                Text("")
-                Text("!virl stream title <title>")
-                Text("Set stream title.")
-                Text("")
-                Text("!virl stream category <category name>")
-                Text("Set stream category.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl stream start"))
+                    Text("Start the stream.")
+                    Text("")
+                    Text(String("!virl stream stop"))
+                    Text("Stop the stream.")
+                    Text("")
+                    Text("!virl stream title <title>")
+                    Text("Set stream title.")
+                    Text("")
+                    Text("!virl stream category <category name>")
+                    Text("Set stream category.")
+                }
             }
         }
     }
@@ -274,21 +282,23 @@ private struct WidgetPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text("!virl widget <name> enable")
-                Text("Enable given widget.")
-                Text("")
-                Text("!virl widget <name> disable")
-                Text("Disable given widget.")
-                Text("")
-                Text("!virl widget <name> wheelofluck options <option 1> <option 2> ...")
-                Text("Set options for given wheel of luck.")
-                Text("")
-                Text("!virl widget <name> wheelofluck spin")
-                Text("Spin given wheel of luck.")
-                Text("")
-                Text("!virl widget <name> timer <number> add <seconds>")
-                Text("Change timer value.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("!virl widget <name> enable")
+                    Text("Enable given widget.")
+                    Text("")
+                    Text("!virl widget <name> disable")
+                    Text("Disable given widget.")
+                    Text("")
+                    Text("!virl widget <name> wheelofluck options <option 1> <option 2> ...")
+                    Text("Set options for given wheel of luck.")
+                    Text("")
+                    Text("!virl widget <name> wheelofluck spin")
+                    Text("Spin given wheel of luck.")
+                    Text("")
+                    Text("!virl widget <name> timer <number> add <seconds>")
+                    Text("Change timer value.")
+                }
             }
         }
     }
@@ -304,18 +314,20 @@ private struct LocationPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl location on"))
-                Text("Enables location tracking.")
-                Text("")
-                Text(String("!virl location off"))
-                Text("Disables location tracking.")
-                Text("")
-                Text(String("!virl location data reset"))
-                Text("Resets distances, average speed and slope.")
-                Text("")
-                Text(String("!virl location data split"))
-                Text("Reset split distance.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl location on"))
+                    Text("Enables location tracking.")
+                    Text("")
+                    Text(String("!virl location off"))
+                    Text("Disables location tracking.")
+                    Text("")
+                    Text(String("!virl location data reset"))
+                    Text("Resets distances, average speed and slope.")
+                    Text("")
+                    Text(String("!virl location data split"))
+                    Text("Reset split distance.")
+                }
             }
         }
     }
@@ -346,15 +358,17 @@ private struct TtsSayPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl tts on"))
-                Text("Turn on chat text to speech.")
-                Text("")
-                Text(String("!virl tts off"))
-                Text("Turn off chat text to speech.")
-                Text("")
-                Text("!virl say <message>")
-                Text("Say given message.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl tts on"))
+                    Text("Turn on chat text to speech.")
+                    Text("")
+                    Text(String("!virl tts off"))
+                    Text("Turn off chat text to speech.")
+                    Text("")
+                    Text("!virl say <message>")
+                    Text("Say given message.")
+                }
             }
         }
     }
@@ -430,15 +444,17 @@ private struct TorchPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl torch on"))
-                Text("Turn the torch on.")
-                Text("")
-                Text(String("!virl torch off"))
-                Text("Turn the torch off.")
-                Text("")
-                Text(String("!virl torch level <level>"))
-                Text("Set torch level, from 1 to 100.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl torch on"))
+                    Text("Turn the torch on.")
+                    Text("")
+                    Text(String("!virl torch off"))
+                    Text("Turn the torch off.")
+                    Text("")
+                    Text(String("!virl torch level <level>"))
+                    Text("Set torch level, from 1 to 100.")
+                }
             }
         }
     }
@@ -454,13 +470,15 @@ private struct VibratePermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl vibrate on [<seconds>] [<intensity>] [<sharpness>]"))
-                Text("Vibrate the phone. Until turned off if no seconds is given.")
-                Text("Intensity and sharpness from 1 to 100, default 100 and 50.")
-                Text("")
-                Text(String("!virl vibrate off"))
-                Text("Stop vibrating the phone.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl vibrate on [<seconds>] [<intensity>] [<sharpness>]"))
+                    Text("Vibrate the phone. Until turned off if no seconds is given.")
+                    Text("Intensity and sharpness from 1 to 100, default 100 and 50.")
+                    Text("")
+                    Text(String("!virl vibrate off"))
+                    Text("Stop vibrating the phone.")
+                }
             }
         }
     }
@@ -476,21 +494,23 @@ private struct TeslaPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text(String("!virl tesla trunk open"))
-                Text("Open the trunk.")
-                Text("")
-                Text(String("!virl tesla trunk close"))
-                Text("Close the trunk.")
-                Text("")
-                Text(String("!virl tesla media next"))
-                Text("Next track.")
-                Text("")
-                Text(String("!virl tesla media previous"))
-                Text("Previous track.")
-                Text("")
-                Text(String("!virl tesla media toggle-playback"))
-                Text("Toggle playback.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text(String("!virl tesla trunk open"))
+                    Text("Open the trunk.")
+                    Text("")
+                    Text(String("!virl tesla trunk close"))
+                    Text("Close the trunk.")
+                    Text("")
+                    Text(String("!virl tesla media next"))
+                    Text("Next track.")
+                    Text("")
+                    Text(String("!virl tesla media previous"))
+                    Text("Previous track.")
+                    Text("")
+                    Text(String("!virl tesla media toggle-playback"))
+                    Text("Toggle playback.")
+                }
             }
         }
     }
@@ -545,28 +565,30 @@ private struct AppleMusicPermissionsSettingsView: View {
                 permissions: permissions
             )
         } footer: {
-            VStack(alignment: .leading) {
-                Text("!virl music add <song>")
-                Text("Add given song to the queue.")
-                Text("<song> is either a share link or text search.")
-                Text("")
-                Text(String("!virl music play"))
-                Text("Play.")
-                Text("")
-                Text(String("!virl music pause"))
-                Text("Pause.")
-                Text("")
-                Text(String("!virl music next"))
-                Text("Next song.")
-                Text("")
-                Text(String("!virl music previous"))
-                Text("Previous song.")
-                Text("")
-                Text(String("!virl music status"))
-                Text("Show status.")
-                Text("")
-                Text(String("!virl music clear"))
-                Text("Clear the queue.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("!virl music add <song>")
+                    Text("Add given song to the queue.")
+                    Text("<song> is either a share link or text search.")
+                    Text("")
+                    Text(String("!virl music play"))
+                    Text("Play.")
+                    Text("")
+                    Text(String("!virl music pause"))
+                    Text("Pause.")
+                    Text("")
+                    Text(String("!virl music next"))
+                    Text("Next song.")
+                    Text("")
+                    Text(String("!virl music previous"))
+                    Text("Previous song.")
+                    Text("")
+                    Text(String("!virl music status"))
+                    Text("Show status.")
+                    Text("")
+                    Text(String("!virl music clear"))
+                    Text("Clear the queue.")
+                }
             }
         }
     }
@@ -1015,6 +1037,6 @@ struct ChatBotSettingsView: View {
                 })
             }
         }
-        .navigationTitle("Bot")
+        .navigationTitle("Chat bot")
     }
 }

@@ -227,11 +227,13 @@ private struct GoProRtmpUrlSection: View {
         } header: {
             Text("RTMP")
         } footer: {
-            Text("""
-            Select \(String(localized: "Server")) if you want the GoPro camera to stream to \
-            ViRL Mobile's RTMP server on this device. Select \(String(localized: "Custom")) to \
-            make the GoPro camera stream to any destination.
-            """)
+            VirlHelpView {
+                Text("""
+                Select \(String(localized: "Server")) if you want the GoPro camera to stream to \
+                ViRL Mobile's RTMP server on this device. Select \(String(localized: "Custom")) to \
+                make the GoPro camera stream to any destination.
+                """)
+            }
         }
         .onAppear {
             let streams = model.database.rtmpServer.streams
@@ -345,7 +347,7 @@ private struct GoProCreateLaunchLiveStreamView: View {
             .onAppear {
                 existingNames = goPro.launchLiveStream.map(\.name)
             }
-            .navigationTitle("Create launch live stream")
+            .navigationTitle("Create live stream code")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 CloseToolbar(presenting: $presenting)

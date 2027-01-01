@@ -197,7 +197,7 @@ private struct BackgroundStreamingView: View {
             NavigationLink {
                 Form {
                     Section {
-                        Toggle("Show PiP", isOn: $stream.backgroundStreamingPiP)
+                        Toggle("Small window over other apps", isOn: $stream.backgroundStreamingPiP)
                             .onChange(of: stream.backgroundStreamingPiP) { _ in
                                 if stream.enabled {
                                     model.updatePictureInPicture()
@@ -207,9 +207,9 @@ private struct BackgroundStreamingView: View {
                         Text("Make built-in and USB cameras not freeze in background mode.")
                     }
                 }
-                .navigationTitle("Background streaming")
+                .navigationTitle("Keep streaming in the background")
             } label: {
-                Toggle("Background streaming", isOn: $stream.backgroundStreaming)
+                Toggle("Keep streaming in the background", isOn: $stream.backgroundStreaming)
                     .onChange(of: stream.backgroundStreaming) { _ in
                         if stream.enabled {
                             model.updatePictureInPicture()
@@ -277,7 +277,7 @@ struct StreamSettingsView: View {
                     )
                 }
             }
-            Section("Media") {
+            Section("Video and sound") {
                 NavigationLink {
                     StreamVideoSettingsView(database: database, stream: stream)
                 } label: {
@@ -289,7 +289,7 @@ struct StreamSettingsView: View {
                         bitrate: Float(stream.audioBitrate / 1000)
                     )
                 } label: {
-                    Text("Audio")
+                    Text("Sound")
                 }
                 NavigationLink {
                     StreamRecordingSettingsView(stream: stream, recording: stream.recording)
@@ -341,7 +341,7 @@ struct StreamSettingsView: View {
             }
             if stream.getProtocol() == .mobcam {
                 Section {
-                    Toggle("Auto go live", isOn: $stream.autoGoLive)
+                    Toggle("Go live when the app opens", isOn: $stream.autoGoLive)
                 } footer: {
                     AutoGoLiveFooterView()
                 }
@@ -350,7 +350,7 @@ struct StreamSettingsView: View {
                 NavigationLink {
                     StreamObsRemoteControlSettingsView(stream: stream)
                 } label: {
-                    Toggle("OBS remote control", isOn: $stream.obsWebSocketEnabled)
+                    Toggle("Control OBS", isOn: $stream.obsWebSocketEnabled)
                         .onChange(of: stream.obsWebSocketEnabled) { _ in
                             if stream.enabled {
                                 model.obsWebSocketEnabledUpdated()
@@ -383,7 +383,7 @@ struct StreamSettingsView: View {
             Section {
                 NavigationLink {
                     TextEditView(
-                        title: String(localized: "Estimated viewer delay"),
+                        title: String(localized: "How far behind viewers are"),
                         value: formatOneDecimal(stream.estimatedViewerDelay),
                         keyboardType: .numbersAndPunctuation
                     ) {
@@ -394,15 +394,17 @@ struct StreamSettingsView: View {
                     }
                 } label: {
                     TextItemLocalizedView(
-                        name: "Estimated viewer delay",
+                        name: "How far behind viewers are",
                         value: formatShortDuration(seconds: Int(stream.estimatedViewerDelay))
                     )
                 }
             } footer: {
-                Text("""
-                Estimated viewer delay, for example used to make it easier to take \
-                snapshots using the chat bot. It does not delay the stream.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Estimated viewer delay, for example used to make it easier to take \
+                    snapshots using the chat bot. It does not delay the stream.
+                    """)
+                }
             }
         }
         .navigationTitle("Stream")

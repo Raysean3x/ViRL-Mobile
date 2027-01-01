@@ -26,7 +26,7 @@ private struct DeepLinkCreatorStreamVideoView: View {
                         Text(String($0))
                     }
                 }
-                Picker("Codec", selection: $video.codec) {
+                Picker("Format", selection: $video.codec) {
                     ForEach(SettingsStreamCodec.allCases, id: \.self) {
                         Text($0.rawValue)
                     }
@@ -91,7 +91,7 @@ private struct DeepLinkCreatorStreamAudioView: View {
                     Text(formatBytesPerSecond(speed: Int64(calcBitrate())))
                         .frame(width: 90)
                 }
-                .navigationTitle("Audio")
+                .navigationTitle("Sound")
             }
         }
     }
@@ -119,14 +119,14 @@ private struct DeepLinkCreatorStreamSrtView: View {
         Form {
             Section {
                 TextEditNavigationView(
-                    title: String(localized: "Latency"),
+                    title: String(localized: "Delay"),
                     value: String(srt.latency),
                     onChange: changeLatency,
                     onSubmit: submitLatency,
                     keyboardType: .numbersAndPunctuation,
                     valueFormat: { "\($0) ms" }
                 )
-                Toggle("Adaptive bitrate", isOn: $srt.adaptiveBitrateEnabled)
+                Toggle("Adjust to the signal", isOn: $srt.adaptiveBitrateEnabled)
                 Picker("DNS lookup strategy", selection: $srt.dnsLookupStrategy) {
                     ForEach(SettingsDnsLookupStrategy.allCases, id: \.self) { strategy in
                         Text(strategy.rawValue)
@@ -177,12 +177,14 @@ private struct DeepLinkCreatorStreamObsView: View {
             } header: {
                 Text("WebSocket")
             } footer: {
-                Text(
-                    "Source name is the name of the Source in OBS that receives the stream from ViRL Mobile."
-                )
+                VirlHelpView {
+                    Text(
+                        "Source name is the name of the Source in OBS that receives the stream from ViRL Mobile."
+                    )
+                }
             }
         }
-        .navigationTitle("OBS remote control")
+        .navigationTitle("Control OBS")
     }
 }
 
@@ -260,7 +262,7 @@ struct DeepLinkCreatorStreamSettingsView: View {
                     NavigationLink {
                         DeepLinkCreatorStreamAudioView(audio: stream.audio)
                     } label: {
-                        Text("Audio")
+                        Text("Sound")
                     }
                     if let url = URL(string: stream.url), ["srt", "srtla"].contains(url.scheme) {
                         NavigationLink {
@@ -270,7 +272,7 @@ struct DeepLinkCreatorStreamSettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Media")
+                    Text("Video and sound")
                 }
                 Section {
                     NavigationLink {
@@ -290,7 +292,7 @@ struct DeepLinkCreatorStreamSettingsView: View {
                     NavigationLink {
                         DeepLinkCreatorStreamObsView(obs: stream.obs)
                     } label: {
-                        Text("OBS remote control")
+                        Text("Control OBS")
                     }
                 }
                 Section {

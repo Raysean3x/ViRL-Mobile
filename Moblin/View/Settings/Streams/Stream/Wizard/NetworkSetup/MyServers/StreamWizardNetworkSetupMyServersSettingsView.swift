@@ -30,7 +30,7 @@ struct StreamWizardNetworkSetupMyServersSettingsView: View {
         .onAppear {
             createStreamWizard.networkSetup = .myServers
         }
-        .navigationTitle("My server(s)")
+        .navigationTitle("My own server")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

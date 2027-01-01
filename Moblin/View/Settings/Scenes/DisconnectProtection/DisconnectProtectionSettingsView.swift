@@ -29,9 +29,11 @@ struct DisconnectProtectionSettingsView: View {
                         Text("Fallback scene")
                     }
                 } footer: {
-                    Text(
-                        "Can be used when using ViRL Mobile as a server at home with stable internet connection."
-                    )
+                    VirlHelpView {
+                        Text(
+                            "Can be used when using ViRL Mobile as a server at home with stable internet connection."
+                        )
+                    }
                 }
             }
             .navigationTitle("Disconnect protection")

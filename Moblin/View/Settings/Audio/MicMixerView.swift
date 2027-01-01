@@ -126,7 +126,7 @@ private struct GainView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            ValueHeaderView(title: "Gain",
+            ValueHeaderView(title: "Volume",
                             value: "\(formatOneDecimal(gainDb)) dB",
                             isDefault: gainDb == 0)
             {
@@ -468,12 +468,12 @@ struct MicMixerView: View {
                                           audio: audio,
                                           showingAudioMixerShortcut: false)
                     } label: {
-                        Label("Audio", systemImage: "waveform")
+                        Label("Sound", systemImage: "waveform")
                     }
                 }
             }
         }
-        .navigationTitle("Audio mixer")
+        .navigationTitle("Sound mixer")
         .onAppear {
             model.startMonitoringAudioMixer()
         }

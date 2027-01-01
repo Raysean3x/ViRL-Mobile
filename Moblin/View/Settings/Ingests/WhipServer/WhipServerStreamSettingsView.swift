@@ -47,7 +47,7 @@ struct WhipServerStreamSettingsView: View {
                 }
                 Section {
                     TextEditNavigationView(
-                        title: String(localized: "Latency"),
+                        title: String(localized: "Delay"),
                         value: String(stream.latency),
                         onChange: isValidIngestLatency,
                         onSubmit: submitLatency,
@@ -69,7 +69,7 @@ struct WhipServerStreamSettingsView: View {
                         formatUrl: { "whip://\($0):\(whipServer.port)/whip/stream/\(stream.streamKey)" }
                     )
                 } header: {
-                    Text("Publish URLs")
+                    Text("Addresses to send video to")
                 } footer: {
                     VStack(alignment: .leading) {
                         Text("""

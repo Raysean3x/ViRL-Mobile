@@ -64,7 +64,7 @@ struct RtmpServerStreamSettingsView: View {
                 }
                 Section {
                     TextEditNavigationView(
-                        title: String(localized: "Latency"),
+                        title: String(localized: "Delay"),
                         value: String(stream.latency),
                         onChange: isValidIngestLatency,
                         onSubmit: submitLatency,
@@ -82,7 +82,7 @@ struct RtmpServerStreamSettingsView: View {
                         formatUrl: { "rtmp://\($0):\(rtmpServer.port)\(rtmpServerApp)/\(stream.streamKey)" }
                     )
                 } header: {
-                    Text("Publish URLs")
+                    Text("Addresses to send video to")
                 } footer: {
                     VStack(alignment: .leading) {
                         Text("""

@@ -114,10 +114,10 @@ struct StreamMultiStreamingSettingsView: View {
                     SwipeLeftToDeleteHelpView(kind: String(localized: "a destination"))
                 }
             }
-            .navigationTitle("Multi streaming")
+            .navigationTitle("Stream to more places")
         } label: {
             HStack {
-                Text("Multi streaming")
+                Text("Stream to more places")
                 Spacer()
                 if stream.supportsMultiStreaming() {
                     GrayTextView(text: numberOfEnabledDestinations())

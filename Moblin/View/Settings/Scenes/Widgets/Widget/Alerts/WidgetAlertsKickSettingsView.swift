@@ -328,10 +328,12 @@ private struct KickGiftsView: View {
                     model.updateAlertsSettings()
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("The first item that matches kicks amount will be played.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: "an item")
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("The first item that matches kicks amount will be played.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: "an item")
+                    }
                 }
             }
         }

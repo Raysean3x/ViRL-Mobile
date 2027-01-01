@@ -234,9 +234,11 @@ private struct GoProDeviceRtmpSection: View {
         } header: {
             Text("RTMP")
         } footer: {
-            Text(
-                "Select Server to stream into ViRL Mobile, or Custom to stream directly to another RTMP destination."
-            )
+            VirlHelpView {
+                Text(
+                    "Select Server to stream into ViRL Mobile, or Custom to stream directly to another RTMP destination."
+                )
+            }
         }
         .onAppear {
             if !rtmpServer.streams.isEmpty,
@@ -275,7 +277,7 @@ private struct GoProDeviceStreamSettingsSection: View {
             }
             .disabled(device.isStarted)
             if device.rtmpUrlType == .server {
-                Toggle("Auto-restart live stream when broken", isOn: $device.autoRestartStream)
+                Toggle("Start again if it stops", isOn: $device.autoRestartStream)
             }
         }
     }
@@ -415,9 +417,11 @@ struct GoProBleDevicesSettingsSection: View {
         } header: {
             Text("Devices")
         } footer: {
-            Text(
-                "Pair and control compatible GoPro devices over Bluetooth. HERO9 Black or newer is required."
-            )
+            VirlHelpView {
+                Text(
+                    "Pair and control compatible GoPro devices over Bluetooth. HERO9 Black or newer is required."
+                )
+            }
         }
     }
 }

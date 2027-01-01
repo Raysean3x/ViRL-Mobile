@@ -7,14 +7,14 @@ struct StreamRistSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Adaptive bitrate", isOn: Binding(get: {
+                Toggle("Adjust to the signal", isOn: Binding(get: {
                     stream.rist.adaptiveBitrateEnabled
                 }, set: { value in
                     stream.rist.adaptiveBitrateEnabled = value
                     model.reloadStreamIfEnabled(stream: stream)
                 }))
                 .disabled(stream.enabled && model.isLive)
-                Toggle("Bonding", isOn: Binding(get: {
+                Toggle("Use Wi-Fi and cellular together", isOn: Binding(get: {
                     stream.rist.bonding
                 }, set: { value in
                     stream.rist.bonding = value

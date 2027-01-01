@@ -171,7 +171,7 @@ struct DeepLinkCreatorSettingsView: View {
             .onAppear {
                 updateDeepLink()
             }
-            .navigationTitle("Deep link creator")
+            .navigationTitle("Setup links")
         }
     }
 }

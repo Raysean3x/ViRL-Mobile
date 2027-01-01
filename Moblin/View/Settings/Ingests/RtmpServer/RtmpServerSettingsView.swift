@@ -156,10 +156,12 @@ struct RtmpServerSettingsView: View {
                 } header: {
                     Text("Streams")
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("Each stream can receive video from one RTMP publisher, typically a drone.")
-                        Text("")
-                        SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                    VirlHelpView {
+                        VStack(alignment: .leading) {
+                            Text("Each stream can receive video from one RTMP publisher, typically a drone.")
+                            Text("")
+                            SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                        }
                     }
                 }
             }

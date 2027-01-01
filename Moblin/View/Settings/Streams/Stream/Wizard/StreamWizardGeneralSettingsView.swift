@@ -14,13 +14,13 @@ struct StreamWizardGeneralSettingsView: View {
             }
             if createStreamWizard.platform == .mobcam {
                 Section {
-                    Toggle("Auto go live", isOn: $createStreamWizard.autoGoLive)
+                    Toggle("Go live when the app opens", isOn: $createStreamWizard.autoGoLive)
                 } footer: {
                     AutoGoLiveFooterView()
                 }
             } else if !isMac() {
                 Section {
-                    Toggle("Background streaming", isOn: $createStreamWizard.backgroundStreaming)
+                    Toggle("Keep streaming in the background", isOn: $createStreamWizard.backgroundStreaming)
                 } footer: {
                     BackgroundStreamingFooterView()
                 }

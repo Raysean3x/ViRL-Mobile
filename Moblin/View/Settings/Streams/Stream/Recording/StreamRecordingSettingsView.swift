@@ -114,19 +114,21 @@ struct StreamRecordingSettingsView: View {
                     }
                 ResolutionSettingsView(stream: stream, recording: recording)
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Resolution and FPS are same as for live stream if not overridden.")
-                    Text("")
-                    Text("""
-                    The overall energy consumption will be higher and the live stream \
-                    image quality will be worse when the override is enabled, regardless \
-                    of if you are recording or not.
-                    """)
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("Resolution and FPS are same as for live stream if not overridden.")
+                        Text("")
+                        Text("""
+                        The overall energy consumption will be higher and the live stream \
+                        image quality will be worse when the override is enabled, regardless \
+                        of if you are recording or not.
+                        """)
+                    }
                 }
             }
             .disabled(stream.enabled && (model.isLive || model.isRecording))
             Section {
-                Picker("Video codec", selection: $recording.videoCodec) {
+                Picker("Video format", selection: $recording.videoCodec) {
                     ForEach(SettingsStreamCodec.allCases, id: \.self) {
                         Text($0.rawValue)
                     }
@@ -177,7 +179,7 @@ struct StreamRecordingSettingsView: View {
             }
             RecordingPathView(model: model, recording: recording)
             Section {
-                Toggle("Clean recordings", isOn: $recording.cleanRecordings)
+                Toggle("Record without overlays", isOn: $recording.cleanRecordings)
                     .onChange(of: recording.cleanRecordings) { _ in
                         model.setCleanRecordings()
                     }

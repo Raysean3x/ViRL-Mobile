@@ -178,15 +178,17 @@ private struct RelayView: View {
         } header: {
             Text("Relay")
         } footer: {
-            VStack(alignment: .leading) {
-                Text("""
-                Enable this on the device you want to use as the extra bonding connection. The device \
-                must have cellular data enabled.
-                """)
-                Text("")
-                Text("ID: \(relayId)")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("""
+                    Enable this on the device you want to use as the extra bonding connection. The device \
+                    must have cellular data enabled.
+                    """)
+                    Text("")
+                    Text("ID: \(relayId)")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
             }
         }
         .onAppear {
@@ -229,7 +231,11 @@ private struct StreamerView: View {
         } header: {
             Text("Streamer")
         } footer: {
-            Text("Enable this on your streaming device. Configure relay devices to connect to this device.")
+            VirlHelpView {
+                Text(
+                    "Enable this on your streaming device. Configure relay devices to connect to this device."
+                )
+            }
         }
     }
 }

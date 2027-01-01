@@ -13,6 +13,7 @@ struct Form<Content: View>: View {
             .listRowSeparatorTint(theme.colors().line)
         }
         .textCase(nil)
+        .environment(\.defaultMinListRowHeight, 50)
         .scrollContentBackground(.hidden)
         .background(theme.colors().background.ignoresSafeArea())
         .toolbarBackground(theme.colors().background, for: .navigationBar)

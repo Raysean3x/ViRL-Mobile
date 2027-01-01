@@ -19,7 +19,7 @@ private struct NoConnectionPrioritiesView: View {
                 """)
             }
         }
-        .navigationTitle("Connection priorities")
+        .navigationTitle("Which connection to use more")
     }
 }
 
@@ -109,20 +109,22 @@ private struct SrtlaConnectionPriorityView: View {
                 }
                 .onDelete(perform: deletePriority)
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("""
-                    A connection with high priority will be used more than a connection with \
-                    low priority if the high priority connection is stable. Unstable connections \
-                    will get lowest priority regardless of configured priority until they are stable again.
-                    """)
-                    Text("")
-                    Text("Disabled connections will not be used.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: String(localized: "a connection"))
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("""
+                        A connection with high priority will be used more than a connection with \
+                        low priority if the high priority connection is stable. Unstable connections \
+                        will get lowest priority regardless of configured priority until they are stable again.
+                        """)
+                        Text("")
+                        Text("Disabled connections will not be used.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: String(localized: "a connection"))
+                    }
                 }
             }
         }
-        .navigationTitle("Connection priorities")
+        .navigationTitle("Which connection to use more")
     }
 }
 

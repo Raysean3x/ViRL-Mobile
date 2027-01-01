@@ -63,7 +63,7 @@ struct AlertTextToSpeechView: View {
                 Text("Voices")
             }
         } header: {
-            Text("Text to speech")
+            Text("Read aloud")
         }
     }
 }

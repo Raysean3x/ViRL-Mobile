@@ -203,13 +203,15 @@ struct DoinkTargetsView: View {
                 }
             }
         } header: {
-            Text("Multi streaming")
+            Text("Stream to more places")
         } footer: {
-            VStack(alignment: .leading) {
-                if info != nil {
-                    Text("Up to \(enabledLimit) destinations can be enabled at the same time.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    if info != nil {
+                        Text("Up to \(enabledLimit) destinations can be enabled at the same time.")
+                    }
+                    SwipeLeftToDeleteHelpView(kind: String(localized: "a destination"))
                 }
-                SwipeLeftToDeleteHelpView(kind: String(localized: "a destination"))
             }
         }
     }

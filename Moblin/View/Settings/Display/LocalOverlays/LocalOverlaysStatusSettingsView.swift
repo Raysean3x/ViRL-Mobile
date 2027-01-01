@@ -28,7 +28,7 @@ struct LocalOverlaysStatusSettingsView: View {
                     Image(systemName: "magnifyingglass")
                 }
                 Label {
-                    Toggle("OBS remote control", isOn: $show.obsStatus)
+                    Toggle("Control OBS", isOn: $show.obsStatus)
                 } icon: {
                     Image(systemName: "xserve")
                 }
@@ -70,7 +70,7 @@ struct LocalOverlaysStatusSettingsView: View {
                     Image(systemName: "location")
                 }
                 Label {
-                    Toggle("Ingests", isOn: $show.ingests)
+                    Toggle("Video inputs", isOn: $show.ingests)
                 } icon: {
                     Image(systemName: "server.rack")
                 }
@@ -105,7 +105,7 @@ struct LocalOverlaysStatusSettingsView: View {
                     Image(systemName: "deskclock")
                 }
                 Label {
-                    Toggle("Bonding", isOn: $show.bonding)
+                    Toggle("Connections", isOn: $show.bonding)
                 } icon: {
                     Image(systemName: "phone.connection")
                 }

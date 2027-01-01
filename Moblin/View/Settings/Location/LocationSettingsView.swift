@@ -46,7 +46,7 @@ struct LocationSettingsView: View {
                 }
             }
             Section {
-                Picker("Desired accuracy", selection: $location.desiredAccuracy) {
+                Picker("Accuracy", selection: $location.desiredAccuracy) {
                     ForEach(SettingsLocationDesiredAccuracy.allCases, id: \.self) { accuracy in
                         Text(accuracy.toString())
                     }
@@ -54,7 +54,7 @@ struct LocationSettingsView: View {
                 .onChange(of: location.desiredAccuracy) { _ in
                     model.reloadLocation()
                 }
-                Picker("Distance filter", selection: $location.distanceFilter) {
+                Picker("Update after moving", selection: $location.distanceFilter) {
                     ForEach(SettingsLocationDistanceFilter.allCases, id: \.self) { distanceFilter in
                         Text(distanceFilter.toString())
                     }
@@ -126,10 +126,14 @@ struct LocationSettingsView: View {
             } header: {
                 Text("Privacy regions")
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Your location will not be shared with any service when within any privacy region.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: String(localized: "a privacy region"))
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text(
+                            "Your location will not be shared with any service when within any privacy region."
+                        )
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: String(localized: "a privacy region"))
+                    }
                 }
             }
         }

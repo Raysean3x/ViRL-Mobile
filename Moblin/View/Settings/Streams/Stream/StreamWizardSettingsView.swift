@@ -91,7 +91,7 @@ struct StreamWizardSettingsView: View {
                 Text("For advanced users or if your platform is not in the list above.")
             }
         }
-        .navigationTitle("Create stream wizard")
+        .navigationTitle("New stream")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

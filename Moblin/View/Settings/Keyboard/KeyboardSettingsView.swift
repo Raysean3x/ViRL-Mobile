@@ -80,10 +80,12 @@ private struct GlobalHotkeysView: View {
         } header: {
             Text("Global hotkey modifier keys")
         } footer: {
-            Text("""
-            Keys with global hotkey enabled work in any app when pressed together with these \
-            modifier keys. At least one of Control, Option and Command must be enabled.
-            """)
+            VirlHelpView {
+                Text("""
+                Keys with global hotkey enabled work in any app when pressed together with these \
+                modifier keys. At least one of Control, Option and Command must be enabled.
+                """)
+            }
         }
     }
 }

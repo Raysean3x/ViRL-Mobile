@@ -146,10 +146,12 @@ struct WidgetAlertsChatBotSettingsView: View {
                     CreateChatBotCommandView(model: model, chatBot: chatBot, presenting: $presentingCreate)
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Trigger alerts with chat bot commands.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: String(localized: "a command"))
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("Trigger alerts with chat bot commands.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: String(localized: "a command"))
+                    }
                 }
             }
         }

@@ -81,17 +81,17 @@ struct StreamWizardObsRemoteControlSettingsView: View {
                 } footer: {
                     Text("""
                     The name of your main scene in OBS. ViRL Mobile will periodically try to switch \
-                    to this scene from your BRB scene if the stream is likely working.
+                    to this scene from your break scene if the stream is likely working.
                     """)
                 }
                 Section {
                     TextField("My BRB scene", text: $createStreamWizard.obsRemoteControlBrbScene)
                         .disableAutocorrection(true)
                 } header: {
-                    Text("BRB scene")
+                    Text("Break scene")
                 } footer: {
                     Text("""
-                    The name of your BRB scene in OBS. ViRL Mobile will periodically try to switch \
+                    The name of your break scene in OBS. ViRL Mobile will periodically try to switch \
                     from your main scene to this scene if the stream is likely broken.
                     """)
                 }
@@ -116,7 +116,7 @@ struct StreamWizardObsRemoteControlSettingsView: View {
         .onAppear {
             updateUrlError()
         }
-        .navigationTitle("OBS remote control")
+        .navigationTitle("Control OBS")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

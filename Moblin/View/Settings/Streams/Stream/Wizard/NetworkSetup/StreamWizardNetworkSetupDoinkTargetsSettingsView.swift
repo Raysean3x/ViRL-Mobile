@@ -59,7 +59,7 @@ struct StreamWizardNetworkSetupDoinkTargetsSettingsView: View {
         .onAppear {
             load()
         }
-        .navigationTitle("Multi streaming")
+        .navigationTitle("Stream to more places")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

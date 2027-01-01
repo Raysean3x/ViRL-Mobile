@@ -156,14 +156,16 @@ struct VirlFollowSettingsView: View {
         } header: {
             Text("DJI Osmo Mobile 6")
         } footer: {
-            Text("""
-            Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing in the \
-            video to follow it. Moving the joystick changes where they sit in the picture. The trigger and M \
-            button work with one short press, after the gimbal has connected.
+            VirlHelpView {
+                Text("""
+                Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing in the \
+                video to follow it. Moving the joystick changes where they sit in the picture. The trigger and M \
+                button work with one short press, after the gimbal has connected.
 
-            Find me again looks left and right when it loses you. Keep my size zooms as you walk closer or \
-            farther. Zoom in a little first, so it can zoom out too.
-            """)
+                Find me again looks left and right when it loses you. Keep my size zooms as you walk closer or \
+                farther. Zoom in a little first, so it can zoom out too.
+                """)
+            }
         }
         Section {
             Toggle("Hand signals", isOn: $virl.handSigns)
@@ -171,11 +173,13 @@ struct VirlFollowSettingsView: View {
                     model.updateHandSigns()
                 }
         } footer: {
-            Text("""
-            Hold your hand up to the camera for a second. An open palm pauses Follow Me, and \
-            starts it again. A peace sign marks the moment. They work while you're live, recording or using \
-            Follow Me.
-            """)
+            VirlHelpView {
+                Text("""
+                Hold your hand up to the camera for a second. An open palm pauses Follow Me, and \
+                starts it again. A peace sign marks the moment. They work while you're live, recording or using \
+                Follow Me.
+                """)
+            }
         }
         Section {
             TextButtonView("Learn directions again") {

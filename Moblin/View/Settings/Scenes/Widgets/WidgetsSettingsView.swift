@@ -60,10 +60,12 @@ struct WidgetsSettingsView: View {
         } header: {
             Text("Widgets")
         } footer: {
-            VStack(alignment: .leading) {
-                Text("A widget can be used in zero or more scenes.")
-                Text("")
-                SwipeLeftToDeleteHelpView(kind: String(localized: "a widget"))
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("A widget can be used in zero or more scenes.")
+                    Text("")
+                    SwipeLeftToDeleteHelpView(kind: String(localized: "a widget"))
+                }
             }
         }
     }

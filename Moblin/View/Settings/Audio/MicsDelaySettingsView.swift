@@ -42,6 +42,6 @@ struct MicsDelaySettingsView: View {
                 }
             }
         }
-        .navigationTitle("Delays")
+        .navigationTitle("Delay")
     }
 }

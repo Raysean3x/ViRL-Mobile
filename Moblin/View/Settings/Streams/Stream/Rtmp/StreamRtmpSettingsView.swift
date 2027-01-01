@@ -7,7 +7,7 @@ struct StreamRtmpSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Adaptive bitrate", isOn: Binding(get: {
+                Toggle("Adjust to the signal", isOn: Binding(get: {
                     stream.rtmp.adaptiveBitrateEnabled
                 }, set: { value in
                     stream.rtmp.adaptiveBitrateEnabled = value

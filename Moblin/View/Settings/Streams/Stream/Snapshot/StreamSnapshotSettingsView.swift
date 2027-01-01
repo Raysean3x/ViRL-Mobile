@@ -18,7 +18,7 @@ struct StreamSnapshotSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Clean snapshots", isOn: $recording.cleanSnapshots)
+                Toggle("Snapshots without overlays", isOn: $recording.cleanSnapshots)
                     .onChange(of: recording.cleanSnapshots) { _ in
                         model.setCleanSnapshots()
                     }
@@ -42,13 +42,15 @@ struct StreamSnapshotSettingsView: View {
             } header: {
                 DiscordLogoAndNameView()
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("""
-                    Automatically upload quick button snapshots and chat bot snapshots to channels \
-                    in your Discord server.
-                    """)
-                    Text("")
-                    Text("Create a webhook in your Discord server's settings and paste it's URL above.")
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("""
+                        Automatically upload quick button snapshots and chat bot snapshots to channels \
+                        in your Discord server.
+                        """)
+                        Text("")
+                        Text("Create a webhook in your Discord server's settings and paste it's URL above.")
+                    }
                 }
             }
         }

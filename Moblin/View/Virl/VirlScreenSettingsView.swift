@@ -30,10 +30,12 @@ private struct SupportSoundsView: View {
                 }
             }
         } footer: {
-            Text("""
-            A soft sound for subs, gifts, bits and raids. Only plays when AirPods or other Bluetooth \
-            headphones are connected, so your stream doesn't hear it. Tap an icon to listen.
-            """)
+            VirlHelpView {
+                Text("""
+                A soft sound for subs, gifts, bits and raids. Only plays when AirPods or other Bluetooth \
+                headphones are connected, so your stream doesn't hear it. Tap an icon to listen.
+                """)
+            }
         }
     }
 }
@@ -60,17 +62,23 @@ struct VirlScreenSettingsView: View {
                         model.setDisplayPortrait(portrait: !database.portrait)
                     }))
                 } footer: {
-                    Text("""
-                    The app stays sideways and flips so the volume buttons can be on the top or the bottom. \
-                    Vertical streams are always upright. If you turn this on with a wide stream, viewers \
-                    see a closer picture while you hold the phone upright.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        The app stays sideways and flips so the volume buttons can be on the top or the bottom. \
+                        Vertical streams are always upright. If you turn this on with a wide stream, viewers \
+                        see a closer picture while you hold the phone upright.
+                        """)
+                    }
                 }
             }
             Section {
                 Toggle("Pop out new activity in full screen", isOn: $virl.activityPopups)
             } footer: {
-                Text("Shows each new follow, sub, gift or raid for a few seconds while the list is closed.")
+                VirlHelpView {
+                    Text(
+                        "Shows each new follow, sub, gift or raid for a few seconds while the list is closed."
+                    )
+                }
             }
             Section {
                 Toggle("Glow for support", isOn: $virl.edgeGlow)
@@ -80,10 +88,12 @@ struct VirlScreenSettingsView: View {
                     }
                 }
             } footer: {
-                Text("""
-                The edge of your screen glows for subs, gifts, bits and raids. Only you see it. \
-                It isn't on your stream.
-                """)
+                VirlHelpView {
+                    Text("""
+                    The edge of your screen glows for subs, gifts, bits and raids. Only you see it. \
+                    It isn't on your stream.
+                    """)
+                }
             }
             SupportSoundsView(model: model, virl: virl)
             Section {
@@ -92,26 +102,32 @@ struct VirlScreenSettingsView: View {
                         model.updatePictureInPicture()
                     }
             } footer: {
-                Text("""
-                Shows your video in a small window while you use other apps. \
-                When you're live, the stream always keeps running.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Shows your video in a small window while you use other apps. \
+                    When you're live, the stream always keeps running.
+                    """)
+                }
             }
             Section {
                 Toggle("Power saving at 20% battery", isOn: $virl.powerSavingAuto)
             } footer: {
-                Text("""
-                Power saving pauses the video on your screen and dims it. Your stream keeps running. \
-                You can also turn it on with its button.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Power saving pauses the video on your screen and dims it. Your stream keeps running. \
+                    You can also turn it on with its button.
+                    """)
+                }
             }
             Section {
                 Toggle("Cool down when hot", isOn: $virl.heatProtection)
             } footer: {
-                Text("""
-                When the phone gets hot, the screen dims and pauses by itself until it cools down. Your \
-                stream keeps running.
-                """)
+                VirlHelpView {
+                    Text("""
+                    When the phone gets hot, the screen dims and pauses by itself until it cools down. Your \
+                    stream keeps running.
+                    """)
+                }
             }
             Section {
                 Toggle("Blur my video during calls", isOn: $virl.blurOnCalls)
@@ -159,10 +175,12 @@ struct VirlSignalSettingsView: View {
                     model.setSmartQuality(on: on)
                 }))
             } footer: {
-                Text("""
-                When your signal gets weak, the stream drops to what your connection can carry. \
-                It climbs back up when the signal is good again.
-                """)
+                VirlHelpView {
+                    Text("""
+                    When your signal gets weak, the stream drops to what your connection can carry. \
+                    It climbs back up when the signal is good again.
+                    """)
+                }
             }
             Section {
                 Toggle("Voice first", isOn: $virl.voiceFirst)
@@ -171,10 +189,12 @@ struct VirlSignalSettingsView: View {
                     }
                     .disabled(!virl.smartQuality)
             } footer: {
-                Text("""
-                When the signal is too weak for video, viewers see your last picture with a small note, and \
-                still hear you. The video comes back by itself.
-                """)
+                VirlHelpView {
+                    Text("""
+                    When the signal is too weak for video, viewers see your last picture with a small note, and \
+                    still hear you. The video comes back by itself.
+                    """)
+                }
             }
             Section {
                 Toggle("Also make the picture smaller", isOn: Binding(get: {
@@ -186,10 +206,12 @@ struct VirlSignalSettingsView: View {
                 }))
                 .disabled(!virl.smartQuality)
             } footer: {
-                Text("""
-                Looks less blocky on a very weak signal. In OBS, turn on "Use hardware decoding when \
-                available" for your phone's source first. Without it OBS can crash when the size changes.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Looks less blocky on a very weak signal. In OBS, turn on "Use hardware decoding when \
+                    available" for your phone's source first. Without it OBS can crash when the size changes.
+                    """)
+                }
             }
             Section {
                 NavigationLink {
@@ -198,10 +220,12 @@ struct VirlSignalSettingsView: View {
                     Text("Wi-Fi and cellular together")
                 }
             } footer: {
-                Text("""
-                Away from home, the stream uses Wi-Fi and cellular at the same time. \
-                If one drops, the other carries on.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Away from home, the stream uses Wi-Fi and cellular at the same time. \
+                    If one drops, the other carries on.
+                    """)
+                }
             }
         }
         .disabled(model.isLive)

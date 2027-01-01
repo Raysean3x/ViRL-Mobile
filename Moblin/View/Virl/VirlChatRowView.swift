@@ -101,10 +101,12 @@ struct VirlChatAttentionSettingsView: View {
                 }
             }
         } footer: {
-            Text("""
-            Each person's messages get the same background color. Shades by site uses purple for Twitch, \
-            green for Kick and red for YouTube.
-            """)
+            VirlHelpView {
+                Text("""
+                Each person's messages get the same background color. Shades by site uses purple for Twitch, \
+                green for Kick and red for YouTube.
+                """)
+            }
         }
         Section {
             Toggle("Messages that mention me", isOn: $virl.chatMentions)

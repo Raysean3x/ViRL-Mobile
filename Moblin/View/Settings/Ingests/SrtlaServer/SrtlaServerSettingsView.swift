@@ -238,10 +238,12 @@ struct SrtlaServerSettingsView: View {
                 } header: {
                     Text("Streams")
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("Each stream can receive video from one SRT(LA) publisher.")
-                        Text("")
-                        SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                    VirlHelpView {
+                        VStack(alignment: .leading) {
+                            Text("Each stream can receive video from one SRT(LA) publisher.")
+                            Text("")
+                            SwipeLeftToDeleteHelpView(kind: String(localized: "a stream"))
+                        }
                     }
                 }
             }

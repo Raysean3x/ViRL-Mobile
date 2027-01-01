@@ -43,7 +43,7 @@ struct DisplaySettingsView: View {
                 NavigationLink {
                     LocalOverlaysNetworkInterfaceNamesSettingsView(model: model, database: database)
                 } label: {
-                    Text("Network interface names")
+                    Text("Connection names")
                 }
                 Toggle("Low bitrate warning", isOn: $database.lowBitrateWarning)
                 Toggle("Recording confirmations", isOn: $database.startStopRecordingConfirmations)
@@ -56,19 +56,21 @@ struct DisplaySettingsView: View {
                         model.setAllowHapticsAndSystemSoundsDuringRecording()
                     }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Enable to vibrate the device when the following toasts appear:")
-                    Text("")
-                    Text("• \(fffffMessage)")
-                    Text("• \(failedToConnectMessage("Main"))")
-                    Text("• \(formatWarning(weakSignalMessage))")
-                    Text("• \(formatWarning(lowBatteryMessage))")
-                    Text("• \(formatWarning(flameRedMessage))")
-                    Text("")
-                    Text("Make sure silent mode is off for vibrations to work.")
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("Enable to vibrate the device when the following toasts appear:")
+                        Text("")
+                        Text("• \(fffffMessage)")
+                        Text("• \(failedToConnectMessage("Main"))")
+                        Text("• \(formatWarning(weakSignalMessage))")
+                        Text("• \(formatWarning(lowBatteryMessage))")
+                        Text("• \(formatWarning(flameRedMessage))")
+                        Text("")
+                        Text("Make sure silent mode is off for vibrations to work.")
+                    }
                 }
             }
         }
-        .navigationTitle("Display")
+        .navigationTitle("On the video, and warnings")
     }
 }

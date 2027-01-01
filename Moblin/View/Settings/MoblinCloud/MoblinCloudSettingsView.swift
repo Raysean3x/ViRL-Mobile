@@ -92,11 +92,13 @@ struct MoblinCloudSettingsView: View {
                     } header: {
                         Text("Travels")
                     } footer: {
-                        Text("""
-                        Puts the place you are at on your public map when you go live, unless your \
-                        current place is within 25 km. Needs location, and never adds a place in a \
-                        privacy region.
-                        """)
+                        VirlHelpView {
+                            Text("""
+                            Puts the place you are at on your public map when you go live, unless your \
+                            current place is within 25 km. Needs location, and never adds a place in a \
+                            privacy region.
+                            """)
+                        }
                     }
                 }
                 Section {
@@ -136,10 +138,12 @@ struct MoblinCloudSettingsView: View {
                 } header: {
                     Text("Widgets")
                 } footer: {
-                    Text("""
-                    Viewers can only spin the wheel or request videos while a widget is picked. \
-                    Create widgets in Settings → Scenes and add them to your scenes.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        Viewers can only spin the wheel or request videos while a widget is picked. \
+                        Create widgets in Settings → Overlays and add them to your scenes.
+                        """)
+                    }
                 }
             }
             Section {

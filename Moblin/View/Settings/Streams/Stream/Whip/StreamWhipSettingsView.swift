@@ -46,18 +46,20 @@ struct StreamWhipSettingsView: View {
                     model.reloadStreamIfEnabled(stream: stream)
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("""
-                    Select \(SettingsStreamWhipHttpTransport.standard.toString()) to use \
-                    standard WHIP.
-                    """)
-                    Text("")
-                    Text("""
-                    Select \(SettingsStreamWhipHttpTransport.remoteControl.toString()) to exchange \
-                    connection establishment information via the remote control. Configure this device \
-                    as remote control assistant, and the device you are streaming to as remote control \
-                    streamer.
-                    """)
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("""
+                        Select \(SettingsStreamWhipHttpTransport.standard.toString()) to use \
+                        standard WHIP.
+                        """)
+                        Text("")
+                        Text("""
+                        Select \(SettingsStreamWhipHttpTransport.remoteControl.toString()) to exchange \
+                        connection establishment information via the remote control. Configure this device \
+                        as remote control assistant, and the device you are streaming to as remote control \
+                        streamer.
+                        """)
+                    }
                 }
             }
             if whip.httpTransport == .remoteControl {

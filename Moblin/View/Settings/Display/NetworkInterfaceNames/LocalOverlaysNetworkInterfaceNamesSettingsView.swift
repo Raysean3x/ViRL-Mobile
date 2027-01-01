@@ -36,6 +36,6 @@ struct LocalOverlaysNetworkInterfaceNamesSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Network interface names")
+        .navigationTitle("Connection names")
     }
 }

@@ -214,7 +214,9 @@ struct WidgetVideoSourceSettingsView: View {
         } header: {
             Text("Face effects")
         } footer: {
-            Text("Show reactions, face effects, beauty and face positioned alerts on this video source.")
+            VirlHelpView {
+                Text("Show reactions, face effects, beauty and face positioned alerts on this video source.")
+            }
         }
         WidgetEffectsView(model: model, widget: widget)
     }

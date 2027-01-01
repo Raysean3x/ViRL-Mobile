@@ -14,14 +14,16 @@ struct GoLiveNotificationDiscordTextSettingsView: View {
         } header: {
             Text("Message")
         } footer: {
-            VStack(alignment: .leading) {
-                MultiLineTextFieldDoneButtonView(editingText: $editingText)
-                Text("""
-                Markdown works. Add emojis as <:myEmojiName:8912739817498174>. \
-                Send \\\\:myEmojiName: in Discord to get it.
-                """)
-                Text("")
-                Text("A snapshot will also be uploaded.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    MultiLineTextFieldDoneButtonView(editingText: $editingText)
+                    Text("""
+                    Markdown works. Add emojis as <:myEmojiName:8912739817498174>. \
+                    Send \\\\:myEmojiName: in Discord to get it.
+                    """)
+                    Text("")
+                    Text("A snapshot will also be uploaded.")
+                }
             }
         }
     }

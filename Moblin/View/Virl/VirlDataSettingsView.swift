@@ -71,10 +71,12 @@ struct VirlDataSettingsView: View {
                 }))
                 .disabled(model.isLive)
             } footer: {
-                Text("""
-                HEVC looks better with the same data. Turn it off if the picture stutters or stays black \
-                in OBS.
-                """)
+                VirlHelpView {
+                    Text("""
+                    HEVC looks better with the same data. Turn it off if the picture stutters or stays black \
+                    in OBS.
+                    """)
+                }
             }
         }
         .navigationTitle("Quality and data")

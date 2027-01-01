@@ -63,10 +63,12 @@ private struct TeslaSettingsConfigurationView: View {
                     model.reloadTeslaVehicle()
                 }
             } footer: {
-                Text("""
-                ViRL Mobile identifies itself to the vehicle with this key. Tap the button below to add \
-                it to your vehicle.
-                """)
+                VirlHelpView {
+                    Text("""
+                    ViRL Mobile identifies itself to the vehicle with this key. Tap the button below to add \
+                    it to your vehicle.
+                    """)
+                }
             }
             Section {
                 TextButtonView("Add key to vehicle") {

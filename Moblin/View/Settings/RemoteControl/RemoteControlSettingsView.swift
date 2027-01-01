@@ -167,10 +167,12 @@ private struct RemoteControlSettingsStreamerView: View {
                                       value: streamer.name.isEmpty ? streamer.url : streamer.name)
             }
         } footer: {
-            Text("""
-            Enable to allow an assistant to monitor and control this device from a \
-            different device.
-            """)
+            VirlHelpView {
+                Text("""
+                Enable to allow an assistant to monitor and control this device from a \
+                different device.
+                """)
+            }
         }
         Section {
             Toggle("Reliable chat and events", isOn: $streamer.reliableChatAndEvents)
@@ -179,12 +181,14 @@ private struct RemoteControlSettingsStreamerView: View {
                     model.reloadConnections()
                 }
         } footer: {
-            VStack(alignment: .leading) {
-                Text("""
-                Receive chat and events from the assistant instead of directly from the streaming platform.
-                """)
-                Text("")
-                Text("Only works for Twitch.")
+            VirlHelpView {
+                VStack(alignment: .leading) {
+                    Text("""
+                    Receive chat and events from the assistant instead of directly from the streaming platform.
+                    """)
+                    Text("")
+                    Text("Only works for Twitch.")
+                }
             }
         }
         Section {
@@ -400,10 +404,12 @@ struct RemoteControlStreamersView: View {
                 onStreamerChanged()
             }
         } footer: {
-            Text("""
-            Select a streamer. Once the streamer has connected to this device, \
-            this device can monitor and control it.
-            """)
+            VirlHelpView {
+                Text("""
+                Select a streamer. Once the streamer has connected to this device, \
+                this device can monitor and control it.
+                """)
+            }
         }
         Section {
             List {
@@ -624,7 +630,7 @@ struct RemoteControlSettingsView: View {
                         StreamObsRemoteControlSettingsView(stream: stream)
                     } label: {
                         Toggle(isOn: $stream.obsWebSocketEnabled) {
-                            Label("OBS remote control", systemImage: "dot.radiowaves.left.and.right")
+                            Label("Control OBS", systemImage: "dot.radiowaves.left.and.right")
                         }
                         .onChange(of: stream.obsWebSocketEnabled) { _ in
                             model.obsWebSocketEnabledUpdated()

@@ -39,7 +39,7 @@ struct StreamWizardNetworkSetupDirectSettingsView: View {
                         updateIngestError()
                     }
                 } header: {
-                    Text("Nearby ingest endpoint")
+                    Text("Nearest server")
                 } footer: {
                     VStack(alignment: .leading) {
                         FormFieldError(error: ingestError)
@@ -181,7 +181,7 @@ struct StreamWizardNetworkSetupDirectSettingsView: View {
             createStreamWizard.networkSetup = .direct
             updateIngestError()
         }
-        .navigationTitle("Direct")
+        .navigationTitle("Straight to the site")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

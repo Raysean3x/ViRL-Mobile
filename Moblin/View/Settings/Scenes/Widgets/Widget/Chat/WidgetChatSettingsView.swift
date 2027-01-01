@@ -66,7 +66,7 @@ struct WidgetChatSettingsView: View {
             }
             NavigationLink {
                 TextEditView(
-                    title: String(localized: "Maximum age"),
+                    title: String(localized: "Hide messages after"),
                     value: String(chat.maximumAge),
                     footers: [String(localized: "Maximum message age in seconds.")]
                 ) {
@@ -74,7 +74,7 @@ struct WidgetChatSettingsView: View {
                 }
             } label: {
                 Toggle(isOn: $chat.maximumAgeEnabled) {
-                    TextItemLocalizedView(name: "Maximum age", value: String(chat.maximumAge))
+                    TextItemLocalizedView(name: "Hide messages after", value: String(chat.maximumAge))
                 }
             }
             .onChange(of: chat.maximumAgeEnabled) { _ in

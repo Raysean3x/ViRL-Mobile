@@ -121,10 +121,12 @@ private struct SceneSwitching: View {
                             .frame(width: 40)
                     }
                 } footer: {
-                    Text("""
-                    Ingest, screen capture and media player video sources can instantly be switched \
-                    to, but if you want consistency you can force scene switch transitions to these as well.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        Video inputs, screen captures and media players can instantly be switched \
+                        to, but if you want consistency you can force scene switch transitions to these as well.
+                        """)
+                    }
                 }
             }
             .navigationTitle("Scene switching")
@@ -155,10 +157,12 @@ private struct RemoteSceneView: View {
                 model.remoteSceneSettingsUpdated()
             }
         } footer: {
-            Text("""
-            Widgets in selected scene will be shown on the ViRL Mobile device the remote control \
-            assistant is connected to.
-            """)
+            VirlHelpView {
+                Text("""
+                Widgets in selected scene will be shown on the ViRL Mobile device the remote control \
+                assistant is connected to.
+                """)
+            }
         }
     }
 }
@@ -185,11 +189,13 @@ private struct GraphicsView: View {
                         Text("⚠️ MetalPetal does not work when ViRL Mobile is in background.")
                     }
                 } footer: {
-                    Text("""
-                    Core Image is Apple's image processing framework. MetalPetal is experimental. \
-                    MetalPetal provides similar image processing, and hopefully uses less system \
-                    resources.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        Core Image is Apple's image processing framework. MetalPetal is experimental. \
+                        MetalPetal provides similar image processing, and hopefully uses less system \
+                        resources.
+                        """)
+                    }
                 }
                 if database.graphicsImplementation == .coreImage {
                     Section {
@@ -198,10 +204,12 @@ private struct GraphicsView: View {
                                 model.setHighQualityDownsampling()
                             }
                     } footer: {
-                        Text("""
-                        High quality downsampling makes downscaled images look better, but uses \
-                        more system resources.
-                        """)
+                        VirlHelpView {
+                            Text("""
+                            High quality downsampling makes downscaled images look better, but uses \
+                            more system resources.
+                            """)
+                        }
                     }
                 }
             }
@@ -248,6 +256,6 @@ struct ScenesSettingsView: View {
             RemoteSceneView(selectedSceneId: database.remoteSceneId)
             GraphicsView(database: database)
         }
-        .navigationTitle("Scenes")
+        .navigationTitle("Overlays")
     }
 }

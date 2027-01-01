@@ -194,10 +194,12 @@ private struct ChannelsView: View {
                     Text("Add your bot to a server")
                 }
             } footer: {
-                Text("""
-                You need Manage Server on that server. Its voice channels show up here a moment later. The \
-                bot can't join private calls.
-                """)
+                VirlHelpView {
+                    Text("""
+                    You need Manage Server on that server. Its voice channels show up here a moment later. The \
+                    bot can't join private calls.
+                    """)
+                }
             }
         }
     }
@@ -271,13 +273,15 @@ struct VirlDiscordView: View {
                 model.setDiscordJoinSounds(on: on)
             }))
         } footer: {
-            Text("""
-            Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns your \
-            friends off for you and your viewers.
+            VirlHelpView {
+                Text("""
+                Mute on Discord stops your friends from hearing you. Viewers still do. Deafen also turns your \
+                friends off for you and your viewers.
 
-            Tell your friends before you let viewers hear them. They're live then, and in your recordings \
-            too. Muting your main mic mutes you for everyone.
-            """)
+                Tell your friends before you let viewers hear them. They're live then, and in your recordings \
+                too. Muting your main mic mutes you for everyone.
+                """)
+            }
         }
     }
 
@@ -302,11 +306,13 @@ struct VirlDiscordView: View {
         } header: {
             Text("Noise removal")
         } footer: {
-            Text("""
-            Strong only lets your voice through. Use Standard if it cuts you off when you talk quietly. \
-            People talking close to you, and music, can still get through. Only changes what Discord hears, \
-            not your stream.
-            """)
+            VirlHelpView {
+                Text("""
+                Strong only lets your voice through. Use Standard if it cuts you off when you talk quietly. \
+                People talking close to you, and music, can still get through. Only changes what Discord hears, \
+                not your stream.
+                """)
+            }
         }
     }
 

@@ -157,10 +157,12 @@ private struct PlaylistView: View {
                 PlaylistEndView(musicPlaylist: musicPlaylist, queue: queue)
             }
         } footer: {
-            Text("""
-            The playlist holds at most \(maximumMusicQueueLength) songs. The oldest song is \
-            removed when a song is added to a full playlist.
-            """)
+            VirlHelpView {
+                Text("""
+                The playlist holds at most \(maximumMusicQueueLength) songs. The oldest song is \
+                removed when a song is added to a full playlist.
+                """)
+            }
         }
     }
 }

@@ -271,10 +271,12 @@ struct VirlRecapsView: View {
                         model.deleteRecaps(offsets: offsets)
                     }
                 } footer: {
-                    Text("""
-                    Time live counts from when you go live to viewers until you end the stream, not from \
-                    when you start your camera.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        Time live counts from when you go live to viewers until you end the stream, not from \
+                        when you start your camera.
+                        """)
+                    }
                 }
             }
         }

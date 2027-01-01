@@ -254,11 +254,13 @@ struct WidgetLayoutView: View {
             } header: {
                 Text("Layout")
             } footer: {
-                Text("""
-                Use copy/paste layout to position a widget in the same place in multiple \
-                scenes. Alternatively, use a Scene widget to easily show the same widgets \
-                in multiple scenes.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Use copy/paste layout to position a widget in the same place in multiple \
+                    scenes. Alternatively, use a Scene widget to easily show the same widgets \
+                    in multiple scenes.
+                    """)
+                }
             }
         }
     }

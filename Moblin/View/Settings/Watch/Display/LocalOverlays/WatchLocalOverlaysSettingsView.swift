@@ -7,7 +7,7 @@ struct WatchLocalOverlaysSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Thermal state", isOn: $show.thermalState)
+                Toggle("Heat", isOn: $show.thermalState)
                     .onChange(of: show.thermalState) { _ in
                         model.sendSettingsToWatch()
                     }

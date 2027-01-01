@@ -346,30 +346,32 @@ private struct ActionView: View {
                         EmptyView()
                     }
                 } footer: {
-                    switch action.function {
-                    case .waitForEvent:
-                        VStack(alignment: .leading, spacing: 5) {
-                            switch action.event {
-                            case .twitchReward, .kickReward:
-                                Text("""
-                                Wait until a viewer redeems the reward, then continue with the following \
-                                actions. Leave reward empty to wait for any reward.
-                                """)
-                            default:
-                                Text("""
-                                Wait until the event happens, then continue with the following actions.
-                                """)
+                    VirlHelpView {
+                        switch action.function {
+                        case .waitForEvent:
+                            VStack(alignment: .leading, spacing: 5) {
+                                switch action.event {
+                                case .twitchReward, .kickReward:
+                                    Text("""
+                                    Wait until a viewer redeems the reward, then continue with the following \
+                                    actions. Leave reward empty to wait for any reward.
+                                    """)
+                                default:
+                                    Text("""
+                                    Wait until the event happens, then continue with the following actions.
+                                    """)
+                                }
                             }
+                        case .sendTwitchShoutout:
+                            Text("""
+                            Send a Twitch shoutout to the channel in {twitchRaidChannelId}, typically set \
+                            by an earlier Twitch raid event.
+                            """)
+                        case .ifCondition:
+                            Text("Run given number of following actions if the condition is met.")
+                        default:
+                            EmptyView()
                         }
-                    case .sendTwitchShoutout:
-                        Text("""
-                        Send a Twitch shoutout to the channel in {twitchRaidChannelId}, typically set \
-                        by an earlier Twitch raid event.
-                        """)
-                    case .ifCondition:
-                        Text("Run given number of following actions if the condition is met.")
-                    default:
-                        EmptyView()
                     }
                 }
                 if action.function == .waitForEvent, !action.event.variables().isEmpty {
@@ -380,10 +382,12 @@ private struct ActionView: View {
                     } header: {
                         Text("Variables")
                     } footer: {
-                        Text("""
-                        Variables set by the event. Following actions can use them in text. Tap a \
-                        variable to copy it to the clipboard.
-                        """)
+                        VirlHelpView {
+                            Text("""
+                            Variables set by the event. Following actions can use them in text. Tap a \
+                            variable to copy it to the clipboard.
+                            """)
+                        }
                     }
                 }
             }
@@ -558,10 +562,12 @@ private struct MacroView: View {
                     Toggle("Close macros panel on run", isOn: $macro.closePanelOnRun)
                     Toggle("Run at app start", isOn: $macro.runAtAppStart)
                 } footer: {
-                    Text("""
-                    Run at app start is useful for macros that wait for events, for example to run \
-                    actions when someone follows. Set repeat to forever to wait again after each event.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        Run at app start is useful for macros that wait for events, for example to run \
+                        actions when someone follows. Set repeat to forever to wait again after each event.
+                        """)
+                    }
                 }
                 Section {
                     if macro.running {

@@ -230,10 +230,12 @@ private struct ObsFixSourceView: View {
                     model.obsFixStream()
                 }
             } footer: {
-                Text("""
-                Restarts the \(stream.obsSourceName) source to hopefully fix \
-                audio and video issues.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Restarts the \(stream.obsSourceName) source to hopefully fix \
+                    audio and video issues.
+                    """)
+                }
             }
         } else {
             Section {
@@ -242,10 +244,12 @@ private struct ObsFixSourceView: View {
                 }
                 .foregroundStyle(.white)
             } footer: {
-                Text("""
-                Restarts the \(stream.obsSourceName) source to hopefully fix \
-                audio and video issues.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Restarts the \(stream.obsSourceName) source to hopefully fix \
+                    audio and video issues.
+                    """)
+                }
             }
             .listRowBackground(Color.gray)
         }
@@ -324,7 +328,7 @@ private struct ObsConnectedView: View {
         } else {
             Text("""
             Configure source name in \
-            Settings → Streams → \(stream.name) → OBS remote control for \
+            Settings → Streams → \(stream.name) → Control OBS for \
             Fix button and more.
             """)
         }

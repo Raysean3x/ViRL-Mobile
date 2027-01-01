@@ -31,7 +31,7 @@ struct StreamWizardNetworkSetupBelaboxSettingsView: View {
                     updateUrlError()
                 }
             } header: {
-                Text("Ingest URL")
+                Text("Server address")
             } footer: {
                 VStack(alignment: .leading) {
                     FormFieldError(error: urlError)

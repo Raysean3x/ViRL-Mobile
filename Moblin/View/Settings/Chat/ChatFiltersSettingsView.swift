@@ -35,10 +35,12 @@ private struct ChatFilterFilterSettingsView: View {
         } header: {
             Text("Condition")
         } footer: {
-            Text("""
-            The condition is true when both "Username" and "Message starts with" matches the received \
-            chat message.
-            """)
+            VirlHelpView {
+                Text("""
+                The condition is true when both "Username" and "Message starts with" matches the received \
+                chat message.
+                """)
+            }
         }
         if filter.user.isEmpty, filter.messageStart.isEmpty {
             Section {
@@ -60,7 +62,7 @@ private struct ChatFilterActionsSettingsView: View {
                 Text("Show in activity feed")
             }
             Toggle(isOn: $filter.textToSpeech) {
-                Text("Text to speech")
+                Text("Read aloud")
             }
             Toggle(isOn: $filter.chatBot) {
                 Text("Chat bot")
@@ -126,10 +128,12 @@ struct ChatFiltersSettingsView: View {
                         chat.filters.append(SettingsChatFilter())
                     }
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("The first filter that matches is used.")
-                        Text("")
-                        SwipeLeftToRemoveHelpView(kind: String(localized: "a filter"))
+                    VirlHelpView {
+                        VStack(alignment: .leading) {
+                            Text("The first filter that matches is used.")
+                            Text("")
+                            SwipeLeftToRemoveHelpView(kind: String(localized: "a filter"))
+                        }
                     }
                 }
             }

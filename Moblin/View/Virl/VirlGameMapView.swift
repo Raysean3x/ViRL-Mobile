@@ -386,10 +386,12 @@ struct VirlGameMapView: View {
                         .foregroundStyle(VirlTheme.bad)
                 }
             } footer: {
-                Text("""
-                A small map on your stream, like in a game. You can also add a Game map button to your main \
-                screen.
-                """)
+                VirlHelpView {
+                    Text("""
+                    A small map on your stream, like in a game. You can also add a Game map button to your main \
+                    screen.
+                    """)
+                }
             }
             looks()
             DestinationView(model: model, virl: virl, gameMap: gameMap)

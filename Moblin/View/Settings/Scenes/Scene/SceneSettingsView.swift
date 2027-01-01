@@ -171,10 +171,12 @@ private struct VideoSourceView: View {
         } header: {
             Text("Video source")
         } footer: {
-            Text("""
-            Enable Override video stabilization to override Settings → Camera → Smooth \
-            walking in this scene.
-            """)
+            VirlHelpView {
+                Text("""
+                Enable Override video stabilization to override Settings → Camera → Smooth \
+                walking in this scene.
+                """)
+            }
         }
     }
 }
@@ -202,7 +204,9 @@ private struct QuickSwitchGroupView: View {
                 Text("Switching between scenes in the same group may be instant.")
                 if database.forceSceneSwitchTransition {
                     Text("")
-                    Text("⚠️ Disable Settings → Scenes → Scene switching → Force transition to enable groups.")
+                    Text(
+                        "⚠️ Disable Settings → Overlays → Scene switching → Force transition to enable groups."
+                    )
                 }
             }
         }
@@ -247,7 +251,7 @@ private struct SceneMicView: View {
                                  sceneSelector: model.sceneSelector,
                                  sceneId: scene.id)
                 } label: {
-                    Label("Audio mixer", systemImage: "slider.vertical.3")
+                    Label("Sound mixer", systemImage: "slider.vertical.3")
                 }
             } header: {
                 Text("Mic")
@@ -264,10 +268,12 @@ private struct SceneMicView: View {
             } header: {
                 Text("Mic")
             } footer: {
-                Text("""
-                Enable Override to automatically switch to selected mic (if available) when \
-                switching to this scene.
-                """)
+                VirlHelpView {
+                    Text("""
+                    Enable Override to automatically switch to selected mic (if available) when \
+                    switching to this scene.
+                    """)
+                }
             }
         }
     }

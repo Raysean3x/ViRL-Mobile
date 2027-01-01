@@ -143,7 +143,7 @@ private struct InputsSettingsView: View {
     @ObservedObject var database: Database
 
     var body: some View {
-        VirlPanelView(title: "Extra video and sound") {
+        VirlPanelView(title: "Extra inputs") {
             VirlTileGrid {
                 VirlTileLink(title: String(localized: "Video inputs"), image: "server.rack") {
                     IngestsSettingsView(model: model, database: database)

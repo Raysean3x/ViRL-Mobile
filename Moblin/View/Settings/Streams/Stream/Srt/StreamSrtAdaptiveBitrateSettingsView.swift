@@ -114,12 +114,14 @@ struct StreamSrtAdaptiveBitrateSettingsView: View {
                 } header: {
                     Text("Packets in flight decrease threshold")
                 } footer: {
-                    VStack(alignment: .leading) {
-                        Text("""
-                        The bitrate will decrease quickly when the number of packets \
-                        in flight are above this value.
-                        """)
-                        Text("200 by default.")
+                    VirlHelpView {
+                        VStack(alignment: .leading) {
+                            Text("""
+                            The bitrate will decrease quickly when the number of packets \
+                            in flight are above this value.
+                            """)
+                            Text("200 by default.")
+                        }
                     }
                 }
                 Section {
@@ -195,10 +197,12 @@ struct StreamSrtAdaptiveBitrateSettingsView: View {
                 } header: {
                     Text("Packets in flight decrease threshold")
                 } footer: {
-                    Text("""
-                    The bitrate will decrease quickly when the number of packets \
-                    in flight are above this value.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        The bitrate will decrease quickly when the number of packets \
+                        in flight are above this value.
+                        """)
+                    }
                 }
                 Section {
                     SliderView(value: adaptiveBitrate.customSettings.rttDiffHighAllowedSpike,
@@ -245,6 +249,6 @@ struct StreamSrtAdaptiveBitrateSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Adaptive bitrate")
+        .navigationTitle("Adjust to the signal")
     }
 }

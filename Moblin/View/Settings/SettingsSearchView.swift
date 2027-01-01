@@ -63,12 +63,12 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     var builder = SettingsSearchItemsBuilder()
     let stream = model.stream
     let streams = String(localized: "Streams")
-    let scenes = String(localized: "Scenes")
+    let scenes = String(localized: "Overlays")
     let chat = String(localized: "Chat")
-    let display = String(localized: "Display")
+    let display = String(localized: "On the video, and warnings")
     let camera = String(localized: "Camera")
-    let audio = String(localized: "Audio")
-    let ingests = String(localized: "Ingests")
+    let audio = String(localized: "Sound")
+    let ingests = String(localized: "Video inputs")
     let debug = String(localized: "Debug")
     let watch = String(localized: "Apple Watch")
     let streamImage = "dot.radiowaves.left.and.right"
@@ -99,7 +99,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
         ) {
             StreamVideoSettingsView(database: database, stream: stream)
         }
-        builder.add(String(localized: "Audio"),
+        builder.add(String(localized: "Sound"),
                     streamPath,
                     streamImage,
                     searchKeywords("Audio bitrate", "Codec") + ["aac", "opus"])
@@ -111,8 +111,11 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
             builder.add(String(localized: "SRT(LA)"),
                         streamPath,
                         streamImage,
-                        searchKeywords("Latency", "Bonding", "Adaptive bitrate") + ["srt", "srtla"])
-            {
+                        searchKeywords("Latency", "Bonding", "Adaptive bitrate") +
+                            [
+                                "srt",
+                                "srtla",
+                            ]) {
                 StreamSrtSettingsView(stream: stream, srt: stream.srt)
             }
         case .rtmp:
@@ -182,7 +185,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
         builder.add(String(localized: "Kick"), streamPath, streamImage, searchKeywords("Login", "Channel")) {
             StreamKickSettingsView(model: model, stream: stream)
         }
-        builder.add(String(localized: "OBS remote control"),
+        builder.add(String(localized: "Control OBS"),
                     streamPath,
                     streamImage,
                     searchKeywords("Scene") + ["obs", "websocket"])
@@ -197,7 +200,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
             StreamEmotesSettingsView(stream: stream)
         }
         if !isMac() {
-            builder.add(String(localized: "Background streaming"),
+            builder.add(String(localized: "Keep streaming in the background"),
                         streamPath,
                         streamImage,
                         searchKeywords("Background", "Picture in picture") + ["pip"])
@@ -241,10 +244,10 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     builder.add(chat, [], chatImage, searchKeywords("Messages", "Font") + ["twitch", "youtube", "kick"]) {
         ChatSettingsView(model: model, database: database, chat: database.chat, stream: model.stream)
     }
-    builder.add(String(localized: "Bot"), [chat], chatImage, searchKeywords("Chat bot", "Commands")) {
+    builder.add(String(localized: "Chat bot"), [chat], chatImage, searchKeywords("Bot", "Commands")) {
         ChatBotSettingsView()
     }
-    builder.add(String(localized: "Text to speech"),
+    builder.add(String(localized: "Read aloud"),
                 [chat],
                 chatImage,
                 searchKeywords("Voice", "Read aloud") + ["tts"])
@@ -307,7 +310,7 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     {
         DisplaySettingsView(database: database)
     }
-    builder.add(String(localized: "Network interface names"),
+    builder.add(String(localized: "Connection names"),
                 [display],
                 displayImage,
                 searchKeywords("Cellular", "Ethernet", "Bonding") + ["wifi"])
@@ -370,21 +373,21 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
         }
     }
     let audioImage = "waveform"
-    builder.add(audio, [], audioImage, searchKeywords("Sound", "Microphone", "Bluetooth", "Stereo")) {
+    builder.add(audio, [], audioImage, searchKeywords("Audio", "Microphone", "Bluetooth", "Stereo")) {
         AudioSettingsView(database: database,
                           stream: model.stream,
                           mic: model.mic,
                           debug: database.debug,
                           audio: database.audio)
     }
-    builder.add(database.debug.audioMixer ? String(localized: "Audio mixer") : String(localized: "Mic"),
+    builder.add(database.debug.audioMixer ? String(localized: "Sound mixer") : String(localized: "Mic"),
                 [audio],
                 audioImage,
                 searchKeywords("Microphone", "Input")
                     + (database.debug.audioMixer
                         ? searchKeywords(
                             "Mic",
-                            "Delay",
+                            "Latency",
                             "Sync",
                             "Gain",
                             "Volume",
@@ -398,14 +401,14 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
         QuickButtonMicView(model: model, mics: database.mics, modelMic: model.mic)
     }
     if !database.debug.audioMixer {
-        builder.add(String(localized: "Delays"),
+        builder.add(String(localized: "Delay"),
                     [audio],
                     audioImage,
                     searchKeywords("Sync"))
         {
             MicsDelaySettingsView(model: model, mics: database.mics)
         }
-        builder.add(String(localized: "Gains"),
+        builder.add(String(localized: "Volume"),
                     [audio],
                     audioImage,
                     searchKeywords("Volume", "Loudness"))
@@ -619,14 +622,14 @@ func settingsSearchItems(model: Model, database: Database) -> [SettingsSearchIte
     builder.add(String(localized: "HTTP proxy"), [debug], "ladybug", ["http"]) {
         HttpProxySettingsView(model: model, status: model.statusOther, httpProxy: database.httpProxy)
     }
-    builder.add(String(localized: "Import and export settings"),
+    builder.add(String(localized: "Back up and restore"),
                 [],
                 "gearshape",
                 searchKeywords("Backup", "Restore", "Export"))
     {
         ImportExportSettingsView(model: model)
     }
-    builder.add(String(localized: "Deep link creator"),
+    builder.add(String(localized: "Setup links"),
                 [],
                 "link.badge.plus",
                 searchKeywords("QR code", "Share settings") + ["url"])

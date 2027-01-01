@@ -102,11 +102,15 @@ struct MobcamClientStreamSettingsView: View {
                     )
                     .disabled(stream.enabled)
                 } footer: {
-                    Text("The port in the stream URL in ViRL Mobile on the iPhone or iPad. 7790 by default.")
+                    VirlHelpView {
+                        Text(
+                            "The port in the stream URL in ViRL Mobile on the iPhone or iPad. 7790 by default."
+                        )
+                    }
                 }
                 Section {
                     TextEditNavigationView(
-                        title: String(localized: "Latency"),
+                        title: String(localized: "Delay"),
                         value: String(stream.latency),
                         onChange: isValidIngestLatency,
                         onSubmit: {

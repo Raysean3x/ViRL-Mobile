@@ -74,7 +74,7 @@ struct AudioSettingsView: View {
                                 bitrate: Float(stream.audioBitrate / 1000)
                             )
                         } label: {
-                            Label("Audio", systemImage: "dot.radiowaves.left.and.right")
+                            Label("Sound", systemImage: "dot.radiowaves.left.and.right")
                         }
                     }
                     if isShowingAudioMixerShortcut() {
@@ -85,7 +85,7 @@ struct AudioSettingsView: View {
                                          sceneSelector: model.sceneSelector,
                                          showingAudioShortcut: false)
                         } label: {
-                            Label("Audio mixer", systemImage: "slider.vertical.3")
+                            Label("Sound mixer", systemImage: "slider.vertical.3")
                         }
                     }
                 }
@@ -96,12 +96,12 @@ struct AudioSettingsView: View {
                     NavigationLink {
                         MicsDelaySettingsView(model: model, mics: database.mics)
                     } label: {
-                        Text("Delays")
+                        Text("Delay")
                     }
                     NavigationLink {
                         MicsGainSettingsView(model: model, mics: database.mics)
                     } label: {
-                        Text("Gains")
+                        Text("Volume")
                     }
                 }
             }
@@ -116,7 +116,7 @@ struct AudioSettingsView: View {
                     model.setInputGainIfSupported(inputGain: mic.inputGain)
                 }
             } header: {
-                Text("Input gain")
+                Text("Mic volume")
             } footer: {
                 Text("Typically only supported by external mics.")
             }
@@ -133,7 +133,7 @@ struct AudioSettingsView: View {
                             .frame(width: 65)
                     }
                 } header: {
-                    Text("Output gain")
+                    Text("Stream volume")
                 } footer: {
                     Text("0.0 dB by default, leaving the input level unchanged.")
                 }
@@ -182,11 +182,11 @@ struct AudioSettingsView: View {
                 )
                 .disabled(model.isLive || model.isRecording)
             } header: {
-                Text("Input to output channel mapping")
+                Text("Which mic goes to which side")
             } footer: {
                 Text("Mono audio only uses output channel 1. Stereo audio uses both output channels.")
             }
         }
-        .navigationTitle("Audio")
+        .navigationTitle("Sound")
     }
 }

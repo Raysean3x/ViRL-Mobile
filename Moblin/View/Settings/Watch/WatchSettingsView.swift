@@ -24,10 +24,12 @@ struct WatchSettingsView: View {
                         model.sendInitToWatch()
                     }
             } footer: {
-                Text("""
-                The watch acts as remote control assistant when enabled. Please note that in this \
-                case, chat, skip current TTS and a few other features are not supported.
-                """)
+                VirlHelpView {
+                    Text("""
+                    The watch acts as remote control assistant when enabled. Please note that in this \
+                    case, chat, skip current TTS and a few other features are not supported.
+                    """)
+                }
             }
         }
         .navigationTitle("Apple Watch")

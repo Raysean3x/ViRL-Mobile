@@ -41,6 +41,6 @@ struct StreamRecordingAudioSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Audio")
+        .navigationTitle("Sound")
     }
 }

@@ -51,7 +51,7 @@ struct StreamSrtSettingsView: View {
         Form {
             Section {
                 TextEditNavigationView(
-                    title: String(localized: "Latency"),
+                    title: String(localized: "Delay"),
                     value: String(srt.latency),
                     onChange: changeLatency,
                     onSubmit: submitLatency,
@@ -71,7 +71,7 @@ struct StreamSrtSettingsView: View {
                                                          srt: srt,
                                                          adaptiveBitrate: srt.adaptiveBitrate)
                 } label: {
-                    Toggle("Adaptive bitrate", isOn: $srt.adaptiveBitrateEnabled)
+                    Toggle("Adjust to the signal", isOn: $srt.adaptiveBitrateEnabled)
                         .onChange(of: srt.adaptiveBitrateEnabled) { _ in
                             model.reloadStreamIfEnabled(stream: stream)
                         }
@@ -80,7 +80,7 @@ struct StreamSrtSettingsView: View {
                 NavigationLink {
                     StreamSrtConnectionPriorityView(stream: stream)
                 } label: {
-                    Text("Connection priorities")
+                    Text("Which connection to use more")
                 }
                 switch srt.implementation {
                 case .official:
@@ -107,13 +107,15 @@ struct StreamSrtSettingsView: View {
                     }
                     .disabled(stream.enabled && model.isLive)
             } footer: {
-                VStack(alignment: .leading) {
-                    Text(
-                        """
-                        Big packets means 7 MPEG-TS packets per SRT packet, 6 otherwise. \
-                        Sometimes Android hotspots does not work with big packets.
-                        """
-                    )
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text(
+                            """
+                            Big packets means 7 MPEG-TS packets per SRT packet, 6 otherwise. \
+                            Sometimes Android hotspots does not work with big packets.
+                            """
+                        )
+                    }
                 }
             }
             Section {
@@ -137,10 +139,12 @@ struct StreamSrtSettingsView: View {
                     model.reloadStreamIfEnabled(stream: stream)
                 }
             } footer: {
-                Text("""
-                \"Official\" uses the widely supported libSRT (version 1.5.3) and \"ViRL Mobile\" uses a \
-                more energy efficient custom implementation.
-                """)
+                VirlHelpView {
+                    Text("""
+                    \"Official\" uses the widely supported libSRT (version 1.5.3) and \"ViRL Mobile\" uses a \
+                    more energy efficient custom implementation.
+                    """)
+                }
             }
             if stream.getDetailedProtocol() == .srtla {
                 Section {
@@ -154,10 +158,12 @@ struct StreamSrtSettingsView: View {
                         model.reloadStreamIfEnabled(stream: stream)
                     }
                 } footer: {
-                    Text("""
-                    \"Experimental\" drops duplicate SRT acknowledgements received on multiple \
-                    connections.
-                    """)
+                    VirlHelpView {
+                        Text("""
+                        \"Experimental\" drops duplicate SRT acknowledgements received on multiple \
+                        connections.
+                        """)
+                    }
                 }
             }
         }

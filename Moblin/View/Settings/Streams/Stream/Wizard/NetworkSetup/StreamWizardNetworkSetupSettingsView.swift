@@ -60,12 +60,14 @@ struct StreamWizardNetworkSetupSettingsView: View {
                         }
                     }
                 } footer: {
-                    Text(
-                        """
-                        Often bad stability if network connection is unstable. No server side \
-                        disconnection protection possible.
-                        """
-                    )
+                    VirlHelpView {
+                        Text(
+                            """
+                            Often bad stability if network connection is unstable. No server side \
+                            disconnection protection possible.
+                            """
+                        )
+                    }
                 }
                 Section {
                     NavigationLink {
@@ -77,7 +79,7 @@ struct StreamWizardNetworkSetupSettingsView: View {
                         HStack {
                             Text("ViRL Mobile")
                             Image(systemName: "arrow.right")
-                            Text("My server(s)")
+                            Text("My own server")
                             Image(systemName: "arrow.right")
                             Text(platform)
                         }
@@ -88,7 +90,7 @@ struct StreamWizardNetworkSetupSettingsView: View {
             }
             Spacer()
         }
-        .navigationTitle("Network setup")
+        .navigationTitle("How your stream gets there")
         .toolbar {
             CreateStreamWizardToolbar(createStreamWizard: createStreamWizard)
         }

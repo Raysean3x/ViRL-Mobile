@@ -30,6 +30,6 @@ struct ImportExportSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Import and export settings")
+        .navigationTitle("Back up and restore")
     }
 }

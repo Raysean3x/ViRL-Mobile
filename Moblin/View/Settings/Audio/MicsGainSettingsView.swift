@@ -34,6 +34,6 @@ struct MicsGainSettingsView: View {
                 Text("Added to the output gain when the mic is selected.")
             }
         }
-        .navigationTitle("Gains")
+        .navigationTitle("Volume")
     }
 }

@@ -236,6 +236,6 @@ struct ChatTextToSpeechSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Text to speech")
+        .navigationTitle("Read aloud")
     }
 }

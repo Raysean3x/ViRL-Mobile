@@ -127,10 +127,12 @@ struct WidgetAlertsSpeechToTextSettingsView: View {
                     )
                 }
             } footer: {
-                VStack(alignment: .leading) {
-                    Text("Trigger alerts when you say something.")
-                    Text("")
-                    SwipeLeftToDeleteHelpView(kind: String(localized: "a string"))
+                VirlHelpView {
+                    VStack(alignment: .leading) {
+                        Text("Trigger alerts when you say something.")
+                        Text("")
+                        SwipeLeftToDeleteHelpView(kind: String(localized: "a string"))
+                    }
                 }
             }
         }

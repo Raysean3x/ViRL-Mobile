@@ -12,7 +12,7 @@ struct StreamAudioSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Codec", selection: $stream.audioCodec) {
+                Picker("Format", selection: $stream.audioCodec) {
                     ForEach(SettingsStreamAudioCodec.allCases, id: \.self) {
                         Text($0.toString())
                     }
@@ -57,6 +57,6 @@ struct StreamAudioSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Audio")
+        .navigationTitle("Sound")
     }
 }
