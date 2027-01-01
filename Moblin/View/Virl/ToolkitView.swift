@@ -126,7 +126,7 @@ private struct ToolkitConnectView: View {
     var body: some View {
         VirlTileButton(title: String(localized: "Scan the code"),
                        image: "qrcode.viewfinder",
-                       status: String(localized: "On your PC: Add a device, ViRL Mobile"),
+                       status: String(localized: "On your PC: Add a camera, My iPhone"),
                        isOn: true,
                        height: 92)
         {
@@ -219,7 +219,7 @@ private struct ToolkitHeaderView: View {
         case .blocked where model.hasToolkitLink():
             String(localized: "Mobile data is ready through your secure link.")
         case .blocked:
-            String(localized: "Mobile data can't get in yet. On your PC, open Add a device, ViRL Mobile.")
+            String(localized: "Mobile data can't get in yet. On your PC, open Add a camera, My iPhone.")
         case .noMobileData:
             String(localized: "Mobile data is off on this phone.")
         }
@@ -430,7 +430,7 @@ struct ToolkitView: View {
 
     private func tiles() -> some View {
         VirlTileGrid(columns: 2) {
-            VirlTileButton(title: String(localized: "Ingests"),
+            VirlTileButton(title: String(localized: "Cameras"),
                            image: "square.stack.3d.up.fill",
                            status: ingestsStatus(),
                            height: 74)
@@ -446,6 +446,13 @@ struct ToolkitView: View {
             }
             peopleTile()
             goProTile()
+            VirlTileButton(title: String(localized: "This phone"),
+                           image: "iphone",
+                           status: model.phoneTitle(),
+                           height: 74)
+            {
+                model.changePhoneName()
+            }
             VirlTileButton(title: String(localized: "Check again"),
                            image: "arrow.clockwise",
                            status: String(localized: "Connection"),

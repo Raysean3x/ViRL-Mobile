@@ -6,12 +6,19 @@ private let twitchIngestUrl = "rtmp://live.twitch.tv/app"
 
 enum VirlWelcomeStep {
     case hello
+    case name
     case choose
     case permissions
     case signIn
     case scan
     case ready
     case leaving
+}
+
+enum VirlWelcomeMode {
+    case whole
+    case newName
+    case changeName
 }
 
 enum VirlWelcomeButton: Equatable {
@@ -25,15 +32,17 @@ class VirlWelcome: ObservableObject {
     @Published var isShowing = false
     @Published var isAppReady = true
     @Published var isDemo = false
+    @Published var mode: VirlWelcomeMode = .whole
     @Published var step: VirlWelcomeStep = .hello
     @Published var button: VirlWelcomeButton = .normal
     let liquid = LiquidPlayer()
     var buttonFrame: CGRect?
 
-    func start(isDemo: Bool) {
+    func start(isDemo: Bool, mode: VirlWelcomeMode = .whole) {
         self.isDemo = isDemo
-        step = .hello
-        button = .blank
+        self.mode = mode
+        step = mode == .whole ? .hello : .name
+        button = mode == .whole ? .blank : .normal
         liquid.reset()
         LiquidPipeline.shared.prepare()
         isShowing = true
@@ -50,15 +59,46 @@ class VirlWelcome: ObservableObject {
 
 extension Model {
     func setupWelcome() {
-        guard !isMac(), !UserDefaults.standard.bool(forKey: welcomeDoneKey) else {
+        guard !isMac() else {
+            return
+        }
+        guard !UserDefaults.standard.bool(forKey: welcomeDoneKey) else {
+            askPhoneName()
             return
         }
         guard database.streams.isEmpty, !database.virl.isPaired() else {
             UserDefaults.standard.set(true, forKey: welcomeDoneKey)
+            askPhoneName()
             return
         }
         welcome.isAppReady = false
         welcome.start(isDemo: false)
+    }
+
+    private func askPhoneName() {
+        if database.virl.phoneName.isEmpty {
+            welcome.start(isDemo: false, mode: .newName)
+        }
+    }
+
+    func changePhoneName() {
+        guard !isLive, !isRecording else {
+            makeWarningToast(title: String(localized: "End your stream first"))
+            return
+        }
+        welcome.start(isDemo: false, mode: .changeName)
+    }
+
+    func phoneTitle() -> String {
+        database.virl.phoneName.isEmpty ? UIDevice.current.name : database.virl.phoneName
+    }
+
+    func savePhoneName(name: String) {
+        database.virl.phoneName = String(name.trim().prefix(30)).trim()
+        storeSettings()
+        if welcome.isAppReady {
+            refreshToolkit(force: true)
+        }
     }
 
     func showWelcomeAgain() {

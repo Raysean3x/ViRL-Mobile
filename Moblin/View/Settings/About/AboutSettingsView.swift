@@ -41,7 +41,7 @@ struct AboutSettingsView: View {
             }
             Section {
                 Text("""
-                Connect: in ViRL Toolkit on your PC, press Add a device and pick ViRL Mobile, then \
+                Connect: in ViRL Toolkit on your PC, press Add a camera and pick My iPhone, then \
                 scan the code here in Settings, ViRL Toolkit.
                 """)
                 Text("""

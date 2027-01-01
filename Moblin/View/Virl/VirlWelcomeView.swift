@@ -57,6 +57,9 @@ struct VirlWelcomeView: View {
     @State private var isBusy = false
     @State private var isPhone = true
     @State private var hasPicked = false
+    @State private var name = ""
+    @State private var skipsRest = false
+    @FocusState private var isNaming: Bool
     @State private var camera: Bool?
     @State private var mic: Bool?
     @State private var demoAccounts: Set<Platform> = []
@@ -128,6 +131,12 @@ struct VirlWelcomeView: View {
     }
 
     private func begin() {
+        name = virl.phoneName
+        guard welcome.mode == .whole else {
+            rise(to: 0.16)
+            askName()
+            return
+        }
         rise(to: 0.13)
         enter(step: .hello, items: [.logo, .title, .text, .button])
     }
@@ -140,7 +149,54 @@ struct VirlWelcomeView: View {
         splash(x: 450, height: 0.42, size: size)
         rise(to: 0.24)
         await rest(0.28)
+        askName()
+    }
+
+    private func askName() {
+        enter(step: .name, items: [.title, .text, .first, .button])
+        Task { @MainActor in
+            await rest(0.6)
+            isNaming = true
+        }
+    }
+
+    private func nameDone(size: CGSize) async {
+        isNaming = false
+        haptic(.light)
+        model.savePhoneName(name: name)
+        leave(items: [.title, .text, .first, .button], animation: .easeOut(duration: 0.28))
+        await rest(0.25)
+        splash(x: 450, height: 0.4, size: size)
+        guard welcome.mode == .whole else {
+            rise(to: -0.1, seconds: 0.9)
+            await rest(0.55)
+            withAnimation(.easeOut(duration: 0.4)) {
+                isCovered = false
+            }
+            await rest(0.45)
+            welcome.end()
+            return
+        }
+        guard !skipsRest else {
+            await flood()
+            return
+        }
+        rise(to: 0.28)
+        await rest(0.28)
         enter(step: .choose, items: [.first, .second, .title, .text])
+    }
+
+    private func skip() {
+        if welcome.step == .hello {
+            skipsRest = true
+            run {
+                leave(items: [.logo, .title, .text, .button], animation: .easeOut(duration: 0.28))
+                await rest(0.3)
+                askName()
+            }
+        } else {
+            run(flood)
+        }
     }
 
     private func choose(isPhone: Bool, size: CGSize) async {
@@ -428,6 +484,61 @@ struct VirlWelcomeView: View {
         }
     }
 
+    private func nameTitle() -> LocalizedStringKey {
+        switch welcome.mode {
+        case .whole:
+            "Name this phone"
+        case .newName:
+            "One new thing: name this phone"
+        case .changeName:
+            "Change this phone's name"
+        }
+    }
+
+    @ViewBuilder
+    private func naming(size: CGSize) -> some View {
+        place(.title, x: 450, y: 40) {
+            title(nameTitle())
+        }
+        place(.text, x: 450, y: 76) {
+            text("Your PC shows it under this name. Handy when you use more than one.")
+        }
+        place(.first, x: 370, y: 138) {
+            TextField("", text: $name, prompt: Text("Main phone").foregroundColor(.white.opacity(0.4)))
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(.white)
+                .focused($isNaming)
+                .submitLabel(.done)
+                .autocorrectionDisabled()
+                .padding(.horizontal, 20)
+                .frame(width: 400, height: 58)
+                .background(Capsule().fill(VirlTheme.card))
+                .overlay {
+                    Capsule()
+                        .strokeBorder(VirlTheme.accent, lineWidth: 2)
+                }
+                .onSubmit {
+                    confirmName(size: size)
+                }
+        }
+        place(.button, x: 670, y: 138) {
+            button(welcome.mode == .changeName ? "Save" : "Next", width: 160) {
+                confirmName(size: size)
+            }
+            .opacity(name.trim().isEmpty ? 0.5 : 1)
+            .disabled(name.trim().isEmpty)
+        }
+    }
+
+    private func confirmName(size: CGSize) {
+        guard !name.trim().isEmpty else {
+            return
+        }
+        run {
+            await nameDone(size: size)
+        }
+    }
+
     @ViewBuilder
     private func chooser(size: CGSize, water: CGFloat) -> some View {
         place(.title, x: 450, y: 44) {
@@ -561,6 +672,8 @@ struct VirlWelcomeView: View {
             switch welcome.step {
             case .hello:
                 hello(size: size, water: water)
+            case .name:
+                naming(size: size)
             case .choose:
                 chooser(size: size, water: water)
             case .permissions:
@@ -591,16 +704,25 @@ struct VirlWelcomeView: View {
 
     @ViewBuilder
     private func skipButton() -> some View {
-        if ![.ready, .leaving].contains(welcome.step) {
-            Button("Skip") {
-                run(flood)
+        if welcome.step == .name, welcome.mode == .changeName {
+            closeButton(title: "Cancel") {
+                isNaming = false
+                welcome.end()
             }
+        } else if ![.name, .ready, .leaving].contains(welcome.step) {
+            closeButton(title: "Skip") {
+                skip()
+            }
+        }
+    }
+
+    private func closeButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(.white.opacity(0.75))
             .frame(width: 70, height: 44)
             .padding(.trailing, 24)
             .padding(.top, 14)
-        }
     }
 
     private func readyShade() -> some View {

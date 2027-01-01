@@ -258,6 +258,7 @@ private func toolkitRequest(page: String,
                             timeout: Double,
                             token: String? = nil,
                             install: String,
+                            phoneName: String = "",
                             body: Data? = nil) async throws -> Data
 {
     guard isToolkitPage(url: page), let url = URL(string: page + path) else {
@@ -268,6 +269,9 @@ private func toolkitRequest(page: String,
         request.setValue(token, forHTTPHeaderField: "X-Token")
     }
     request.setValue(install, forHTTPHeaderField: "X-Install")
+    if let name = phoneName.addingPercentEncoding(withAllowedCharacters: .alphanumerics), !name.isEmpty {
+        request.setValue(name, forHTTPHeaderField: "X-Phone")
+    }
     if let body {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -346,7 +350,7 @@ extension Model {
             "code": invite.code,
             "app": "virl",
             "install": database.virl.install,
-            "device": UIDevice.current.name,
+            "device": phoneTitle(),
         ]
         var message = String(localized: """
         Couldn't reach your PC. Check that ViRL Toolkit is open, that this phone is on the same Wi-Fi, and \
@@ -574,7 +578,8 @@ extension Model {
                                                     path: "/mobile",
                                                     timeout: timeout,
                                                     token: token,
-                                                    install: database.virl.install)
+                                                    install: database.virl.install,
+                                                    phoneName: database.virl.phoneName)
                 return try .reached(reached, JSONDecoder().decode(ToolkitAddresses.self, from: data))
             } catch let error as ToolkitError where error.status == 401 || error.status == 403
                 || error.status == 410

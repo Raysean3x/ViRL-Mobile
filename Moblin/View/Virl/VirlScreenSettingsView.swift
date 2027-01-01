@@ -144,6 +144,9 @@ struct VirlScreenSettingsView: View {
             }
             Section {
                 Toggle("Opening animation", isOn: $virl.openingAnimation)
+                TextButtonView("Change this phone's name") {
+                    model.changePhoneName()
+                }
                 TextButtonView("Show the welcome again") {
                     model.showWelcomeAgain()
                 }
