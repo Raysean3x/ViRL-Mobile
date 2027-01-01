@@ -24,12 +24,13 @@ extension Model {
     func sayActivity(_ activity: SettingsVirlActivity, user: String, text: String, amount: Int = 1) {
         recordRecapActivity(activity)
         addActivity(kind: activity, user: user, text: text, amount: amount)
+        let isPlaying = playSupportSound(activity: activity)
         guard database.virl.readActivity, !database.virl.mutedActivities.contains(activity),
               isTextToSpeechOutputAllowed()
         else {
             return
         }
-        chatTextToSpeech.sayActivity(user: user, message: text)
+        sayAfterSound(isPlaying: isPlaying, user: user, message: text)
     }
 
     func applySpeechOutput() {

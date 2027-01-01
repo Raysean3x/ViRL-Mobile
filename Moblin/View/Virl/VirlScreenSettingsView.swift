@@ -1,5 +1,43 @@
 import SwiftUI
 
+private struct SupportSoundsView: View {
+    let model: Model
+    @ObservedObject var virl: SettingsVirl
+
+    var body: some View {
+        Section {
+            Toggle("Quiet sounds for support", isOn: $virl.supportSounds.animation(.virlOpen))
+            if virl.supportSounds {
+                HStack {
+                    Image(systemName: "speaker.fill")
+                    Slider(value: $virl.supportSoundVolume, in: 0.1 ... 1)
+                    Image(systemName: "speaker.wave.3.fill")
+                }
+                HStack {
+                    ForEach(SettingsVirlActivity.allCases.filter { $0.notes() != nil },
+                            id: \.self)
+                    { activity in
+                        Button {
+                            model.startSupportSound(activity: activity)
+                        } label: {
+                            Image(systemName: activity.image())
+                                .foregroundStyle(activity.color())
+                                .frame(maxWidth: .infinity, minHeight: 32)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(activity.toString())
+                    }
+                }
+            }
+        } footer: {
+            Text("""
+            A soft sound for subs, gifts, bits and raids. Only plays when AirPods or other Bluetooth \
+            headphones are connected, so your stream doesn't hear it. Tap an icon to listen.
+            """)
+        }
+    }
+}
+
 struct VirlScreenSettingsView: View {
     let model: Model
     @ObservedObject var database: Database
@@ -47,6 +85,7 @@ struct VirlScreenSettingsView: View {
                 It isn't on your stream.
                 """)
             }
+            SupportSoundsView(model: model, virl: virl)
             Section {
                 Toggle("Small window when I leave the app", isOn: $virl.miniWindow)
                     .onChange(of: virl.miniWindow) { _ in
