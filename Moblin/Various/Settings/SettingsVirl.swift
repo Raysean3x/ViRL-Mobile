@@ -298,6 +298,7 @@ class SettingsVirl: Codable, ObservableObject {
     @Published var fullscreenActivity: Bool = false
     @Published var activityPopups: Bool = true
     @Published var edgeGlow: Bool = true
+    var phoneStreamId: UUID?
     @Published var supportSounds: Bool = true
     @Published var supportSoundVolume: Float = 0.5
     @Published var clips: Bool = false
@@ -375,6 +376,7 @@ class SettingsVirl: Codable, ObservableObject {
         case fullscreenActivity
         case activityPopups
         case edgeGlow
+        case phoneStreamId
         case supportSounds
         case supportSoundVolume
         case clips
@@ -454,6 +456,7 @@ class SettingsVirl: Codable, ObservableObject {
         try container.encode(.fullscreenActivity, fullscreenActivity)
         try container.encode(.activityPopups, activityPopups)
         try container.encode(.edgeGlow, edgeGlow)
+        try container.encode(.phoneStreamId, phoneStreamId)
         try container.encode(.supportSounds, supportSounds)
         try container.encode(.supportSoundVolume, supportSoundVolume)
         try container.encode(.clips, clips)
@@ -536,6 +539,7 @@ class SettingsVirl: Codable, ObservableObject {
         fullscreenActivity = container.decode(.fullscreenActivity, Bool.self, false)
         activityPopups = container.decode(.activityPopups, Bool.self, true)
         edgeGlow = container.decode(.edgeGlow, Bool.self, true)
+        phoneStreamId = container.decode(.phoneStreamId, UUID?.self, nil)
         supportSounds = container.decode(.supportSounds, Bool.self, true)
         supportSoundVolume = container.decode(.supportSoundVolume, Float.self, 0.5)
         clips = container.decode(.clips, Bool.self, false)

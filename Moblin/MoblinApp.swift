@@ -17,29 +17,52 @@ struct MoblinApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                MainView(
-                    webBrowserController: model.webBrowserController,
-                    streamView: StreamView(
-                        show: model.show,
-                        cameraPreviewView: CameraPreviewView(model: model),
-                        streamPreviewView: StreamPreviewView(model: model)
-                    ),
-                    createStreamWizard: model.createStreamWizard,
-                    toast: model.toast,
-                    orientation: model.orientation,
-                    quickButtons: model.database.quickButtonsGeneral,
-                    toolkit: model.toolkit
-                )
-                if showIntro {
-                    IntroView(presenting: $showIntro)
-                        .ignoresSafeArea()
-                        .transition(.opacity)
-                }
+            RootView(model: model, welcome: model.welcome, showIntro: $showIntro)
+                .background(VirlTheme.background)
+                .scrollIndicators(.never)
+                .environmentObject(model)
+        }
+    }
+}
+
+private struct RootView: View {
+    let model: Model
+    @ObservedObject var welcome: VirlWelcome
+    @Binding var showIntro: Bool
+
+    private func mainView() -> some View {
+        MainView(
+            webBrowserController: model.webBrowserController,
+            streamView: StreamView(
+                show: model.show,
+                cameraPreviewView: CameraPreviewView(model: model),
+                streamPreviewView: StreamPreviewView(model: model)
+            ),
+            createStreamWizard: model.createStreamWizard,
+            toast: model.toast,
+            orientation: model.orientation,
+            quickButtons: model.database.quickButtonsGeneral,
+            toolkit: model.toolkit
+        )
+    }
+
+    var body: some View {
+        ZStack {
+            if welcome.isAppReady {
+                mainView()
             }
-            .background(VirlTheme.background)
-            .scrollIndicators(.never)
-            .environmentObject(model)
+            if welcome.isShowing {
+                VirlWelcomeView(model: model,
+                                welcome: welcome,
+                                state: model.virlState,
+                                virl: model.database.virl,
+                                isIntroDone: !showIntro)
+            }
+            if showIntro {
+                IntroView(presenting: $showIntro)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
         }
     }
 }

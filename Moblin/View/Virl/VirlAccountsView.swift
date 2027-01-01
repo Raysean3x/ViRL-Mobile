@@ -12,7 +12,7 @@ private struct PlatformLogoView: View {
     }
 }
 
-private struct KickLoginSheetModifier: ViewModifier {
+struct KickLoginSheetModifier: ViewModifier {
     let model: Model
     @Binding var presenting: Bool
 

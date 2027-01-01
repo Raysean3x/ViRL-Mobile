@@ -1,6 +1,6 @@
 import SwiftUI
 
-private struct ToolkitScannerView: View {
+struct ToolkitScannerView: View {
     let model: Model
     @Binding var presenting: Bool
 

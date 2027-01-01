@@ -128,6 +128,9 @@ struct VirlScreenSettingsView: View {
             }
             Section {
                 Toggle("Opening animation", isOn: $virl.openingAnimation)
+                TextButtonView("Show the welcome again") {
+                    model.showWelcomeAgain()
+                }
             }
             Section {
                 Toggle("Status icons on the video", isOn: $virl.videoStatus)

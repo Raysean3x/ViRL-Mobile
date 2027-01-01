@@ -1,6 +1,7 @@
 import SwiftUI
 
 private struct StreamButtonLabel: View {
+    let welcome: VirlWelcome
     let title: String
     let detail: String?
     let image: String
@@ -16,6 +17,7 @@ private struct StreamButtonLabel: View {
     private func background() -> some View {
         ZStack {
             fill
+            VirlWelcomeFillView(welcome: welcome)
             if let slide, slide.isActive() {
                 VirlTheme.card
                     .transition(.opacity)
@@ -47,6 +49,7 @@ private struct StreamButtonLabel: View {
             }
         }
         .foregroundStyle(.white)
+        .modifier(VirlWelcomeLabelModifier(welcome: welcome))
         .padding(.leading, slide == nil || isSliding() ? 10 : 30)
         .padding(.trailing, 10)
         .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
@@ -65,6 +68,7 @@ private struct StreamButtonLabel: View {
                 .strokeBorder(outline ?? .clear, lineWidth: 3)
                 .opacity(isSliding() ? 0.2 : 1)
         }
+        .modifier(VirlWelcomeGlowModifier(welcome: welcome))
         .contentShape(Rectangle())
     }
 }
@@ -213,7 +217,7 @@ private struct StopButtonView: View {
     }
 
     private func slidingLabel() -> some View {
-        StreamButtonLabel(title: slideTitle() ?? title(),
+        StreamButtonLabel(welcome: model.welcome, title: slideTitle() ?? title(),
                           detail: slide == .idle ? detail() : nil,
                           image: "chevron.right.2",
                           fill: isConnected() ? VirlTheme.live : VirlTheme.waiting,
@@ -303,30 +307,33 @@ private struct StartButtonView: View {
     }
 
     var body: some View {
-        StreamButtonLabel(title: model.isSendingToObs() ? String(localized: "Start Camera")
-            : String(localized: "Go Live"),
+        StreamButtonLabel(
+            welcome: model.welcome,
+            title: model.isSendingToObs() ? String(localized: "Start Camera")
+                : String(localized: "Go Live"),
             detail: nil,
             image: "video.fill",
             fill: VirlTheme.stop,
-            outline: nil)
-            .onTapGesture {
-                model.refreshToolkit(force: true)
-                if model.isSendingToObs() {
-                    start()
-                } else {
-                    presentingGoLiveConfirm = true
-                }
+            outline: nil
+        )
+        .onTapGesture {
+            model.refreshToolkit(force: true)
+            if model.isSendingToObs() {
+                start()
+            } else {
+                presentingGoLiveConfirm = true
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .confirmationDialog("You are about to go live to '\(model.stream.name)'!",
-                                isPresented: $presentingGoLiveConfirm,
-                                titleVisibility: .visible)
-            {
-                Button("Go Live") {
-                    start()
-                }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .confirmationDialog("You are about to go live to '\(model.stream.name)'!",
+                            isPresented: $presentingGoLiveConfirm,
+                            titleVisibility: .visible)
+        {
+            Button("Go Live") {
+                start()
             }
+        }
     }
 }
 
@@ -335,7 +342,8 @@ struct StreamButton: View {
     @ObservedObject var show: Show
     @State private var presentingGoLiveNotificationConfirm = false
 
-    var body: some View {
+    @ViewBuilder
+    private func button() -> some View {
         if model.isLive {
             StopButtonView(model: model,
                            state: model.virlState,
@@ -349,7 +357,7 @@ struct StreamButton: View {
                 .disabled(show.chatPhone)
                 .opacity(show.chatPhone ? 0.5 : 1)
         } else {
-            StreamButtonLabel(title: String(localized: "Connect to your PC"),
+            StreamButtonLabel(welcome: model.welcome, title: String(localized: "Connect to your PC"),
                               detail: nil,
                               image: "qrcode.viewfinder",
                               fill: VirlTheme.accentStrong,
@@ -358,5 +366,10 @@ struct StreamButton: View {
                     model.selectVirlTab(tab: .toolkit)
                 }
         }
+    }
+
+    var body: some View {
+        button()
+            .background(VirlWelcomeButtonFrameView(welcome: model.welcome))
     }
 }

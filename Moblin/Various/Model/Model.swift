@@ -610,6 +610,7 @@ final class Model: NSObject, ObservableObject {
     let activity = VirlActivityState()
     let missedChats = VirlMissedChats()
     let edgeGlow = VirlGlowState()
+    let welcome = VirlWelcome()
     let supportSounds = VirlSupportSounds()
     let newChatters = VirlNewChatters()
     let twitchPrediction = TwitchPrediction()
@@ -905,6 +906,7 @@ final class Model: NSObject, ObservableObject {
         replaysStorage.load()
         migrateVirlSettings()
         setCurrentStream()
+        setupWelcome()
         updateIsPortrait()
         AppDelegate.orientationLock = orientationLock()
     }
