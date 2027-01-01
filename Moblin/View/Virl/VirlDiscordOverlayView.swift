@@ -39,7 +39,7 @@ private struct OverlayPersonView: View {
         .overlay(alignment: .bottomTrailing) {
             if isMuted {
                 Image(systemName: "mic.slash.fill")
-                    .font(.system(size: 7))
+                    .font(.system(size: 8))
                     .foregroundStyle(.white)
                     .padding(2)
                     .background(Circle().fill(VirlTheme.stop))
@@ -53,7 +53,7 @@ private struct OverlayPersonView: View {
             picture()
             if isTalking {
                 Text(shortName())
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize()
@@ -104,7 +104,7 @@ struct VirlDiscordOverlayView: View {
                     }
                     if people().count > maximumShown {
                         Text(String("+\(people().count - maximumShown)"))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.7))
                             .padding(.leading, 8)
                     }

@@ -151,7 +151,7 @@ struct VirlTabBarView: View {
                             .font(.system(size: 17))
                             .frame(height: 20)
                         Text(title(tab: tab))
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.system(size: 12, weight: .medium))
                             .lineLimit(1)
                     }
                     .foregroundStyle(tab == selected ? VirlTheme.accent : VirlTheme.soft)

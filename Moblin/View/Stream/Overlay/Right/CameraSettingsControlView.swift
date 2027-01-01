@@ -10,7 +10,9 @@ private struct CameraSettingButtonView: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(title)
-                .font(.system(size: 9, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.white.opacity(0.7))
             HStack(spacing: 0) {
                 Text(value)
@@ -18,7 +20,7 @@ private struct CameraSettingButtonView: View {
                     Image(systemName: "lock")
                 }
             }
-            .font(.system(size: 11, weight: .semibold))
+            .font(.system(size: 13, weight: .semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 4)

@@ -17,7 +17,7 @@ private struct RecapTileView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(title)
-                .font(.system(size: 11))
+                .font(.system(size: 13))
                 .foregroundStyle(VirlTheme.soft)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

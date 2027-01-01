@@ -26,7 +26,7 @@ private struct QuickButtonImage: View {
                 .font(.system(size: buttonSize * 0.32))
                 .frame(height: buttonSize * 0.4)
             Text(button.name)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

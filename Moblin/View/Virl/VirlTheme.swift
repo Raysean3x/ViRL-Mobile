@@ -151,7 +151,7 @@ struct VirlChipTextView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
-                .font(.system(size: 10))
+                .font(.system(size: 12))
                 .foregroundStyle(VirlTheme.soft)
             Text(value)
                 .font(.system(size: 13, weight: .medium))

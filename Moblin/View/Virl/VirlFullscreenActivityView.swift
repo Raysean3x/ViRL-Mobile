@@ -76,7 +76,7 @@ private struct ItemRowView: View {
             ItemTextView(item: item)
             Spacer(minLength: 0)
             Text(ago(date: item.date, now: now))
-                .font(.system(size: 11))
+                .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.6))
         }
         .padding(.vertical, 5)

@@ -153,7 +153,7 @@ struct VirlTabBadgeView: View {
                 .font(.system(size: 13))
             if count > 0 {
                 Text(count > 99 ? "99+" : String(count))
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.system(size: 12, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .transition(.scale.combined(with: .opacity))

@@ -145,12 +145,12 @@ private struct IngestTileView: View {
                         .fill(device.live ? VirlTheme.good : VirlTheme.bad)
                         .frame(width: 8, height: 8)
                     Text(isThisPhone ? String(localized: "\(device.name) (this phone)") : device.name)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                 }
                 Text(status())
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(VirlTheme.soft)
                     .lineLimit(1)
             }

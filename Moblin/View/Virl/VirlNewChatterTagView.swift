@@ -6,7 +6,7 @@ struct VirlNewChatterTagView: View {
             Image(systemName: "hand.wave.fill")
             Text("New here")
         }
-        .font(.system(size: 10, weight: .bold))
+        .font(.system(size: 12, weight: .bold))
         .foregroundStyle(.black)
         .padding(.horizontal, 7)
         .padding(.vertical, 2)

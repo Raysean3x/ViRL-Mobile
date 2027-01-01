@@ -103,7 +103,7 @@ private struct MessagesView: View {
             chat.triggerScrollToBottom.toggle()
         } label: {
             Label("\(chat.pausedPostsCount) new", systemImage: "arrow.down")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
                 .frame(height: 24)

@@ -35,7 +35,7 @@ private struct ClipPictureView: View {
             }
             .overlay(alignment: .bottomLeading) {
                 Text(clip.date.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(6)
                     .shadow(color: .black, radius: 2)

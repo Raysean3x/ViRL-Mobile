@@ -84,10 +84,10 @@ private struct ChannelRowView: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(detail())
-                    .font(.system(size: 12))
+                    .font(.system(size: 13))
                     .foregroundStyle(channel.hasRaidedYou ? VirlTheme.accent : VirlTheme.soft)
                 Label(countFormatter.format(channel.viewers), systemImage: "eye")
-                    .font(.system(size: 11))
+                    .font(.system(size: 13))
                     .foregroundStyle(VirlTheme.soft)
             }
             .lineLimit(1)

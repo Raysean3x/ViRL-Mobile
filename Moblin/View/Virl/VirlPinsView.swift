@@ -125,10 +125,10 @@ struct VirlPollCardView: View {
             Text(formatPercentage(fraction))
                 .monospacedDigit()
         }
-        .font(.system(size: 11, weight: isLeading ? .semibold : .regular))
+        .font(.system(size: 13, weight: isLeading ? .semibold : .regular))
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
-        .frame(height: 20)
+        .frame(height: 23)
         .background {
             GeometryReader { metrics in
                 ZStack(alignment: .leading) {
@@ -175,7 +175,7 @@ struct VirlPollCardView: View {
                     .foregroundStyle(VirlTheme.soft)
                     .monospacedDigit()
             }
-            .font(.system(size: 11))
+            .font(.system(size: 12))
         }
         .foregroundStyle(.white)
         .modifier(CardModifier(isOnVideo: true))

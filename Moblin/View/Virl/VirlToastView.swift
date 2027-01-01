@@ -47,12 +47,12 @@ struct VirlToastView: View {
                         .foregroundStyle(color(kind: current.kind))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(current.title)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
                             .lineLimit(2)
                         if let subTitle = current.subTitle, !subTitle.isEmpty {
                             Text(subTitle)
-                                .font(.system(size: 11))
+                                .font(.system(size: 13))
                                 .foregroundStyle(VirlTheme.soft)
                                 .lineLimit(3)
                         }

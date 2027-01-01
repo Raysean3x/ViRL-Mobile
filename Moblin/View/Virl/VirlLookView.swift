@@ -59,7 +59,7 @@ private struct AppIconView: View {
                         .strokeBorder(isSelected ? theme.colors().accent : .clear, lineWidth: 2)
                 }
             Text(icon.toString())
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(isSelected ? .white : theme.colors().soft)
                 .lineLimit(1)
         }

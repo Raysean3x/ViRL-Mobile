@@ -275,7 +275,7 @@ private struct VirlButtonsView: View {
                         Image(systemName: "slider.horizontal.3")
                             .font(.system(size: 16))
                         Text("Edit")
-                            .font(.system(size: 10))
+                            .font(.system(size: 12))
                     }
                     .foregroundStyle(VirlTheme.soft)
                     .frame(maxWidth: .infinity)
