@@ -322,12 +322,12 @@ struct VirlWelcomeView: View {
             return Motion(opacity: shown.contains(item) && !gone.contains(item) ? 1 : 0)
         }
         if gone.contains(item) {
-            goneMotion(item: item)
-        } else if shown.contains(item) {
-            Motion()
-        } else {
-            hiddenMotion(item: item)
+            return goneMotion(item: item)
         }
+        if shown.contains(item) {
+            return Motion()
+        }
+        return hiddenMotion(item: item)
     }
 
     private func hiddenMotion(item: Item) -> Motion {
