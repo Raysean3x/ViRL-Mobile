@@ -158,9 +158,10 @@ struct VirlFollowSettingsView: View {
         } footer: {
             VirlHelpView {
                 Text("""
-                Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing in \
-                the video to follow it. Moving the joystick changes where they sit in the picture. The \
-                trigger and M button work with one short press, after the gimbal has connected.
+                Close DJI Mimo first. Only one app can use the gimbal at a time. Tap a person or thing \
+                in the video to follow it. Tap it again to let go, then tap something else. Moving the \
+                joystick changes where they sit in the picture. The trigger and M button work with one \
+                short press, after the gimbal has connected.
 
                 Find me again looks left and right when it loses you. Keep my size zooms as you walk \
                 closer or farther. Zoom in a little first, so it can zoom out too.

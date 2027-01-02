@@ -98,6 +98,7 @@ final class SubjectFollower: @unchecked Sendable {
     private var canSearch = false
     private var searching = false
     private var paused = false
+    private var released = false
     weak var delegate: (any SubjectFollowerDelegate)?
 
     func start(settings: SubjectFollowerSettings, gimbalId: UUID?) {
@@ -158,9 +159,27 @@ final class SubjectFollower: @unchecked Sendable {
             self.tracker.select(point: point)
         }
         followerQueue.async {
+            self.released = false
             self.framing = nil
             self.canSearch = false
             self.controller.stop()
+        }
+    }
+
+    func release() {
+        trackerQueue.async {
+            self.tracker.release()
+        }
+        followerQueue.async {
+            self.releaseInternal()
+        }
+    }
+
+    func selectLargestPerson() {
+        followerQueue.async {
+            self.released = false
+            self.framing = nil
+            self.followLargestPerson()
         }
     }
 
@@ -238,6 +257,7 @@ final class SubjectFollower: @unchecked Sendable {
         subject = nil
         canSearch = false
         paused = false
+        released = false
         following = true
         followLargestPerson()
         stepTimer.startPeriodic(interval: stepInterval) { [weak self] in
@@ -274,7 +294,9 @@ final class SubjectFollower: @unchecked Sendable {
         if let camera, camera != view.camera {
             framing = nil
             canSearch = false
-            followLargestPerson()
+            if !released {
+                followLargestPerson()
+            }
         }
         camera = view.camera
         controller.setView(view)
@@ -320,7 +342,7 @@ final class SubjectFollower: @unchecked Sendable {
     }
 
     private func handleSubject(subject: TrackedSubject?, time: Double) {
-        guard following, let subject else {
+        guard following, !released, let subject else {
             return
         }
         self.subject = subject
@@ -332,6 +354,17 @@ final class SubjectFollower: @unchecked Sendable {
         canSearch = subject.isPerson
         controller.observe(time: time, aim: subject.aim, target: framing ?? subject.target)
         saveSteering()
+    }
+
+    private func releaseInternal() {
+        released = true
+        framing = nil
+        canSearch = false
+        controller.stop()
+        updateLearning()
+        updateSearching()
+        stopMoving()
+        lose()
     }
 
     private func lose() {

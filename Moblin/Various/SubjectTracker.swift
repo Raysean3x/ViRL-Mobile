@@ -21,6 +21,7 @@ struct TrackedSubject {
 enum TrackedSubjectKind {
     case person
     case object
+    case nothing
 }
 
 final class SubjectTracker {
@@ -49,6 +50,11 @@ final class SubjectTracker {
         pick = point
     }
 
+    func release() {
+        followLargestPerson()
+        kind = .nothing
+    }
+
     func process(imageBuffer: CVPixelBuffer, time: Double) -> TrackedSubject? {
         if let pick {
             self.pick = nil
@@ -59,6 +65,8 @@ final class SubjectTracker {
             return trackPerson(imageBuffer: imageBuffer, time: time)
         case .object:
             return trackObject(imageBuffer: imageBuffer, time: time)
+        case .nothing:
+            return nil
         }
     }
 

@@ -21,6 +21,7 @@ class VirlFollowState: ObservableObject {
     var sizeCameraId: String?
     let viewTimer = MainTimer()
     var hintShown = false
+    var released = false
 }
 
 extension Model {
@@ -35,6 +36,7 @@ extension Model {
         virlFollow.on = on
         setQuickButton(type: .followMe, isOn: on)
         virlFollow.paused = false
+        virlFollow.released = false
         virlFollow.searching = false
         virlFollow.size.reset()
         if on {
@@ -59,12 +61,23 @@ extension Model {
 
     func selectFollowSubject(x: Double, y: Double) {
         let x = isFrontCameraMirroredOnScreenOnly() ? 1 - x : x
+        let point = CGPoint(x: x, y: y)
         virlFollow.size.reset()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if virlFollow.paused {
             setFollowPaused(on: false)
+        } else if virlFollow.subject?.contains(point) == true {
+            releaseFollowSubject()
+            return
         }
-        subjectFollower.select(point: CGPoint(x: x, y: y))
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        virlFollow.released = false
+        subjectFollower.select(point: point)
+    }
+
+    private func releaseFollowSubject() {
+        virlFollow.released = true
+        virlFollow.subject = nil
+        subjectFollower.release()
     }
 
     func updateHandSigns() {
@@ -86,6 +99,12 @@ extension Model {
         case .palm:
             guard virlFollow.on else {
                 return
+            }
+            if virlFollow.released {
+                virlFollow.released = false
+                subjectFollower.selectLargestPerson()
+                makeToast(title: String(localized: "Following you again"))
+                break
             }
             setFollowPaused(on: !virlFollow.paused)
             makeToast(title: virlFollow.paused
@@ -238,8 +257,9 @@ extension Model {
 extension Model: SubjectFollowerDelegate {
     nonisolated func subjectFollowerSubject(box: CGRect?) {
         DispatchQueue.main.async {
-            self.virlFollow.subject = self.virlFollow.on ? box : nil
-            if self.virlFollow.on, let box {
+            let box = self.virlFollow.on && !self.virlFollow.released ? box : nil
+            self.virlFollow.subject = box
+            if let box {
                 self.keepSubjectSize(box: box)
             }
         }
